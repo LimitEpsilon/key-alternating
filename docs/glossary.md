@@ -1,0 +1,54 @@
+# Glossary
+
+One term for each concept. The comments, the README and the notes use each term with this
+meaning only. A name in backticks is a code name, not a term.
+
+## The cipher
+
+**group**: the finite abelian group `G` of the blocks, with `N = |G|`. The main case is `𝔽₂ⁿ`, where addition is XOR.
+
+**public permutation**: the fixed, known permutation `P` of the group. (Do not write: S-box, round function.)
+
+**round key**: one uniform element of the group, independent of the other round keys.
+
+**round**: the map `y ↦ P (k + y)` for a round key `k`.
+
+**cipher**: the composition of `r` rounds with independent round keys (`cipher P r K`).
+
+**difference**: the element `x' - x` for two blocks `x` and `x'`. An input difference goes into a round, and an output difference comes out of it.
+
+**difference table**: the table `ddt P a b`, the number of `u` with `P (u + a) - P u = b`. (Do not write: DDT, except in a formula.)
+
+**kernel**: the probability that one round takes the difference `a` to the difference `b`, that is `ddt P a b / N`.
+
+**difference chain**: the Markov chain on differences with this kernel.
+
+## Distributions
+
+**distribution**: a function from a finite type to the reals that is nonnegative and has sum 1.
+
+**law**: the distribution of a function when its argument is uniform (`law`).
+
+**uniform pair distribution**: the uniform distribution on pairs of distinct blocks (`unifPair`). It is the law of `(π x, π x')` for a uniform random permutation `π`.
+
+**uniform difference distribution**: the uniform distribution on nonzero differences (`unifNZ`).
+
+**statistical distance**: half of the sum of the absolute differences of two distributions (`tv`). (Do not write: total variation distance, TV.)
+
+**pairwise independent with error ε**: take two distinct inputs. The statistical distance between the law of their outputs and the uniform pair distribution is at most ε.
+
+**collision probability**: the sum of the squares of a distribution (`coll`).
+
+**excess**: the value `(N - 1) · coll μ - 1` for a distribution `μ` on nonzero differences. It is 0 exactly for the uniform difference distribution.
+
+## Conditions on the public permutation
+
+**Gram matrix**: the matrix `M Mᵀ` of the kernel `M`, on nonzero differences.
+
+**condition (★)**: for all nonzero `a` and `a'`, the sum over `c` of `ddt P a c · ddt P a' c` is at most `N · (1 + [a = a'])` (`Star`). Equivalently, the Gram matrix is `(I + J) / N`.
+
+**APN**: each entry of the difference table at a nonzero input difference is 0 or 2.
+
+**crooked**: APN, and for each nonzero `a` the set of output differences is the complement of a linear hyperplane.
+
+**spectral uniformity**: the third singular value of the difference table on all differences. It is the largest singular value on the nonzero differences that is orthogonal to the constant vector.
