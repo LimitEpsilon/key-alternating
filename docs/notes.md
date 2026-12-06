@@ -25,11 +25,13 @@ Status of each statement:
 | Theorem 12 (no (★) in even dimension) | `not_star_of_even`, `even_gap` | [XPM, APN pair designs], via Carlet |
 | Theorem 13 (the inverse map is optimal among power maps) | `Even.inv_optimal` | [XPM, inverse pair spectrum] |
 | Theorem 14 (condition (★ₑ)) | `StarEven.contracts`, `StarEven.optimal_iff`, `StarEven.le_of_contracts`, `Even.inv_starEven` | new |
-| Theorem 15 (anti-sparsity of `Δ` in even dimension) | `qchar_mod_three`, `antidiag_not_dvd`, `exists_delta_antidiag` | new |
+| Theorem 15 (anti-sparsity of `Δ` in even dimension) | `qchar_mod_three`, `three_dvd_antidiag_add`, `antidiag_not_dvd`, `exists_delta_antidiag` | new |
 | Theorem 16 (slow, fast and spread) | `spread_le`, `spread_le_of_apn` | new |
 | Theorem 17 (the third moment) | `cube_le` | new |
 | Theorem 18 (the power family) | `moment_le`, `pow_trace_le`, `trace_deltaM_mul_gramM_pow` | standard moment method, in this setting new |
 | Theorem 19 (the group law and the rectangle test) | `walsh_conv`, `rect_le`, `subspace_bound`, `sum_ddt_rect`, `sum_ddt_walsh` | new |
+| Theorem 20 (the ladder) | `contracts_iff_twist`, `ladder`, `rung`, `rung_of_twist` | new |
+| Canonical defect, Conjecture 21, Proposition 22 | paper only | new |
 
 The Lean form of Theorem 4 uses the one-step factor on vectors with sum 0, not singular
 values. `Contracts P c` says that one step multiplies each squared two-norm by `c` or less. The
@@ -505,7 +507,8 @@ equality in statement 3.
 condition (★ₑ), alignment marks the largest one-step factor, and the inverse map has it. An iff
 like `contracts_iff_star` for all permutations needs two more facts. Both are open:
 - (A) Each permutation with condition (★ₑ) is aligned. Otherwise some permutation is better
-  than the inverse map.
+  than the inverse map. Proposition 22 turns (A) into a question about designs, and (A) holds
+  at `n = 4`.
 - (B) Each permutation with `N·σ ≤ √N + 2` satisfies condition (★ₑ). With (A), this makes
   `√N + 2` the minimum in even dimension.
 
@@ -539,8 +542,8 @@ Let `n ≥ 2` be even, so `N ≡ 1 (mod 3)`. For a linear form `u`, let `Q(u)` b
 
 **Theorem 15.** For each permutation:
 1. `Q(u) ≡ -1 (mod 3)` for each `u ≠ 0`.
-2. `e(c)` is not a multiple of 3 for each `c ≠ 0`. So each anti-diagonal has a nonzero entry
-   of `Δ`.
+2. `e(c) ≡ -N(N - 2) (mod 3)` for each `c ≠ 0`, in each dimension. In even dimension `e(c)` is
+   therefore not a multiple of 3. So each anti-diagonal has a nonzero entry of `Δ`.
 
 ⟨1⟩1. For `u ≠ 0`, `Σ_b d_u(b)² = 2N² + Q(u)`, with `d_u` as in Theorem 12.
   PROOF: The computation of Theorem 12, ⟨1⟩3, without condition (★). The deviation from the
@@ -551,15 +554,25 @@ Let `n ≥ 2` be even, so `N ≡ 1 (mod 3)`. For a linear form `u`, let `Q(u)` b
   integer has `z⁴ ≡ z² (mod 3)`, and 3 does not divide `|Dual|`. So
   `2N² + Q(u) ≡ N (mod 3)`, and `N ≡ 1` gives `Q(u) ≡ -1`.
 
-⟨1⟩3. `Q(0) = 0`, and `Σ_u χ(u(c))·Q(u) = |Dual|·e(c)`.
-  PROOF: The rows of `Δ` have sum 0. The product `χ(u(a))·χ(u(a'))·χ(u(c))` is `χ(u(a + a' + c))`,
-  and its sum over `u` is `|Dual|·[a + a' = c]`.
+⟨1⟩3. Let `S(c)` be the set of triples `(x, a, y)` with `a ∉ {0, c}` and
+`P(x) + P(x + a) + P(y) + P(y + a + c) = 0`. Then `e(c) = |S(c)| - N(N - 2)`.
+  PROOF: For `a ∉ {0, c}`, the Gram entry `Σ_b D(a,b)·D(a + c, b)` counts the pairs `(x, y)` in
+  the definition of `S(c)`, and `Δ(a, a + c)` is this count minus `N`. There are `N - 2` such `a`.
 
-⟨1⟩4. Q.E.D.
-  PROOF: Modulo 3, ⟨1⟩2 and ⟨1⟩3 give `|Dual|·e(c) ≡ -Σ_{u≠0} χ(u(c)) = 1` for `c ≠ 0`.
+⟨1⟩4. `|S(c)|` is a multiple of 3.
+  PROOF: The four points `x, x + a, y, y + a + c` form a block, and `(x, a, y)` marks one of its
+  three pairings. The map `(x, a, y) ↦ (x, x + y + a + c, x + a)` moves the partner of `x` to the
+  next point. It maps `S(c)` to itself, its third power is the identity, and it has no fixed
+  point because `a ≠ c`. So its orbits on `S(c)` have 3 elements each.
 
-In odd dimension the same computation gives `Q(u) ≡ 0`, which condition (★) allows. So the
-parity of `n` enters exactly here: in even dimension, no character direction is free of `Δ`.
+⟨1⟩5. Q.E.D.
+  PROOF: Statement 2 follows from ⟨1⟩3 and ⟨1⟩4. In even dimension `N ≡ 1`, so
+  `-N(N - 2) ≡ 1 (mod 3)`.
+
+Lean checks statement 2 as `three_dvd_antidiag_add` (`Blocks.lean`) and `antidiag_not_dvd`. The
+proof of statement 2 uses no Walsh transform. In odd dimension `N ≡ 2`, so `N(N - 2) ≡ 0` and
+condition (★) is allowed. So the parity of `n` enters through the count of the 3 pairings of a
+block.
 
 ## Theorem 16. Slow, fast and spread
 
@@ -818,7 +831,7 @@ dimension `r` lies in `L`. Each term is at least 0, so these moments have no sig
 **Status.** Proved: statements 1 and 2 (Lean), the exact second moment, and the blindness of
 the second moment (paper). Open: lower bounds on the rank-weighted counts `E κ^k` for
 `3 ≤ k ≲ n²/2`, beginning with the additive triangles at `k = 3`. Such a bound must use that
-`dim L = n/2`, by the filter above.
+`dim L = n/2`, by the filter above. Theorem 20 gives a route that needs only bounded orders.
 
 ## The exact form of the rectangle counts
 
@@ -873,14 +886,434 @@ are not rectangles.
    permutations. Random permutations have `N·σ ≈ 2√N`, and their slow directions are not
    rectangles.
 
-**Target: an inverse theorem.** If `N·σ ≤ √N + t`, then some pair of half-dimensional subspaces
-has `χ² ≥ 2 - (4 - t + o(1))/√N`. In words, a near-optimal permutation is certified by a
-rectangle, as the inverse map is. A proof must use near-optimality, not only bijectivity. The
-natural tools are inverse theorems of additive combinatorics over `𝔽₂`, such as Chang's lemma and
-the Balog–Szemerédi–Gowers theorem. They turn a large spectral quantity into a correlation with
-a subspace. They usually lose polylogarithmic factors. That suffices to separate `√N` from
-`log N`, but not to reach the constant 2. At `n = 4` the near-optimal permutations lie in the
-class of the inverse map, so that dimension cannot test the target.
+**The limit of rectangles.** A rectangle certifies `N·σ ≥ √N + t` only if
+`χ² ≥ 2 - (4 - t)/√N`. This is a statement at the precision `1/√N`. Inverse theorems of
+additive combinatorics, such as Chang's lemma and the Balog–Szemerédi–Gowers theorem, lose
+constant or polylogarithmic factors, so they cannot reach it. Also, a rectangle sees only slow
+directions with the shape of a subspace. For the inverse map this shape occurs because the
+extremal Gauss sums belong to the characters that are trivial on the subfield (Theorem 20). So
+this section does not give the main route to the lower bound. Theorem 20 gives a route that works
+at a fixed precision.
+
+## Theorem 20. The ladder
+
+The inverse map has an exact spectrum. It shows where the constant 2 comes from, and it suggests
+a proof strategy of the type of the Alon–Boppana theorem.
+
+**The inverse map, exactly.** Let `n` be even, `P(x) = x^{N-2}`, `ψ(t) = (-1)^{Tr t}`, and let
+`G(χ) = Σ_{t≠0} ψ(t)χ(t)` be the Gauss sum of a multiplicative character `χ`. Then:
+1. `Δ(a,a') = 2(ψ(a/a') + ψ(a'/a))` for `a ≠ a'`, and `Δ(a,a) = 8`.
+2. The singular values of the difference table on the vectors with sum 0 are `|G(χ) + 2|`,
+   one for each nontrivial `χ`.
+3. So `N·σ = max_χ |G(χ) + 2| = √N + 2`, and `s = √N + 2cos θ_χ + O(1/√N)`, where `θ_χ` is the
+   angle of `G(χ)`.
+
+⟨1⟩1. For `x ∉ {0, a}`, `D_a(x) = 1/x + 1/(x+a) = a/(x² + ax)`. For `x ∈ {0, a}`, `D_a(x) = 1/a`.
+  PROOF: Direct computation, with `0⁻¹ = 0`.
+
+⟨1⟩2. For `a ≠ a'`, the equation `a/(x² + ax) = a'/(y² + a'y)` has exactly `N - 4` solutions
+with `x ∉ {0, a}` and `y ∉ {0, a'}`.
+  PROOF: Clear the denominators: `a(y² + a'y) = a'(x² + ax)`. Put `z = √a·y + √a'·x`. In
+  characteristic 2 the equation is `z² = aa'(x + y)`. The map `(x, y) ↦ (z, x + y)` is linear,
+  and it is bijective because `a ≠ a'`. So the equation has exactly `N` solutions. A solution
+  with `x ∈ {0, a}` has `a y² + aa' y = 0`, so `y ∈ {0, a'}`. The same holds with the roles
+  exchanged. So exactly 4 solutions are excluded.
+
+⟨1⟩3. Statement 1.
+  PROOF: `G(a,a')` counts the pairs `(x, y)` with `D_a(x) = D_{a'}(y)`. ⟨1⟩2 gives `N - 4` pairs
+  of regular points. A special `x` has the value `1/a`. Two regular `y` have this value exactly
+  when `y² + a'y = aa'` is solvable, that is when `Tr(a/a') = 0`. This gives 4 pairs. The case of
+  a special `y` is symmetric, and `1/a ≠ 1/a'`. So `G(a,a') = N - 4 + 4[Tr(a/a') = 0] +
+  4[Tr(a'/a) = 0]`, which is statement 1. Each row has one entry 4 and otherwise entries 0 and 2,
+  so `Σ_b D(a,b)² = 2N + 8`.
+
+⟨1⟩4. Statement 2.
+  PROOF: `Δ(a,a')` depends only on `a/a'`, so the multiplicative characters diagonalize `Δ`. The
+  constant vector is the trivial character. At `χ ≠ 1`, the eigenvalue is
+  `2(G(χ) + G(χ̄)) - 4 + 8`, because the term `t = 1` of the sum is `4ψ(1) = 4` for even `n`. In
+  characteristic 2, `G(χ̄)` is the conjugate of `G(χ)`. So the eigenvalue is `4 Re G(χ) + 4`.
+  With `|G(χ)|² = N`, the squared singular value is `N + 4 + 4 Re G(χ) = |G(χ) + 2|²`.
+
+⟨1⟩5. Q.E.D.
+  PROOF: Theorem 13 gives `N·σ = √N + 2`. So some `G(χ)` equals `√N`. The characters that are
+  trivial on the subfield with `√N` elements have the real Gauss sums `±√N`, by the
+  semiprimitive case of Stickelberger's theorem.
+
+Numerical check (support only): statements 1 and 2 hold at `n = 4` and `n = 6`.
+
+So the constant 2 is the weight of the defect, the entry 4 in each row. The term `2cos θ` measures
+how well the defect lines up with a part that is `√N` times an orthogonal matrix. The angles
+`θ_χ` spread over the circle, so some angle is near 0.
+
+**The twist matrix.** Assume condition (★ₑ) with the permutation `π`. Put
+`T(a,a') = (H(a, π a') + H(a', π a))/2` on the nonzero differences. The quadratic form of `T` is
+the cross term `⟨fH, f∘π⁻¹⟩` of Theorem 14. The twist number is
+`τ = Σ_{a,a'≠0} H(a, π a')·H(a', π a)`. It is the trace of `(H·Rᵀ)²`, a count of closed walks of
+length 2.
+
+**Theorem 20.** Assume condition (★ₑ) and `N ≥ 3`. Let `λ` be the largest eigenvalue of `T` on
+the vectors with sum 0. Then:
+1. `N²σ² = N + 4 + 4λ`. In matrix form: one step contracts by `c` exactly when `γ·proj - T` is
+   positive semidefinite, with `N²c = N + 4 + 4γ`.
+2. `H·Rᵀ` is `√N` times an orthogonal matrix on the vectors with sum 0, and `T ≥ -√N` there.
+3. On the vectors with sum 0, `tr T = N` and `tr T² = ((N - 1)² + τ)/2 - 1`.
+4. **The ladder.** If one step contracts by `c`, then `tr((T + √N)·Zᴴ·(γ - T)·Z) ≥ 0` for each
+   matrix `Z`.
+5. **The first rung.** `((N - 1)² + τ)/2 - 1 + N√N ≤ γ·(N + √N(N - 2))`. So if
+   `τ ≥ -K·N√N` with `K ≥ 0` and `N ≥ 4`, then `N²σ² ≥ N + 2√N + 4 - 2K`.
+
+⟨1⟩1. Statement 1.
+  PROOF: The exact formula of Theorem 14 gives `N²‖fM‖² = (N + 4)‖f‖² + 4⟨Tf, f⟩` for `f` with
+  sum 0. The projection keeps the quadratic form of `T`, because the rows of `T + J/(N - 1)` have
+  sum 0.
+
+⟨1⟩2. Statement 2.
+  PROOF: The rows of `H·Rᵀ` are the rows of `H` with the columns permuted. So
+  `(H·Rᵀ)(H·Rᵀ)ᵀ = H·Hᵀ = N·I - J`. The Cauchy–Schwarz inequality and `‖fH‖² = N‖f‖²` give
+  `⟨Tf, f⟩ ≥ -√N‖f‖²`.
+
+⟨1⟩3. Statement 3.
+  PROOF: `H(a, π a) = 1`, and the rows and the columns of `H` have sum `-1` on the nonzero
+  differences. Each row of `H` has the squared norm `N - 1`. Expand the traces of `T + J/(N - 1)`
+  and its square with these sums.
+
+⟨1⟩4. Statement 4.
+  PROOF: By ⟨1⟩2, `T + √N·proj` is positive semidefinite. By statement 1, so is
+  `γ·proj - T`, and then so is `Zᴴ(γ·proj - T)Z`. The trace of a product of two positive
+  semidefinite matrices is at least 0.
+
+⟨1⟩5. Statement 5.
+  PROOF: Take `Z = 1` in statement 4. Expand the trace with statement 3 and `tr proj = N - 2`.
+  For the second form, write `s = √N ≥ 2`. The difference of the two sides is
+  `(s³ - 1 + Ks(s - 2))/2 + (τ + K·N√N)/2 ≥ 0`.
+
+⟨1⟩6. Q.E.D.
+
+Lean checks all five statements: `contracts_iff_twist`, `sum_hmat_comp_mul`, `neg_le_cross`,
+`trace_twistM`, `trace_twistM_mul_self`, `ladder`, `rung` and `rung_of_twist`.
+
+**The inverse map.** `H(a, 1/a') = ψ(a'/a)` for `a ≠ a'`, by ⟨1⟩3 of the first part. So
+`τ = (N - 1)·Kl(1)`, with the Kloosterman sum `Kl(1) = Σ_{t≠0} ψ(t + 1/t)`. The values are `-1`,
+`-9` and `31` at `n = 4, 6, 8`. The Weil bound `|Kl(1)| ≤ 2√N` gives `K < 2`. So the first rung
+gives `N·σ ≥ √N + 1 - O(1/√N)` for the inverse map, from `τ` alone. Lean does not check this
+evaluation.
+
+**Why the ladder can reach 2 (paper).** Let `V = Rᵀ·H/√N` on the vectors with sum 0. By statement
+2, `V` is orthogonal, so its eigenvalues are `e^{iθ}`, and `T = √N·(V + Vᵀ)/2`. Then:
+- `N·σ = max_θ |√N e^{iθ} + 2|` over the eigenvalues of `V`, by statement 1. This sharpens
+  Theorem 14: `N·σ = √(N + 4 + 4√N cos θ₀)`, where `θ₀` is the eigenangle nearest to 0.
+- `N·σ ≥ √N + 2cos δ - O(1/√N)` exactly when `V` has an eigenangle within `δ` of 0. For a fixed
+  `δ` this is an arc of fixed size, so the traces `Re tr V^k = tr T_k(T/√N)` with small `k`
+  decide it. Here `T_k` is the Chebyshev polynomial.
+- With `Z = q(T)` for a polynomial `q`, statement 4 says `Σ (t + √N)(γ - t)q(t)² ≥ 0` over the
+  spectrum. By the theorem of Lukács, these are all the constraints of this type. Suppose that
+  `Re tr V^k = o(N)` for `1 ≤ k ≤ 2K`, so the low moments of the angles are those of the uniform
+  law. Then the best `q` of degree `K - 1` is the Radau polynomial of the arcsine law. Its largest
+  node is `cos(π/(2K + 1))`. This gives `N·σ ≥ √N + 2cos(π/(2K + 1)) - o(1)`.
+- `K = 1` gives `√N + 1`, the first rung. `K = 2` gives `√N + 1.618`, and `K = 3` gives
+  `√N + 1.802`. The ladder tends to `√N + 2`. Nilli's proof of the Alon–Boppana bound has the
+  same form, `2√(d - 1)·cos(π/(r + 1))`.
+- Conversely, suppose that `V` has no eigenangle within `δ` of 0. A minorant of Beurling–Selberg
+  type of degree about `π/δ` shows that some `k ≲ π/δ` has `|Re tr V^k| ≳ δN`. So a gap below
+  `√N + 2` forces a strong bias in a count of short closed walks.
+- **Parity.** `V` acts on a space of the even dimension `N - 2`. If `det V = -1`, then `V` has the
+  eigenvalue 1, so an aligned vector exists, and `N·σ = √N + 2` exactly.
+
+**The inverse theorem, reformulated.** Inside condition (★ₑ): if `N·σ ≤ √N + 2cos δ`, then a
+count of closed walks of length at most `C/δ` in `H·Rᵀ` is biased by about `δN`. The lowest
+rung asks for a strong negative twist. `τ ≈ -(N - 1)²` means `D(a, π a') + D(a', π a) = 2` for
+most pairs, a skew shape like a skew Hadamard matrix. Only such shapes allow `N·σ ≈ √N`.
+
+**Status.**
+- Proved in Lean: statements 1 to 5.
+- Proved on paper: the exact spectrum of the inverse map, and `τ = (N - 1)Kl(1)` for it.
+- Open (A), the no-bias lemma: a permutation with condition (★ₑ) has `τ ≥ -K·N√N` for a fixed
+  `K < 3/2`, and similar bounds for longer walks. The natural tool is the sign information that
+  the Gram matrix does not see: the double Fourier transform of `D` is `W² ≥ 0`.
+- Open (B), outside condition (★ₑ): see the next section. A proof must use information beyond
+  the Gram matrix.
+
+## The block picture and the levels of information
+
+This section restates the problem in terms of its basic object. It sorts the results of this
+project by the information that they use.
+
+**Blocks.** Let `P(0) = 0` and `Q = P⁻¹`. Each affine plane `F'` of output values pulls back to a
+block `X = Q(F')` of 4 inputs. There are `N(N - 1)(N - 2)/24` blocks, and each 3 inputs lie in
+exactly one block. So the blocks form a Steiner quadruple system `𝒬`. It is a copy of the system
+`𝒜` of affine planes, carried over by `P`. A block has three pairings into two pairs. Its sum
+`s(X) = Σ_{x∈X} x` is a second derivative of `Q`. The blocks with `s = 0` are the affine planes
+of `P`.
+
+**Lines.** For `s(X) = s ≠ 0`, the three pairings give the pair differences `{d, d + s}`. Their
+images in `V/⟨s⟩` lie on a line of the projective space `PG(V/⟨s⟩)`, of dimension `n - 2`. Let
+`f_s(p)` be the number of blocks with sum `s` whose line contains `p`. Then for `a ≠ a'` with
+`a + a' = s`:
+
+`Δ(a, a') = 4·f_s(ā) - N`.
+
+So each anti-diagonal of `Δ` is the coverage count of a family of lines. Condition (★) says
+that each family covers each point exactly `N/4` times. In even dimension `PG(n - 2, 2)` has
+`2^{n-1} - 1 ≡ 1 (mod 3)` points, lines have 3 points, and `N/4 ≢ 0 (mod 3)`. So no family
+covers its points uniformly. This is Theorem 15, statement 2, in geometric form, and the rotation
+of pairings in its proof is the cyclic order of the 3 points of a line. The argument holds for
+each Steiner quadruple system on `𝔽₂ⁿ`, not only for those that come from a permutation. Lean
+checks the counting form, not the line identity. The count modulo 3 holds for each system, but
+its link to `Δ` needs the 4-cycle property of the outputs (see "Two 1-factorizations"). So the
+levels table puts statement 2 at the level L3. Numerical check (support only): the identity
+holds at `n = 4` for the inverse map and for a random permutation.
+
+**The inverse map.** Its affine planes are the `𝔽₄`-lines `a·𝔽₄`, so their directions form a
+spread: each nonzero vector lies in exactly one of them. Spreads of planes exist only for even
+`n`.
+
+**Rigidity (paper).** Write `D - J = H + 2E` on the nonzero differences, with `H` the `±1` sign
+pattern and `E ≥ 0`. Assume `H·Hᵀ = N·I - J`.
+- The columns of `H` have the sums `1 - 2e'_b`, where `e'_b` counts the entries 4 or more in the
+  column `b`. Also `‖Hᵀ1‖² = N - 1`. So each `e'_b` is 0 or 1, and no entry exceeds 4.
+- `HᵀH` has the same spectrum as `H·Hᵀ`, so `HᵀH = N·I - (N - 1)uuᵀ` with `u = Hᵀ1/√(N - 1)`.
+  With `k` entries 4 in all and `e_a` in the row `a`, this gives `Σ_a e_a² = k(N - k)`.
+- So `k = 0`, which is condition (★), or `k ≥ 3N/4`. The case `k = N - 1` forces one entry 4 in
+  each row and each column, which is condition (★ₑ).
+
+So condition (★ₑ) is the cheapest table whose sign part is orthogonal. In block terms, the
+directions of the affine planes of `P` form a spread.
+
+**The levels of information.**
+
+| level | information | results that use only this level |
+|---|---|---|
+| L0 | residues modulo 3 | Theorem 12, Theorem 15 statement 1 |
+| L1 | pairs: the Gram matrix, integrality, `G ⪰ 0`, row sums | Theorems 4, 9, 14, 16 to 18, 20, rigidity |
+| L2 | triples: each 3 inputs lie in exactly one block | none |
+| L3 | the blocks form a copy of `𝒜`, so affine 3-spaces are subsystems (the group law) | Theorem 15 statement 2 (rotation), Theorem 19 statement 2 (rectangles) |
+
+Integer matrices with the Gram constraints reach `N + O(1)` (Theorem 9 and the search there).
+So no lemma at the levels L0 and L1 can give a lower bound of the order `√N`. The only certificate
+of `√N + 2` so far is the subfield rectangle of the inverse map. It uses the level L3: the
+subfield is a subsystem of `𝒜` and of `𝒬` at the same time.
+
+**Two partial results on stability (paper).**
+- Far from orthogonality: `spread_le` with `μ = N` gives `N²σ² ≥ N + ‖Δ‖_F² / (N(N - 2) + tr Δ)`.
+  So `‖Δ‖_F² ≳ 4N^{5/2}` already gives `N·σ ≥ √N + 2`. This covers random permutations and the
+  APN permutation at `n = 6` (`‖Δ‖_F² = 112N²`).
+- Inside condition (★ₑ), the twist is the density. `Δ = 4I + 2(K + Kᵀ)` with `K = H·Rᵀ`, so the
+  off-diagonal entries of `Δ` are 0 exactly on the skew pairs. The row twist is
+  `τ_a = 2z_a - (N - 3)`, where `z_a` counts the nonzero off-diagonal entries of the row `a`.
+  The local first rung at the row `a` gives `N·σ ≥ √N + 2z_a/N - O(1/√N)`. One row of density
+  `ρ` gives `√N + 2ρ`. The inverse map has the density `1/2 + Kl(1)/(2N)` in each row.
+
+**Two 1-factorizations.** The pairs of inputs with the difference `a` form a perfect matching
+`F_a` of the complete graph on `V`. The matchings `F_a` form a 1-factorization of `K_N`. The pairs
+with the output difference `b` form a second 1-factorization `F'_b`. Then
+
+`D(a, b) = 2·|F_a ∩ F'_b|`,
+
+and `N·σ` is the second singular value of `D`. Each 1-factorization `F'` gives a matrix `D` with
+even entries and row sums `N`, and `G = D·Dᵀ ⪰ 0`. So the levels L0 and L1 hold for each `F'`. A
+permutation gives a special `F'`: the union of any two of its matchings is a union of 4-cycles,
+the affine planes of the outputs. The rotation of Theorem 15 needs exactly this property. Let
+`{x₁, x₂}` and `{x₃, x₄}` lie in one matching `F'_b`. The 4-cycle of `F'_b ∪ F'_c` through
+`{x₁, x₂}`, where `{x₁, x₃} ∈ F'_c`, then shows `{x₂, x₄} ∈ F'_c`.
+
+**Experiments** (support only, not proof).
+1. Steiner quadruple systems. The quantity `Λ = λ_max(4f - N)` is defined for each Steiner
+   quadruple system on `𝔽₂ⁿ`. A local search moved between systems by relabeling two points or by
+   replacing an 8-point subsystem. At `n = 4`, systems that are not copies of `𝒜` reached only
+   `Λ ≥ 20 = 4√N + 4`, the value of the inverse map. At `n = 6`, 600 neighbors of the inverse map
+   had `Λ ≥ 36`, its value. Many of these systems violate `G ⪰ 0`, so they are not good models.
+2. Permutations at `n = 6`. Annealing by transpositions keeps the inverse map at `N·σ = 10` and
+   `‖Δ‖_F² = 7.4N²`, for both objectives. From random starts it stalls near `N·σ ≈ 18`. The
+   landscape is rough, so these runs do not bound the minimum.
+3. General second 1-factorizations at `n = 4`. A SAT solver finds a 1-factorization `F'` of
+   `K_16` with `D·Dᵀ = N(I + J)` on the nonzero differences. So condition (★) holds, and
+   `N·σ = 4 = √N`. No two matchings of this `F'` form 4-cycles. Annealing had missed it: its best
+   was `N·σ ≈ 6.1`.
+
+4. Walsh-square tables at `n = 4`. These are the even nonnegative tables with row and column
+   sums `N` whose double Walsh transform is `W²` with `W ∈ 4ℤ`. The mod-3 proof of Theorem 12
+   holds for them. A constraint solver found the feasible set hard to reach directly. Inside the
+   tables with the symmetry `D(λa, λᵈb) = D(a, b)` of the power maps, an exhaustive enumeration
+   finds 1410 such tables. Most of them come from no permutation. The smallest `N·σ` among them
+   is 6 = `√N + 2`, the inverse map. The others have `N·σ ≥ 8`.
+
+**Consequence.** Experiments 3 and 4 locate the bound. Without the 4-cycle property of
+the output 1-factorization, even dimension allows the optimum `√N`. So each proof of a lower
+bound above `√N` must use the group law of the outputs, the level L3. Experiment 4 suggests that
+its Fourier shadow may suffice: the condition that `D̂ = W²` with `W ∈ 4ℤ`, without the signs of
+`W`. This is evidence from one symmetric class at one size only. Experiment 1 pointed to L2,
+but its models fail `G ⪰ 0`, so it did not test the right relaxation. The rotation of pairings
+is the L3 tool found so far. It turns the 4-cycle property into the line structure of each
+anti-diagonal: `f_s` is a sum of lines.
+
+**Next steps.**
+- Make the rotation quantitative. Each anti-diagonal of `Δ` is a line cover of `PG(n - 2, 2)`,
+  and the covers of different anti-diagonals come from the blocks of one copy of `𝒜`. The
+  question is whether coupled line covers can all be nearly uniform in the spectral sense.
+- The lines on one anti-diagonal alone allow deviations of size O(1). So the coupling between
+  anti-diagonals must carry the bound. The blocks of an affine 3-space of outputs give the
+  simplest coupled configuration: 14 blocks in 7 parallel classes.
+
+## A proof attempt: the canonical defect
+
+**The decomposition.** Translate the outputs so that `P(0) = 0`. For each `a`, the inputs
+`x ∈ {0, a}` give the output difference `P(a)`, so `D(a, P(a)) ≥ 2`. On the nonzero differences
+
+`D - J = A + 2Π`, with `Π(a, b) = [b = P(a)]` and `A = D° - J`,
+
+where `D°` counts only the solutions `x ∉ {0, a}`. Let `S` be the symmetric part of `A·Πᵀ`, so
+`S(a, a') = (D°(a, P a') + D°(a', P a))/2 - 1`. Let `Δ_A = A·Aᵀ - (N·I - J)`. Then, on the vectors
+with sum 0:
+1. `N²σ² = N + 4 + λ_max(Δ_A + 4S)`, exactly.
+2. `N·σ ≥ 2 + λ_max(S)`.
+
+⟨1⟩1. Statement 1.
+  PROOF: `(A + 2Π)(A + 2Π)ᵀ = A·Aᵀ + 2(A·Πᵀ + Π·Aᵀ) + 4I`, and `J` vanishes on the vectors with
+  sum 0. The rows and the columns of `A` have sum `-1`, so `A` keeps that subspace.
+⟨1⟩2. Statement 2.
+  PROOF: For a unit vector `f` with sum 0, `N·σ ≥ ⟨fM, fΠ⟩ = ⟨f, (A·Πᵀ) f⟩ + 2`, by the
+  Cauchy–Schwarz inequality, because `‖fΠ‖ = 1`.
+⟨1⟩3. Q.E.D.
+
+Condition (★ₑ) is the case `Δ_A = 0`. Then the permutation `R` of Theorem 14 is `Π` itself, and
+`S` is the twist matrix `T` of Theorem 20. So
+the defect of the inverse map is not special: each permutation has the same defect `2Π`. What
+differs is whether `A` is `√N` times an orthogonal matrix.
+
+**Base points.** Each translate `P_c(x) = P(x + c) + P(c)` has the same table `D` and its own
+defect `Π_c`, which comes from the solutions `x ∈ {c, c + a}`. So statement 2 gives
+`N·σ ≥ 2 + max_c λ_max(S_c)`. Also `Σ_c Π_c = D`, so the average over `c` gives only the trivial
+bound. The base point matters.
+
+**Conjecture 21.** In even dimension, each permutation has `max_c λ_max(S_c) ≥ √N` on the vectors
+with sum 0. With statement 2 this gives `N·σ ≥ √N + 2`, and the inverse map has equality at
+`c = 0`.
+
+Evidence (support only, not proof):
+- The inverse map has `λ_max(S_0) = √N` exactly at `n = 4, 6`.
+- The version with `c = 0` only is false: a random permutation at `n = 4` has
+  `λ_max(S_0) = 0.88√N`. Its bound comes from `Δ_A` instead (`N·σ = 8.3`).
+- With the maximum over `c`: 600 random permutations at `n = 4` give at least `1.067√N`, and 40
+  at `n = 6` give at least `1.92√N`. Six annealing runs at `n = 4` that minimize
+  `max_c λ_max(S_c)` all end at exactly `√N`, in the class of the inverse map.
+- In odd dimension the conjecture fails, as it must: crooked maps have `N·σ = √N`, so
+  `λ_max(S_c) ≤ √N - 2`.
+
+**The precision principle.** The trivial bound `√N` is exact, and the target exceeds it by a
+relative `O(1/√N)`. An argument that averages over the spectrum must therefore resolve the
+spectrum to a relative precision of `1/√N`. For moments this needs orders of about `√N`.
+Statement 1 avoids this when `Δ_A` is small: then `N·σ ≈ √N + 2λ_max(S)/√N`, and only a fixed
+relative precision for `λ_max(S)` is needed. Statement 2 avoids `Δ_A` but needs `λ_max(S_c) ≥ √N`
+exactly. So the gap has two equivalent faces:
+- (G1) the edge of `S_c` at full precision for one base point `c` (Conjecture 21), or
+- (G2) the edge of `S` at a fixed relative precision, together with
+  `⟨f, Δ_A f⟩ ≥ -o(√N)` at the edge vectors. In the examples `Δ_A` is 0 there (the inverse map)
+  or large and positive (APN: 101; random: 250 at `n = 6`).
+
+**Where to attack.** `Σ_c Y_c = D·Dᵀ`, with `Y_c(a, a') = D(a, P_c(a'))`, which counts the blocks
+through the base point `c`. Conjecture 21 asks for a base point whose blocks concentrate the
+aligned structure. For the inverse map this base point is 0, and the structure is the
+multiplicative characters that are trivial on the subfield. A proof needs a reason why some base
+point sees an aligned vector. One candidate is a variant of the rotation of pairings that acts on
+the blocks through a fixed point.
+
+### The nonlinearity graph
+
+Fix a base point `c` and write `E_c = (D - 2Π_c)/2`. Its entries are integers at least 0. Let
+`F_c(a, a') = E_c(a, P_c(a'))` and `G_c = F_c + F_cᵀ`, indexed by the nonzero differences. Then:
+- `S_c = G_c - J`, so `S_c` and `G_c` agree on the vectors with sum 0.
+- `F_c(a, a')` counts the blocks through `c` and `c + a'` with a pairing
+  `{c, c + a'} | {x, x + a}`.
+- Each row and each column of `F_c` has sum `(N - 2)/2`. So `G_c` is an `(N - 2)`-regular
+  multigraph on the `N - 1` nonzero differences.
+
+Each block `{c, c + d₁, c + d₂, c + d₃}` through `c` adds the three edges `d_i — d_j + d_k`. If
+the block is also an affine plane of the inputs, then `d_j + d_k = d_i`, and the edge is a loop.
+So `G_c` records how far `P_c` is from linear on the lines of the input. Conjecture 21 says that
+some base point has a graph whose second eigenvalue is at least `√N`.
+
+**Dense sets.** Let `n` be even and `q = √N`. Suppose that a base point `c` and a set `U` of
+`q - 1` nonzero differences satisfy `Σ_{a, a' ∈ U} F_c(a, a') ≥ (q - 1)²`. Then `N·σ ≥ √N + 2`,
+for each permutation. In the graph, `U` carries twice its expected number of edges.
+
+PROOF: The sum of `D` over `U × P_c(U)` is `2·Σ_{U×U} F_c + 2(q - 1) ≥ 2q(q - 1)`. Statement 2
+of Theorem 19 with `A = U` and `B = P_c(U)` gives `N·σ ≥ q + 2` at this mass. Equivalently, the
+test vector `1_U - (q - 1)/(N - 1)` has the Rayleigh quotient `q` for `G_c`.
+
+So this criterion is the rectangle test of Theorem 19 with sets in place of subspaces. The base
+point chooses the partner set `P_c(U)`. A block of ones of size `u` gives the Rayleigh quotient
+`u·N/(N - 1 - u)` for `G_c`, so `q - 1` is the smallest size that reaches `q`. Theorem 13, ⟨1⟩1,
+is the case `U = 𝔽_q^*` and `c = 0`.
+
+For the inverse map at `c = 0`, the set `U = 𝔽_q^*` is such a dense set, and so is each of its
+multiplicative cosets. For `a, a' ∈ 𝔽_q^*`, the equation `1/x + 1/(x + a) = 1/a'` becomes
+`x² + ax + aa' = 0`. It has a root because the absolute trace of `a'/a ∈ 𝔽_q` is 0. The check
+at `n = 6` agrees: `F_0` is 1 on `U × U`, and each row outside `U` meets `U` in `(q - 2)/2`
+ones.
+
+### The tight case
+
+**Proposition 22.** Suppose that `Δ_A = 0` at the base point `c` (condition (★ₑ) with `R = Π_c`).
+Then:
+1. `E_c` takes only the values 0 and 1. It is the incidence matrix of a symmetric
+   `2-(N - 1, N/2 - 1, N/4 - 1)` design, with the differences as points and the output values
+   as blocks. These are the parameters of the points and hyperplanes of `PG(n - 1, 2)`.
+2. `N·σ = √N + 2` if and only if `G_c` has the eigenvalue `q` on the vectors with sum 0.
+   Each dense set `U` gives such an eigenvector.
+
+⟨1⟩1. Statement 1.
+  PROOF: The diagonal of `A·Aᵀ = N·I - J` is `N - 1`, and `A` has `N - 1` odd entries in each
+  row. So each entry of `A = 2E_c - J` is `±1`. The rows of `E_c` have sum `k = (N - 2)/2`. So
+  `A·Aᵀ = 4E_cE_cᵀ - (N - 3)J`, and `E_cE_cᵀ = (N/4)I + ((N - 4)/4)J`.
+⟨1⟩2. Statement 2.
+  PROOF: On the vectors with sum 0, `A·Π_cᵀ = 2F_c` is `q` times an orthogonal matrix `O`. So
+  `λ_max(G_c) ≤ q` there, with equality if and only if `O` has a fixed vector. Theorem 20 ("Why the ladder can
+  reach 2") gives `N·σ = max |q·ω + 2|` over the eigenvalues `ω` of `O`, and this equals `q + 2` exactly when
+  `ω = 1` occurs. A set `U` gives the Rayleigh quotient `q`. Because `q` is the maximum, `f` is
+  an eigenvector.
+⟨1⟩3. Q.E.D.
+
+In the design of `PG(n - 1, 2)`, the model for `U` is the set of points of a subspace `W` of
+dimension `n/2`. The `q - 1` hyperplanes that contain `W` are the blocks that contain all of
+`U`. For the inverse map, `E_0(a, b) = [Tr(1/(ab)) = 0]`. This is the design of `PG(n - 1, 2)`,
+moved by the inversion of the points.
+
+If also `D(a, P_c(a)) = 4` for each `a`, then `P_c` is linear on a spread of 2-dimensional
+subspaces. The four solutions `{0, a, x, x + a}` form a subspace `L_a` with `P_c(L_a)` a
+subspace. Each `a' ∈ L_a` has `L_{a'} = L_a`. The inverse map has this property, and its
+spread consists of the `𝔽₄`-lines.
+
+**The complete picture at `n = 4`.** All spreads of `𝔽₂⁴` are equivalent. So, up to linear
+equivalence, a permutation with `D(a, P(a)) = 4` for each `a` is one of the 933 120 maps that
+take the `𝔽₄`-lines linearly to `𝔽₄`-lines. Of these, 12 960 have all other entries at most 2:
+- 2 160 satisfy (★ₑ). All have `N·σ = 6 = √N + 2`. In a sample of 63, the eigenspace of `q` is
+  exactly the space of functions that are constant on the spread lines (dimension 4).
+- 10 800 do not satisfy (★ₑ). All have `N·σ = 7.21` and `λ_max(S_0) = q` exactly
+  (multiplicity 3).
+
+So at `n = 4`, Conjecture 21 holds in the tight case, and every member of this family attains
+it exactly.
+
+### What the gap now looks like
+
+A dense set is a structural witness. It cannot be the whole proof. The next argument is a
+heuristic, not a proof, and it repeats item 3 of "What controls `κ`" for sets. For a random
+permutation, the entries of `F_c` behave like independent variables with mean about `1/2`. A
+block of size `(q - 1)²` reaches twice its mean with probability `exp(-Θ(N))`. There are only
+`exp(O(√N log N))` choices of `c` and `U`, so a random permutation has no witness. Its large
+eigenvalue (about `1.9q` at `n = 6`) comes from spread-out fluctuation instead.
+
+So a proof of Conjecture 21 must join two mechanisms:
+- (M1) near the tight case, a structural witness, such as a dense set of size `q - 1` or a
+  fixed vector of `O`;
+- (M2) far from the tight case, a bound from the fluctuation of `G_c`, which must hold with a
+  margin.
+
+The tight case is itself open beyond `n = 4`. Does each permutation with `Δ_A = 0` have a fixed
+vector of `O`? Proposition 22 turns this into a question about designs. Is the design `E_c`
+always that of `PG(n - 1, 2)`, with a labeling that matches a subspace of half dimension? If a
+permutation with `Δ_A = 0` had no fixed vector, it would have `N·σ < √N + 2`. It would refute
+the conjecture. A search for such permutations at `n = 6` is the cheapest decisive test.
 
 ## Results of [XPM] that Lean does not check
 

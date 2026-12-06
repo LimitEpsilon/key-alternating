@@ -8,10 +8,12 @@ import KeyAlternating.Crooked
 import KeyAlternating.Gold
 import KeyAlternating.Optimal
 import KeyAlternating.Gap
+import KeyAlternating.Blocks
 import KeyAlternating.EvenDim
 import KeyAlternating.Subspace
 import KeyAlternating.StarEven
 import KeyAlternating.Spread
+import KeyAlternating.Ladder
 import KeyAlternating.InversePair
 import KeyAlternating.InverseUpper
 import KeyAlternating.FastCheck

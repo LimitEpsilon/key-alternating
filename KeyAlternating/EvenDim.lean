@@ -1,18 +1,17 @@
-import KeyAlternating.Gap
+import KeyAlternating.Blocks
 
 /-!
 # Condition (★) is impossible in even dimension
 
 This file shows that condition (★) forces `N ≡ 2 (mod 3)`, so `N = 2 ^ n` with `n` odd. With
 `Gap.lean`, each permutation in even dimension `n ≥ 2` has a one-step factor of at least
-`(N + 4 * √2) / N ^ 2`. The same argument shows more: in even dimension, the deviation `Δ` is
-nonzero on each anti-diagonal `a + a' = c`.
+`(N + 4 * √2) / N ^ 2`. In even dimension the deviation `Δ` is also nonzero on each
+anti-diagonal `a + a' = c`. That proof uses the rotation of pairings of `Blocks.lean`.
 
 ## Main definitions
 
 * `walsh`: the Walsh transform `W u w = ∑ x, chi (u x + w (P x))` for two linear forms.
 * `qchar`: the quadratic form of `Δ` at a character.
-* `antidiag`: the sum of `Δ` along an anti-diagonal `a + a' = c`.
 
 ## Main results
 
@@ -434,10 +433,6 @@ theorem even_gap (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hn0 : n ≠ 0)
 
 /-! ### Anti-sparsity of `Δ` in even dimension -/
 
-/-- The sum of `Δ` along the anti-diagonal `a + a' = c`, on the nonzero differences. -/
-def antidiag (P : Equiv.Perm V) (c : V) : ℤ :=
-  ∑ a, ∑ a', if a = 0 ∨ a' = 0 then 0 else if a + a' = c then delta P a a' else 0
-
 /-- In even dimension, `N ≡ 1 (mod 3)`. -/
 lemma card_zmod_three {n : ℕ} (hn : Even n) (hV : Fintype.card V = 2 ^ n) :
     ((Fintype.card V : ℤ) : ZMod 3) = 1 := by
@@ -456,63 +451,19 @@ theorem qchar_mod_three (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hV : Fintype
   rw [hq] at hz
   linear_combination hz
 
-/-- The character test at `u = 0` is 0, because the rows of `Δ` have sum 0. -/
-lemma qchar_zero (P : Equiv.Perm V) : qchar P 0 = 0 := by
-  unfold qchar
-  refine Finset.sum_eq_zero fun a _ => ?_
-  have hc1 : ∀ x : V, chi ((0 : Dual) x) = 1 := fun x => by simp [chi]
-  simp only [hc1, one_mul]
-  by_cases ha : a = 0
-  · simp [ha]
-  · trans ∑ c ∈ univ.erase 0, delta P a c
-    · rw [← Finset.sum_erase (s := univ) (a := 0)
-        (f := fun c => if a = 0 ∨ c = 0 then 0 else delta P a c) (by simp)]
-      exact Finset.sum_congr rfl fun c hc => by simp [ha, Finset.ne_of_mem_erase hc]
-    · exact sum_delta P ha
-
-/-- **Fourier inversion.** The sum of `chi (u c) * qchar u` over all `u` is `|Dual|` times the
-anti-diagonal sum at `c`. -/
-lemma sum_chi_qchar (P : Equiv.Perm V) (c : V) :
-    ∑ u : Dual, chi (u c) * qchar P u = D * antidiag P c := by
-  simp only [qchar, antidiag, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a' _ => ?_
-  have e : ∀ u : Dual, chi (u c) * (chi (u a) * chi (u a') *
-      (if a = 0 ∨ a' = 0 then 0 else delta P a a')) =
-      chi (u (a + a' + c)) * (if a = 0 ∨ a' = 0 then 0 else delta P a a') := by
-    intro u; rw [map_add, map_add, chi_add, chi_add]; ring
-  simp_rw [e, ← Finset.sum_mul, sum_dual_chi]
-  have hiff : a + a' + c = 0 ↔ a + a' = c := by
-    rw [← two_sub_eq_add, sub_eq_zero]
-  by_cases h0 : a = 0 ∨ a' = 0
-  · simp [h0]
-  · rw [ite_eq_right h0, ite_eq_right h0]
-    by_cases hc : a + a' = c
-    · rw [ite_eq_left (hiff.mpr hc), ite_eq_left hc]
-    · rw [ite_eq_right (mt hiff.mp hc), ite_eq_right hc]; ring
-
-/-- **Anti-sparsity in even dimension.** Let `N = 2 ^ n` with `n ≥ 2` even. For each `c ≠ 0`, the
-sum of `Δ a a'` over the nonzero pairs with `a + a' = c` is not a multiple of 3. So it is not 0. -/
+/-- **Anti-sparsity in even dimension.** Let `N = 2 ^ n` with `n` even. For each `c ≠ 0`, the
+sum of `Δ a a'` over the nonzero pairs with `a + a' = c` is not a multiple of 3. The rotation of
+pairings gives `antidiag P c ≡ -N * (N - 2) (mod 3)` (`three_dvd_antidiag_add`), and
+`N ≡ 1 (mod 3)`. -/
 theorem antidiag_not_dvd (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hV : Fintype.card V = 2 ^ n)
     {c : V} (hc : c ≠ 0) : ¬ (3 : ℤ) ∣ antidiag P c := by
   intro h3
-  have hF : ((∑ u : Dual, chi (u c) * qchar P u : ℤ) : ZMod 3) =
-      ((D * antidiag P c : ℤ) : ZMod 3) := by rw [sum_chi_qchar]
-  have hterm : ∀ u : Dual, ((chi (u c) * qchar P u : ℤ) : ZMod 3) =
-      -((chi (u c) : ℤ) : ZMod 3) + (if u = 0 then 1 else 0) := by
-    intro u
-    by_cases hu : u = 0
-    · subst hu; simp [qchar_zero, chi]
-    · push_cast; rw [qchar_mod_three P hn hV hu, ite_eq_right hu]; ring
-  have hsum : ∑ u : Dual, ((chi (u c) : ℤ) : ZMod 3) = 0 := by
-    rw [← Int.cast_sum, sum_dual_chi, ite_eq_right hc, Int.cast_zero]
-  rw [Int.cast_sum, Finset.sum_congr rfl fun u _ => hterm u, Finset.sum_add_distrib,
-    Finset.sum_neg_distrib, hsum, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)] at hF
-  have he : ((antidiag P c : ℤ) : ZMod 3) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mpr h3
-  rw [Int.cast_mul, he, mul_zero] at hF
-  norm_num at hF
+  have h := (dvd_add_right h3).mp (three_dvd_antidiag_add P hc)
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mpr h
+  push_cast at hz
+  have hq : ((Fintype.card V : ℕ) : ZMod 3) = 1 := by exact_mod_cast card_zmod_three hn hV
+  rw [hq] at hz
+  revert hz; decide
 
 /-- In even dimension, each anti-diagonal `a + a' = c` with `c ≠ 0` has a nonzero entry of `Δ`. -/
 theorem exists_delta_antidiag (P : Equiv.Perm V) {n : ℕ} (hn : Even n)

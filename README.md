@@ -49,8 +49,9 @@ and the proofs are in [docs/notes.md](docs/notes.md).
     with a permutation matrix `R` and `H·Hᵀ = N·I - J`. It gives a one-step factor of at most
     `((√N + 2)/N)²`, with equality exactly when a vector with sum 0 is aligned. The inverse map
     satisfies it. Whether it gives the minimum over all permutations is open.
-13. In even dimension, the deviation `Δ` of the Gram matrix from (★) is nonzero on each
-    anti-diagonal `a + a' = c`, and at each character it is `-1` modulo 3.
+13. In each dimension, each anti-diagonal sum of the deviation `Δ` is `-N(N - 2)` modulo 3. The
+    proof rotates the three pairings of a block of 4 inputs. So in even dimension `Δ` is nonzero
+    on each anti-diagonal `a + a' = c`. At each character, `Δ` is `-1` modulo 3.
 14. For each permutation, `‖Δ‖_F² ≤ (N - 2)·Λ·μ + (Λ - μ)·tr Δ`, where `Λ` bounds the slow
     directions and `μ` the fast directions of one step.
 15. For each permutation, `tr(Δ³) ≤ Λ·‖Δ‖_F²`. So a positive signed count of triangles of `Δ`
@@ -62,6 +63,15 @@ and the proofs are in [docs/notes.md](docs/notes.md).
     case of a subgroup. The rows of the Walsh table satisfy the group law
     `Σ_s W(u,s)W(u',w+s) = |Dual|·W(u+u',w)`. Rectangle sums count pairs, and in the Walsh basis
     they are block energies of the correlation matrix.
+18. The ladder for (★ₑ): `N²σ² = N + 4 + 4λ`, where `λ` is the top eigenvalue of the twist
+    matrix `T = (H·Rᵀ + R·Hᵀ)/2` on vectors with sum 0. A family of trace inequalities in the
+    powers of `T` bounds `λ` from below. The first rung gives `N²σ² ≥ N + 2√N + 4 - 2K` when the
+    twist number `τ = tr (H·Rᵀ)²` is at least `-K·N√N`.
+
+The main open question is the minimum one-step factor in even dimension. The conjectured
+value is `((√N + 2)/N)²`, the value of the inverse map. The notes reduce it to one statement
+about the blocks through a base point (Conjecture 21). They also show that the tight case is a
+question about symmetric designs (Proposition 22). These parts are on paper only.
 
 The library has no `sorry`. The main theorems use only the standard axioms. The examples of
 results 7 and 10 also trust the Lean compiler. A full build takes about 4 minutes after
@@ -119,9 +129,11 @@ The main result is known for the cube map.
 | `KeyAlternating/Gold.lean` | the Gold maps are crooked, and the bound for their ciphers |
 | `KeyAlternating/Optimal.lean` | result 6 |
 | `KeyAlternating/Gap.lean` | result 9 |
+| `KeyAlternating/Blocks.lean` | the blocks, the rotation of pairings, and result 13 |
 | `KeyAlternating/EvenDim.lean` | result 11, the bound for each permutation, and result 13 |
 | `KeyAlternating/StarEven.lean` | result 12 |
 | `KeyAlternating/Spread.lean` | results 14 to 16 |
+| `KeyAlternating/Ladder.lean` | result 18 |
 | `KeyAlternating/Subspace.lean`, `InversePair.lean`, `InverseUpper.lean` | result 11, the inverse map |
 | `KeyAlternating/FastCheck.lean` | a fast decision procedure for (★) on bit vectors |
 | `KeyAlternating/Examples.lean`, `ExamplesFast.lean` | the cube map on `𝔽₈`, and result 7 |

@@ -57,6 +57,20 @@ meaning only. A name in backticks is a code name, not a term.
 
 **condition (★ₑ)**: for a permutation `π` of the differences with `π 0 = 0`, each nonzero row of the difference table has the entry 4 at `π a`, and the matrix `H = D - J - 2R` satisfies `H · Hᵀ = N · I - J` on the nonzero differences (`StarEven`). Here `R` is the permutation matrix of `π`.
 
+**block**: the inputs `Q(F')` of an affine plane `F'` of output values, with `Q = P⁻¹`. The blocks form a Steiner quadruple system: each 3 inputs lie in exactly one block.
+
+**pairing**: one of the three ways to split a block into two pairs. A pairing gives two input differences `a, a'` with `a + a'` equal to the sum of the block (`sol`, `rot`).
+
+**twist matrix T**: under condition (★ₑ), the matrix `(H(a, π a') + H(a', π a)) / 2` on the nonzero differences (`twistM`, shifted by `J / (N - 1)`). Its quadratic form is the cross term of the exact formula, and `N² σ² = N + 4 + 4λ`, where `λ` is its largest eigenvalue on vectors with sum 0.
+
+**twist number τ**: the sum of `H(a, π a') · H(a', π a)` over the nonzero `a, a'` (`twist`). It is a signed count of closed walks of length 2.
+
+**ladder**: the family of trace inequalities `tr((T + √N) Zᴴ (γ - T) Z) ≥ 0` for a matrix `Z` (`ladder`). A rung is one choice of `Z`.
+
+**base point**: an input `c`, used through the translate `P_c(x) = P(x + c) + P(c)`. The translate has the same difference table. Its defect `Π_c` marks the solutions `x ∈ {c, c + a}`.
+
+**nonlinearity graph**: for a base point `c`, the multigraph `G_c` on the nonzero differences that has the edge `d_i — d_j + d_k` for each block `{c, c + d₁, c + d₂, c + d₃}` through `c`. It is `(N - 2)`-regular, and on vectors with sum 0 it equals the symmetric part of `(D - 2Π_c - J)·Π_cᵀ`.
+
 **APN**: each entry of the difference table at a nonzero input difference is 0 or 2.
 
 **crooked**: APN, and for each nonzero `a` the set of output differences is the complement of a linear hyperplane.
