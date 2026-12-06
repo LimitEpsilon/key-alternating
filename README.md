@@ -49,6 +49,12 @@ and the proofs are in [docs/notes.md](docs/notes.md).
     with a permutation matrix `R` and `H·Hᵀ = N·I - J`. It gives a one-step factor of at most
     `((√N + 2)/N)²`, with equality exactly when a vector with sum 0 is aligned. The inverse map
     satisfies it. Whether it gives the minimum over all permutations is open.
+13. In even dimension, the deviation `Δ` of the Gram matrix from (★) is nonzero on each
+    anti-diagonal `a + a' = c`, and at each character it is `-1` modulo 3.
+14. For each permutation, `‖Δ‖_F² ≤ (N - 2)·Λ·μ + (Λ - μ)·tr Δ`, where `Λ` bounds the slow
+    directions and `μ` the fast directions of one step.
+15. For each permutation, `tr(Δ³) ≤ Λ·‖Δ‖_F²`. So a positive signed count of triangles of `Δ`
+    forces a slow direction.
 
 The library has no `sorry`. The main theorems use only the standard axioms. The examples of
 results 7 and 10 also trust the Lean compiler. A full build takes about 4 minutes after
@@ -106,8 +112,9 @@ The main result is known for the cube map.
 | `KeyAlternating/Gold.lean` | the Gold maps are crooked, and the bound for their ciphers |
 | `KeyAlternating/Optimal.lean` | result 6 |
 | `KeyAlternating/Gap.lean` | result 9 |
-| `KeyAlternating/EvenDim.lean` | result 11, the bound for each permutation |
+| `KeyAlternating/EvenDim.lean` | result 11, the bound for each permutation, and result 13 |
 | `KeyAlternating/StarEven.lean` | result 12 |
+| `KeyAlternating/Spread.lean` | results 14 and 15 |
 | `KeyAlternating/Subspace.lean`, `InversePair.lean`, `InverseUpper.lean` | result 11, the inverse map |
 | `KeyAlternating/FastCheck.lean` | a fast decision procedure for (★) on bit vectors |
 | `KeyAlternating/Examples.lean`, `ExamplesFast.lean` | the cube map on `𝔽₈`, and result 7 |

@@ -49,6 +49,12 @@ meaning only. A name in backticks is a code name, not a term.
 
 **deviation Δ**: the integer matrix `G - N · (I + J)` on the nonzero differences, with `G = D · Dᵀ` (`delta`). Condition (★) says `Δ = 0`. Its rows have sum 0, and `N² σ² = N + λ`, where `λ` is the largest eigenvalue of `Δ` on vectors with sum 0.
 
+**anti-diagonal**: the set of pairs `(a, a')` of nonzero differences with `a + a' = c`, for a fixed `c ≠ 0` (`antidiag`).
+
+**slow direction**: a vector with sum 0 that one step shrinks less than condition (★) does. The bound `Λ` on the quadratic form of `Δ` measures it.
+
+**fast direction**: a vector with sum 0 that one step shrinks more than condition (★) does. The bound `μ` on the negative quadratic form of `Δ` measures it.
+
 **condition (★ₑ)**: for a permutation `π` of the differences with `π 0 = 0`, each nonzero row of the difference table has the entry 4 at `π a`, and the matrix `H = D - J - 2R` satisfies `H · Hᵀ = N · I - J` on the nonzero differences (`StarEven`). Here `R` is the permutation matrix of `π`.
 
 **APN**: each entry of the difference table at a nonzero input difference is 0 or 2.

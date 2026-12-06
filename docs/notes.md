@@ -25,6 +25,9 @@ Status of each statement:
 | Theorem 12 (no (★) in even dimension) | `not_star_of_even`, `even_gap` | [XPM, APN pair designs], via Carlet |
 | Theorem 13 (the inverse map is optimal among power maps) | `Even.inv_optimal` | [XPM, inverse pair spectrum] |
 | Theorem 14 (condition (★ₑ)) | `StarEven.contracts`, `StarEven.optimal_iff`, `StarEven.le_of_contracts`, `Even.inv_starEven` | new |
+| Theorem 15 (anti-sparsity of `Δ` in even dimension) | `qchar_mod_three`, `antidiag_not_dvd`, `exists_delta_antidiag` | new |
+| Theorem 16 (slow, fast and spread) | `spread_le`, `spread_le_of_apn` | new |
+| Theorem 17 (the third moment) | `cube_le` | new |
 
 The Lean form of Theorem 4 uses the one-step factor on vectors with sum 0, not singular
 values. `Contracts P c` says that one step multiplies each squared two-norm by `c` or less. The
@@ -525,6 +528,148 @@ Numerical checks (support only, not proof):
   condition (★ₑ).
 - At `n = 4`, a search by random swaps found no permutation with `N·σ < 6 = √N + 2`. Each
   permutation that it found with `N·σ < 6.4` satisfies condition (★ₑ).
+
+## Theorem 15. Anti-sparsity of `Δ` in even dimension
+
+Let `n ≥ 2` be even, so `N ≡ 1 (mod 3)`. For a linear form `u`, let `Q(u)` be the quadratic form of
+`Δ` at the character `χ(u(·))` on the nonzero differences. For `c ≠ 0`, let `e(c)` be the sum of
+`Δ(a, a')` over the nonzero pairs with `a + a' = c`.
+
+**Theorem 15.** For each permutation:
+1. `Q(u) ≡ -1 (mod 3)` for each `u ≠ 0`.
+2. `e(c)` is not a multiple of 3 for each `c ≠ 0`. So each anti-diagonal has a nonzero entry
+   of `Δ`.
+
+⟨1⟩1. For `u ≠ 0`, `Σ_b d_u(b)² = 2N² + Q(u)`, with `d_u` as in Theorem 12.
+  PROOF: The computation of Theorem 12, ⟨1⟩3, without condition (★). The deviation from the
+  Gram matrix of condition (★) is `Δ` on the nonzero differences, and 0 elsewhere.
+
+⟨1⟩2. Statement 1.
+  PROOF: `Σ_w W(u,w)⁴ = |Dual|·(2N² + Q(u))` by ⟨1⟩1, and `Σ_w W(u,w)² = |Dual|·N`. Each
+  integer has `z⁴ ≡ z² (mod 3)`, and 3 does not divide `|Dual|`. So
+  `2N² + Q(u) ≡ N (mod 3)`, and `N ≡ 1` gives `Q(u) ≡ -1`.
+
+⟨1⟩3. `Q(0) = 0`, and `Σ_u χ(u(c))·Q(u) = |Dual|·e(c)`.
+  PROOF: The rows of `Δ` have sum 0. The product `χ(u(a))·χ(u(a'))·χ(u(c))` is `χ(u(a + a' + c))`,
+  and its sum over `u` is `|Dual|·[a + a' = c]`.
+
+⟨1⟩4. Q.E.D.
+  PROOF: Modulo 3, ⟨1⟩2 and ⟨1⟩3 give `|Dual|·e(c) ≡ -Σ_{u≠0} χ(u(c)) = 1` for `c ≠ 0`.
+
+In odd dimension the same computation gives `Q(u) ≡ 0`, which condition (★) allows. So the
+parity of `n` enters exactly here: in even dimension, no character direction is free of `Δ`.
+
+## Theorem 16. Slow, fast and spread
+
+Let `Λ` and `-μ` bound the quadratic form of `Δ` on the vectors `h` with sum 0:
+`-μ‖h‖² ≤ ⟨h, Δh⟩ ≤ Λ‖h‖²`. By Theorem 9, `Λ = N²c - N` for a one-step factor `c`. The bound
+`μ` says that one step keeps at least the factor `(N - μ)/N²` of each squared norm. A large `Λ`
+is a slow direction, and a large `μ` is a fast direction.
+
+**Theorem 16.** For each permutation and `N ≥ 3`,
+`‖Δ‖_F² ≤ (N - 2)·Λ·μ + (Λ - μ)·tr Δ`. For an APN permutation, `tr Δ = 0`, so
+`Λ·μ ≥ ‖Δ‖_F²/(N - 2)`.
+
+⟨1⟩1. Let `Π` be the projection onto the vectors with sum 0 and the value 0 at 0. Then
+`X = ΛΠ - Δ` and `Y = Δ + μΠ` are positive semidefinite.
+  PROOF: The quadratic forms of `Π` and `Δ` at `x` are those at `Πx`, because the rows of `Δ`
+  have sum 0. Apply the two bounds to `Πx`.
+
+⟨1⟩2. `tr(XY) ≥ 0`.
+  PROOF: Write `Y = S²` with `S` the square root of `Y`. Then `tr(XY) = tr(SXS) ≥ 0`.
+
+⟨1⟩3. Q.E.D.
+  PROOF: `ΠΔ = ΔΠ = Δ` on the nonzero differences, and `tr(Π²) = N - 2`. Expand `tr(XY)`.
+
+So a spread deviation forces a slow direction or a fast direction.
+
+## Density and fast directions
+
+Theorem 16 reduces a lower bound of the order `√N` to two inputs:
+- (i) density: `‖Δ‖_F² ≥ ρN²` for a constant `ρ > 0`,
+- (ii) no strong fast direction: `μ ≤ C√N`.
+
+Then `Λ ≥ ρ√N/C` for an APN permutation. Neither input is proved. This section records what
+the identities give.
+
+**(i) Density.** Theorem 15 gives `‖Δ‖_F² ≥ 32(N - 1)` when `4 ∣ N`:
+- The anti-diagonals `a + a' = c` with `c ≠ 0` divide the entries off the diagonal into `N - 1`
+  classes.
+- Each class has a nonzero entry `Δ(a, a')` and its mirror `Δ(a', a)`, with `a ≠ a'`.
+- Each nonzero entry has `|Δ| ≥ 4`, because `4` divides each entry.
+
+This bound is about `N` times too small for (i). Lean checks the nonzero entries, but not the
+count. The missing step concerns pair energies:
+- The value of `Δ` in the character basis at `(u, u')` is a fixed affine function of
+  `Σ_w W(u,w)²·W(u',w)²`. This uses the computation of ⟨1⟩1 with two characters.
+- By Parseval, (i) says that these pair energies differ from the value of condition (★) for a
+  positive fraction of the pairs `(u, u')`.
+- The argument modulo 3 controls only `u = u'`. There `z⁴ ≡ z²` and Parseval fix the residue.
+  For `u ≠ u'` no residue is fixed.
+
+**(ii) Fast directions.** Since `G ⪰ 0`, `μ ≤ N`, and `μ` near `N` means that the difference table
+is nearly singular on the vectors with sum 0. At a character the quadratic form is about `Q(u)/N`,
+with `Q(u) = Σ_w W(u,w)⁴/N - 2N²`. Here `W(u, ·)` is the Walsh spectrum of the component
+`u ∘ P⁻¹` of the inverse permutation. So a fast character is a component of `P⁻¹` with a nearly
+flat Walsh spectrum, `Σ_w W⁴ ≈ N³`.
+- For an APN permutation, `Σ_{u≠0} Q(u) = N·tr Δ = 0`. With `Q(u) ≡ -1 (mod 3)`, some `Q(u)` is
+  negative and some is positive. So each APN permutation in even dimension has a slightly fast
+  and a slightly slow character direction. The sizes are not forced.
+- Values of `W` in `4ℤ` near `±√N` are available in both parities, up to a relative error of
+  order `1/√N`. So nearly flat spectra are not an even-dimension phenomenon in the arithmetic
+  sense. The specific feature of even dimension is statement 1 of Theorem 15: every `Q(u)` is
+  nonzero.
+
+**Open.** Both inputs need information beyond residues modulo 3. For (i), it is the distribution
+of the pair energies. For (ii), it is a bound on the flatness of the components of `P⁻¹`. Each
+is a statement about the Walsh spectrum of one permutation, and each is weaker than the claim
+that `√N + 2` is optimal.
+
+## Theorem 17. The third moment
+
+**Why second-order arguments stop at Theorem 16.** Several tools give the same result for `Δ`
+and `-Δ`: expectations of quadratic forms, concentration inequalities, Frobenius norms and even
+moments. But `-Δ`
+swaps the slow and the fast directions. The only one-sided facts in Theorem 16 are `tr Δ ≥ 0` and
+`G ⪰ 0`. Theorem 16 is tight for these quantities. Take a spectrum with trace 0, with the value `Λ`
+many times and the value `-μ` a few times. It has `‖Δ‖_F² ≈ NΛμ`. So a lower bound on `Λ` alone needs
+an input that changes sign with `Δ`. The simplest one is the third moment.
+
+**Theorem 17.** If one step contracts by `c` and `Λ = N²c - N`, then `tr(Δ³) ≤ Λ·‖Δ‖_F²` on the
+nonzero differences. So `Λ ≥ tr(Δ³)/‖Δ‖_F²` when `tr(Δ³) > 0`.
+
+⟨1⟩1. `ΛΠ - Δ` and `Δ²` are positive semidefinite.
+  PROOF: The first is Theorem 16, ⟨1⟩1. The second is `ΔᵀΔ`, because `Δ` is symmetric.
+
+⟨1⟩2. Q.E.D.
+  PROOF: `tr((ΛΠ - Δ)Δ²) ≥ 0`, and `ΠΔ = Δ`. So `Λ·tr(Δ²) - tr(Δ³) ≥ 0`.
+
+In eigenvalues: `Σλ³ ≤ Λ·Σ_{λ>0} λ² ≤ Λ·Σλ²`. Negative eigenvalues give negative cubes.
+
+**What `tr(Δ³)` counts.** `tr(Δ³) = Σ Δ(a,b)·Δ(b,d)·Δ(d,a)` over nonzero `a, b, d`. On the vectors
+with sum 0, `G = N·I + Δ`. So `tr(Δ³)` is a fixed combination of `tr(G³)`, `tr(G²)`, `tr(G)` and
+`N`. Here `tr(Gᵏ)` counts the closed chains of `2k` differential pairs: `a₁ → b₁ ← a₂ → b₂ ← …`.
+So the sign of `tr(Δ³)` compares the number of closed hexagons of the difference table with the
+value of condition (★). In the character basis, `tr(Δ³)` is a cubic form in the pair energies
+`Σ_w W(u,w)²·W(u',w)²` (see the section on density).
+
+**What the arithmetic modulo 3 gives.** For a matrix over a field of characteristic 3,
+`tr(A³) = (tr A)³`. With `z³ ≡ z (mod 3)`, `tr(Δ³) ≡ tr Δ (mod 3)`. For an APN permutation this
+residue is 0. A residue does not determine a sign, so Theorem 15 does not decide the sign of
+`tr(Δ³)`. The sign needs the sizes of the pair energies, not their residues.
+
+**A consistency check (support only, not proof).** The spectra of the inverse map computed
+earlier give these values:
+
+| `n` | `Λ` | `tr(Δ³)` | `‖Δ‖_F²` | `tr(Δ³)/‖Δ‖_F²` |
+|---|---:|---:|---:|---:|
+| 4 | 20 | 32640 | 2400 | 13.6 |
+| 6 | 36 | about 556000 | about 30200 | about 18.4 |
+
+For the inverse map the third moment is positive, and Theorem 17 recovers about half of `Λ`.
+
+**Open.** Is `tr(Δ³) ≥ c·N^{5/2}` for each permutation in even dimension? With density (i), this
+gives `Λ ≥ c'√N` without the input (ii) on fast directions.
 
 ## Results of [XPM] that Lean does not check
 

@@ -16,6 +16,7 @@ in `Reversal.lean` uses both results.
 * `even_ddt`: each entry of the difference table at a nonzero input difference is even.
 * `contracts_iff_delta`: one step contracts by `c` exactly when the deviation `Δ = G - N * (I + J)`
   of the Gram matrix satisfies `⟪h, Δ h⟫ ≤ (N ^ 2 * c - N) * ‖h‖ ^ 2` on vectors with sum 0.
+* `proj`, `quad_proj`: the projection onto the vectors with sum 0 keeps the quadratic form of `Δ`.
 * `le_of_ddt_four`: an entry 4 in the difference table gives the one-step factor
   `(N + 4 + 4 * N / (N - 2)) / N ^ 2` or more.
 * `gap`: for `4 ∣ N`, a permutation without condition (★) has a one-step factor of at least
@@ -253,70 +254,114 @@ theorem contracts_iff_delta (P : Equiv.Perm V) (c : ℝ) :
     rw [← mul_le_mul_iff_of_pos_left h2]
     nlinarith
 
+/-! ### The projection onto the vectors with sum 0 -/
+
+local notation "E" => Finset.erase (Finset.univ : Finset V) 0
+
+/-- The projection of `x` onto the vectors with sum 0 and the value 0 at 0. -/
+noncomputable def proj (x : V → ℝ) (y : V) : ℝ :=
+  if y = 0 then 0 else x y - (∑ a ∈ E, x a) / (N - 1)
+
+/-- A sum over all differences of a function with the value 0 at 0 is a sum over `E`. -/
+lemma sum_eq_sum_erase {f : V → ℝ} (h0 : f 0 = 0) : ∑ a, f a = ∑ a ∈ E, f a :=
+  (Finset.sum_erase _ h0).symm
+
+lemma card_erase_zero : ((E).card : ℝ) = N - 1 := by
+  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
+    Nat.cast_sub Fintype.card_pos, Nat.cast_one]
+
+lemma proj_zero (x : V → ℝ) : proj x 0 = 0 := by simp [proj]
+
+lemma sum_proj (hN : 2 ≤ Fintype.card V) (x : V → ℝ) : ∑ y, proj x y = 0 := by
+  have hN1 : (N - 1) ≠ 0 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  rw [sum_eq_sum_erase (proj_zero x)]
+  rw [Finset.sum_congr rfl fun y hy => by rw [proj, ite_eq_right (Finset.ne_of_mem_erase hy)]]
+  rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, card_erase_zero]
+  field_simp; ring
+
+/-- The squared norm of the projection. -/
+lemma sum_sq_proj (hN : 2 ≤ Fintype.card V) (x : V → ℝ) :
+    ∑ y, proj x y ^ 2 = ∑ a ∈ E, x a ^ 2 - (∑ a ∈ E, x a) ^ 2 / (N - 1) := by
+  have hN1 : (N - 1) ≠ 0 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  rw [sum_eq_sum_erase (f := fun y => proj x y ^ 2) (by simp [proj_zero])]
+  set m := (∑ a ∈ E, x a) / (N - 1)
+  have e : ∀ y ∈ E, proj x y ^ 2 = x y ^ 2 - 2 * m * x y + m ^ 2 := by
+    intro y hy; rw [proj, ite_eq_right (Finset.ne_of_mem_erase hy)]; ring
+  rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    Finset.sum_const, nsmul_eq_mul, card_erase_zero]
+  simp only [m]; field_simp; ring
+
+/-- The rows of `Δ` have sum 0 over `E`, also as real numbers. -/
+lemma sum_delta_real (P : Equiv.Perm V) {a : V} (ha : a ≠ 0) :
+    ∑ a' ∈ E, (delta P a a' : ℝ) = 0 := by
+  exact_mod_cast sum_delta P ha
+
+/-- The quadratic form of `Δ` at the projection is its quadratic form on `E`. -/
+lemma quad_proj (P : Equiv.Perm V) (x : V → ℝ) :
+    ∑ a, ∑ a', proj x a * proj x a' * (delta P a a' : ℝ) =
+      ∑ a ∈ E, ∑ a' ∈ E, x a * x a' * (delta P a a' : ℝ) := by
+  set m := (∑ a ∈ E, x a) / (N - 1)
+  have hp : ∀ y ∈ E, proj x y = x y - m := fun y hy => by
+    rw [proj, ite_eq_right (Finset.ne_of_mem_erase hy)]
+  -- `r a` is the row `a` of `Δ` against `x`. The constant `m` adds nothing to it.
+  set r : V → ℝ := fun a => ∑ a' ∈ E, x a' * (delta P a a' : ℝ)
+  have hr : ∀ a ∈ E, ∑ a' ∈ E, proj x a' * (delta P a a' : ℝ) = r a := by
+    intro a ha
+    have e : ∀ a' ∈ E, proj x a' * (delta P a a' : ℝ) =
+        x a' * (delta P a a' : ℝ) - m * (delta P a a' : ℝ) := fun a' ha' => by
+      rw [hp a' ha']; ring
+    rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      sum_delta_real P (Finset.ne_of_mem_erase ha), mul_zero, sub_zero]
+  have hsr : ∑ a ∈ E, r a = 0 := by
+    simp only [r]
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun a' ha' => ?_
+    rw [← Finset.mul_sum]
+    have : ∑ a ∈ E, (delta P a a' : ℝ) = 0 := by
+      rw [← sum_delta_real P (Finset.ne_of_mem_erase ha')]
+      exact Finset.sum_congr rfl fun a _ => by rw [delta_comm]
+    rw [this, mul_zero]
+  have lhs : ∑ a, ∑ a', proj x a * proj x a' * (delta P a a' : ℝ) =
+      ∑ a ∈ E, (x a - m) * r a := by
+    rw [sum_eq_sum_erase (f := fun a => ∑ a', proj x a * proj x a' * (delta P a a' : ℝ))
+      (by simp [proj_zero])]
+    refine Finset.sum_congr rfl fun a ha => ?_
+    rw [sum_eq_sum_erase (f := fun a' => proj x a * proj x a' * (delta P a a' : ℝ))
+      (by simp [proj_zero]), ← hr a ha, Finset.mul_sum, hp a ha]
+    exact Finset.sum_congr rfl fun a' _ => by ring
+  have rhs : ∑ a ∈ E, ∑ a' ∈ E, x a * x a' * (delta P a a' : ℝ) = ∑ a ∈ E, x a * r a := by
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun a' _ => by ring
+  rw [lhs, rhs]
+  simp_rw [sub_mul]
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hsr, mul_zero, sub_zero]
+
 /-- **Test vectors through `Δ`.** If one step contracts by `c`, then
 `⟪x, Δ x⟫ ≤ (N ^ 2 * c - N) * ‖x‖ ^ 2` for each `x` with `x 0 = 0`, for `N ≥ 3`. The sum of `x`
-need not be 0, because the rows of `Δ` have sum 0. -/
+need not be 0: test with the projection of `x`. -/
 theorem delta_test (P : Equiv.Perm V) (hN : 3 ≤ Fintype.card V) {c : ℝ} (hc : Contracts P c)
     (x : V → ℝ) (hx0 : x 0 = 0) :
     ∑ a, ∑ a', x a * x a' * delta P a a' ≤ (N ^ 2 * c - N) * ∑ a, x a ^ 2 := by
   have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
-  have hN1 : (0 : ℝ) < N - 1 := by linarith
   have hL : 0 ≤ N ^ 2 * c - N := by
     have h1 := one_div_le_of_contracts P hN hc
-    have : N * 1 ≤ N * (N * c) := by
-      apply mul_le_mul_of_nonneg_left _ (by linarith)
-      rw [div_le_iff₀ (by linarith)] at h1; linarith
+    rw [div_le_iff₀ (by linarith)] at h1
     nlinarith
-  -- Project `x` onto the vectors with sum 0.
-  set ind : V → ℝ := fun y => if y = 0 then 0 else 1
-  set m : ℝ := (∑ a, x a) / (N - 1)
-  set h : V → ℝ := fun y => x y - m * ind y
-  have hind : ∑ y, ind y = N - 1 := by
-    simp only [ind, Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const,
-      nsmul_eq_mul, mul_one]
-    rw [Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ _)]
-    simp [Nat.cast_sub Fintype.card_pos]
-  have hxind : ∀ y, x y * ind y = x y := by
-    intro y; by_cases hy : y = 0 <;> simp [ind, hy, hx0]
-  have h0 : h 0 = 0 := by simp [h, ind, hx0]
-  have hs : ∑ y, h y = 0 := by
-    simp only [h, Finset.sum_sub_distrib, ← Finset.mul_sum, hind, m]
-    field_simp; ring
-  -- The rows of `Δ` against `ind` vanish where they matter.
-  have hrow : ∀ a, ind a * ∑ a', ind a' * (delta P a a' : ℝ) = 0 ∧
-      x a * ∑ a', ind a' * (delta P a a' : ℝ) = 0 := by
-    intro a
-    by_cases ha : a = 0
-    · simp [ha, ind, hx0]
-    · have : ∑ a', ind a' * (delta P a a' : ℝ) = 0 := by
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 0)]
-        simp only [ind, ite_true, zero_mul, zero_add]
-        rw [Finset.sum_congr rfl fun y hy => by rw [ite_eq_right (Finset.ne_of_mem_erase hy),
-          one_mul]]
-        exact_mod_cast sum_delta P ha
-      simp [this]
-  have hQ : ∑ a, ∑ a', h a * h a' * delta P a a' = ∑ a, ∑ a', x a * x a' * delta P a a' := by
-    have e : ∀ a a', h a * h a' * (delta P a a' : ℝ) = x a * x a' * delta P a a'
-        - m * (x a * (ind a' * delta P a a')) - m * (x a' * (ind a * delta P a' a))
-        + m ^ 2 * (ind a * (ind a' * delta P a a')) := by
-      intro a a'; simp only [h]; rw [delta_comm P a' a]; ring
-    simp_rw [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    rw [Finset.sum_comm (f := fun a a' => x a' * (ind a * (delta P a' a : ℝ)))]
-    simp_rw [← Finset.mul_sum, (hrow _).1, (hrow _).2]
-    simp
-  have hnorm : ∑ a, h a ^ 2 ≤ ∑ a, x a ^ 2 := by
-    have e : ∀ a, h a ^ 2 = x a ^ 2 - 2 * m * x a + m ^ 2 * ind a := by
-      intro a; simp only [h]
-      by_cases ha : a = 0
-      · simp [ha, ind, hx0]
-      · simp [ind, ha]; ring
-    simp_rw [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hind]
-    have : 2 * m * ∑ a, x a - m ^ 2 * (N - 1) = m ^ 2 * (N - 1) := by
-      simp only [m]; field_simp; ring
-    nlinarith [sq_nonneg m]
-  have := ((contracts_iff_delta P c).mp hc) h h0 hs
-  rw [hQ] at this
-  exact this.trans (mul_le_mul_of_nonneg_left hnorm hL)
+  have h := ((contracts_iff_delta P c).mp hc) (proj x) (proj_zero x) (sum_proj (by omega) x)
+  rw [quad_proj, sum_sq_proj (by omega)] at h
+  have hQ : ∑ a ∈ E, ∑ a' ∈ E, x a * x a' * (delta P a a' : ℝ) =
+      ∑ a, ∑ a', x a * x a' * (delta P a a' : ℝ) := by
+    rw [sum_eq_sum_erase (f := fun a => ∑ a', x a * x a' * (delta P a a' : ℝ)) (by simp [hx0])]
+    exact Finset.sum_congr rfl fun a _ => (sum_eq_sum_erase (by simp [hx0])).symm
+  have hS : ∑ a ∈ E, x a ^ 2 = ∑ a, x a ^ 2 := (sum_eq_sum_erase (by simp [hx0])).symm
+  rw [hQ, hS] at h
+  have hN1 : (0 : ℝ) < N - 1 := by linarith
+  have : 0 ≤ (∑ a ∈ E, x a) ^ 2 / (N - 1) := by positivity
+  nlinarith
 
 /-- The vector with the values `α, β, γ` at `p, q, s`. -/
 def tri (p q s : V) (α β γ : ℝ) (y : V) : ℝ :=

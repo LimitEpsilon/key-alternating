@@ -11,6 +11,7 @@ import KeyAlternating.Gap
 import KeyAlternating.EvenDim
 import KeyAlternating.Subspace
 import KeyAlternating.StarEven
+import KeyAlternating.Spread
 import KeyAlternating.InversePair
 import KeyAlternating.InverseUpper
 import KeyAlternating.FastCheck

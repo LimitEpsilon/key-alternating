@@ -5,26 +5,34 @@ import KeyAlternating.Gap
 
 This file shows that condition (★) forces `N ≡ 2 (mod 3)`, so `N = 2 ^ n` with `n` odd. With
 `Gap.lean`, each permutation in even dimension `n ≥ 2` has a one-step factor of at least
-`1 / N + 4 / N ^ 2`, that is `N * σ ≥ √(N + 4)`.
+`(N + 4 * √2) / N ^ 2`. The same argument shows more: in even dimension, the deviation `Δ` is
+nonzero on each anti-diagonal `a + a' = c`.
 
 ## Main definitions
 
 * `walsh`: the Walsh transform `W u w = ∑ x, chi (u x + w (P x))` for two linear forms.
+* `qchar`: the quadratic form of `Δ` at a character.
+* `antidiag`: the sum of `Δ` along an anti-diagonal `a + a' = c`.
 
 ## Main results
 
 * `sum_walsh_sq`: for each `u`, the sum of `W u w ^ 2` over `w` is `|Dual| * N`.
-* `sum_walsh_four_of_star`: under condition (★) and `u ≠ 0`, the sum of `W u w ^ 4` over `w` is
-  `|Dual| * 2 * N ^ 2`.
+* `qchar_congr`: for each permutation and `u ≠ 0`, `2 * N ^ 2 + qchar u ≡ N (mod 3)`.
 * `card_mod_three_of_star`: condition (★) gives `N % 3 = 2`.
 * `not_star_of_even`: in even dimension, no permutation satisfies condition (★).
 * `even_gap`: in even dimension `n ≥ 2`, the one-step factor is at least `(N + 4 * √2) / N ^ 2`.
+* `sum_dsum_sq`: for `u ≠ 0`, the sum of `d b ^ 2` is `2 * N ^ 2 + qchar u`, for each permutation.
+* `qchar_mod_three`: in even dimension, `qchar u ≡ -1 (mod 3)` for each `u ≠ 0`.
+* `antidiag_not_dvd`: in even dimension, each anti-diagonal sum with `c ≠ 0` is not a multiple
+  of 3.
+* `exists_delta_antidiag`: so each anti-diagonal with `c ≠ 0` has a nonzero entry of `Δ`.
 
 ## Notes
 
-The proof uses only the rows of the Gram matrix. Under condition (★) the sum
-`d b = ∑ a, chi (u a) * ddt P a b` has `∑ b, d b ^ 2 = 2 * N ^ 2`. This sum is also the sum of
-`W u w ^ 4` over `w`, divided by `|Dual|`. Each integer satisfies `z ^ 4 ≡ z ^ 2 (mod 3)`.
+The proof uses only the rows of the Gram matrix. For each permutation, the sum
+`d b = ∑ a, chi (u a) * ddt P a b` has `∑ b, d b ^ 2 = 2 * N ^ 2 + qchar u`. This sum is also the
+sum of `W u w ^ 4` over `w`, divided by `|Dual|`. Each integer satisfies `z ^ 4 ≡ z ^ 2 (mod 3)`,
+so `qchar_congr` holds. Condition (★) gives `qchar u = 0`, and even dimension gives `N ≡ 1`.
 -/
 
 open Finset
@@ -188,12 +196,14 @@ lemma ddt_zero_right (P : Equiv.Perm V) {c : V} (hc : c ≠ 0) : ddt P c 0 = 0 :
   intro x _ hx; apply hc
   exact add_eq_left.mp (P.injective (sub_eq_zero.mp hx))
 
-/-- Under condition (★), the integer Gram matrix on all differences is
-`q * [a ≠ 0] * [c ≠ 0] + q * [a = c] + (q ^ 2 - q) * [a = 0] * [c = 0]`. -/
-lemma gram_int_all_of_star (P : Equiv.Perm V) (hP : Star P) (a c : V) :
+/-- The integer Gram matrix on all differences is
+`q * [a ≠ 0] * [c ≠ 0] + q * [a = c] + (q ^ 2 - q) * [a = 0] * [c = 0]`, plus `Δ a c` when
+`a, c ≠ 0`. -/
+lemma gram_int_all (P : Equiv.Perm V) (a c : V) :
     (∑ b, (ddt P a b : ℤ) * ddt P c b) =
       q * ((if a = 0 then 0 else 1) * (if c = 0 then 0 else 1)) + q * (if a = c then 1 else 0)
-        + (q ^ 2 - q) * ((if a = 0 then 1 else 0) * (if c = 0 then 1 else 0)) := by
+        + (q ^ 2 - q) * ((if a = 0 then 1 else 0) * (if c = 0 then 1 else 0))
+        + (if a = 0 ∨ c = 0 then 0 else delta P a c) := by
   by_cases ha : a = 0
   · subst ha
     simp_rw [ddt_zero_left, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
@@ -206,13 +216,18 @@ lemma gram_int_all_of_star (P : Equiv.Perm V) (hP : Star P) (a c : V) :
       simp_rw [this, ddt_zero_left, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
         ite_true, ddt_zero_right P ha]
       simp [ha]
-    · rw [gram_int_of_star P hP ha hc]
-      simp only [ha, hc, ite_false, mul_one, mul_zero, add_zero]
+    · simp only [delta, ha, hc, or_self, ite_false, mul_one, mul_zero, add_zero]
       split_ifs <;> ring
 
-/-- Under condition (★) and `u ≠ 0`, the sum of `d b ^ 2` is `2 * N ^ 2`. -/
-theorem sum_dsum_sq_of_star (P : Equiv.Perm V) (hP : Star P) {u : Dual} (hu : u ≠ 0) :
-    ∑ b, dsum P u b ^ 2 = 2 * q ^ 2 := by
+/-- The quadratic form of `Δ` at the character `chi ∘ u`, on the nonzero differences. -/
+def qchar (P : Equiv.Perm V) (u : Dual) : ℤ :=
+  ∑ a, ∑ c, chi (u a) * chi (u c) * (if a = 0 ∨ c = 0 then 0 else delta P a c)
+
+/-- For `u ≠ 0`, the sum of `d b ^ 2` is `2 * N ^ 2` plus the quadratic form of `Δ` at the
+character `chi ∘ u` on the nonzero differences. -/
+theorem sum_dsum_sq (P : Equiv.Perm V) {u : Dual} (hu : u ≠ 0) :
+    ∑ b, dsum P u b ^ 2 = 2 * q ^ 2 + qchar P u := by
+  unfold qchar
   have hexp : ∑ b, dsum P u b ^ 2 =
       ∑ a, ∑ c, chi (u a) * chi (u c) * ∑ b, (ddt P a b : ℤ) * ddt P c b := by
     simp_rw [dsum, sq, Finset.sum_mul_sum, Finset.mul_sum]
@@ -231,7 +246,7 @@ theorem sum_dsum_sq_of_star (P : Equiv.Perm V) (hP : Star P) {u : Dual} (hu : u 
   have h2 : ∀ a : V, chi (u a) * chi (u a) = 1 := fun a => by
     unfold chi; split_ifs <;> norm_num
   rw [hexp]
-  simp_rw [gram_int_all_of_star P hP, mul_add]
+  simp_rw [gram_int_all P, mul_add]
   simp only [Finset.sum_add_distrib]
   have t1 : ∑ a, ∑ c, chi (u a) * chi (u c) *
       (q * ((if a = 0 then 0 else 1) * (if c = 0 then 0 else 1))) = q := by
@@ -252,13 +267,35 @@ theorem sum_dsum_sq_of_star (P : Equiv.Perm V) (hP : Star P) {u : Dual} (hu : u 
   rw [t1, t2, t3]
   ring
 
-/-- Under condition (★) and `u ≠ 0`, the sum of `W u w ^ 4` over `w` is `|Dual| * 2 * N ^ 2`. -/
-theorem sum_walsh_four_of_star (P : Equiv.Perm V) (hP : Star P) {u : Dual} (hu : u ≠ 0) :
-    ∑ w : Dual, walsh P u w ^ 4 = D * (2 * q ^ 2) := by
-  rw [sum_walsh_four, sum_dsum_sq_of_star P hP hu]
+/-- Under condition (★), `Δ` is 0 on the nonzero differences. -/
+lemma delta_eq_zero_of_star (P : Equiv.Perm V) (hP : Star P) {a c : V} (ha : a ≠ 0)
+    (hc : c ≠ 0) : delta P a c = 0 := by
+  have h := gram_int_of_star P hP ha hc
+  simp only [delta, h]
+  split_ifs <;> ring
 
-/-- **Condition (★) forces `N ≡ 2 (mod 3)`.** Each integer satisfies `z ^ 4 ≡ z ^ 2 (mod 3)`,
-so `|Dual| * N * (2 * N - 1)` is a multiple of 3. Neither `|Dual|` nor `N` is. -/
+/-- **Modulo 3.** For `u ≠ 0`, `2 * N ^ 2 + qchar u ≡ N (mod 3)`, for each permutation. Each
+integer satisfies `z ^ 4 ≡ z ^ 2 (mod 3)`, and 3 does not divide `|Dual|`. -/
+theorem qchar_congr (P : Equiv.Perm V) {u : Dual} (hu : u ≠ 0) :
+    (3 : ℤ) ∣ 2 * q ^ 2 + qchar P u - q := by
+  have h4 := sum_walsh_four P u
+  have h2 := sum_walsh_sq P u
+  rw [sum_dsum_sq P hu] at h4
+  have hmod : (3 : ℤ) ∣ ∑ w : Dual, (walsh P u w ^ 4 - walsh P u w ^ 2) := by
+    refine Finset.dvd_sum fun w _ => ?_
+    have h3 : ((walsh P u w ^ 4 - walsh P u w ^ 2 : ℤ) : ZMod 3) = 0 := by
+      push_cast
+      generalize ((walsh P u w : ℤ) : ZMod 3) = t
+      revert t; decide
+    exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp h3
+  rw [Finset.sum_sub_distrib, h4, h2,
+    show D * (2 * q ^ 2 + qchar P u) - D * q = D * (2 * q ^ 2 + qchar P u - q) by ring] at hmod
+  have hD : ¬ (3 : ℤ) ∣ D := by
+    intro h; apply not_three_dvd_card Dual; exact_mod_cast h
+  exact (Int.prime_three.dvd_or_dvd hmod).resolve_left hD
+
+/-- **Condition (★) forces `N ≡ 2 (mod 3)`.** Under condition (★), `qchar u = 0`, so
+`qchar_congr` gives `3 ∣ N * (2 * N - 1)`, and 3 does not divide `N`. -/
 theorem card_mod_three_of_star (P : Equiv.Perm V) (hP : Star P)
     (hV : 2 ≤ Fintype.card V) : Fintype.card V % 3 = 2 := by
   -- A nonzero linear form exists, because `V` has a nonzero element.
@@ -270,29 +307,18 @@ theorem card_mod_three_of_star (P : Equiv.Perm V) (hP : Star P)
     by_contra h; push Not at h
     exact hv ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) v).mp h)
   have hu0 : u ≠ 0 := fun h => hu (by rw [h]; rfl)
-  have h4 := sum_walsh_four_of_star P hP hu0
-  have h2 := sum_walsh_sq P u
-  -- Reduce modulo 3.
-  have hmod : (3 : ℤ) ∣ ∑ w : Dual, (walsh P u w ^ 4 - walsh P u w ^ 2) := by
-    refine Finset.dvd_sum fun w _ => ?_
-    have h3 : ((walsh P u w ^ 4 - walsh P u w ^ 2 : ℤ) : ZMod 3) = 0 := by
-      push_cast
-      generalize ((walsh P u w : ℤ) : ZMod 3) = t
-      revert t; decide
-    exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp h3
-  rw [Finset.sum_sub_distrib, h4, h2] at hmod
-  have hfac : D * (2 * q ^ 2) - D * q = D * q * (2 * q - 1) := by ring
-  rw [hfac] at hmod
-  have hp : Prime (3 : ℤ) := Int.prime_three
-  have hD : ¬ (3 : ℤ) ∣ D := by
-    intro h; apply not_three_dvd_card Dual; exact_mod_cast h
+  have hz : qchar P u = 0 := by
+    unfold qchar
+    refine Finset.sum_eq_zero fun a _ => Finset.sum_eq_zero fun c _ => ?_
+    split_ifs with h
+    · simp
+    · push Not at h; rw [delta_eq_zero_of_star P hP h.1 h.2, mul_zero]
+  have h := qchar_congr P hu0
+  rw [hz, add_zero, show 2 * q ^ 2 - q = q * (2 * q - 1) by ring] at h
   have hq : ¬ (3 : ℤ) ∣ q := by
     intro h; apply not_three_dvd_card V; exact_mod_cast h
-  rcases hp.dvd_or_dvd hmod with h | h
-  · rcases hp.dvd_or_dvd h with h' | h'
-    · exact absurd h' hD
-    · exact absurd h' hq
-  · omega
+  have h' := (Int.prime_three.dvd_or_dvd h).resolve_left hq
+  omega
 
 /-- **Even dimension.** If `N = 2 ^ n` with `n` even, no permutation satisfies condition (★). -/
 theorem not_star_of_even (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hn0 : n ≠ 0)
@@ -317,5 +343,102 @@ theorem even_gap (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hn0 : n ≠ 0)
     rw [hV]; calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
   exact gap P h4 h4' (not_star_of_even P hn hn0 hV) hc
+
+/-! ### Anti-sparsity of `Δ` in even dimension -/
+
+/-- The sum of `Δ` along the anti-diagonal `a + a' = c`, on the nonzero differences. -/
+def antidiag (P : Equiv.Perm V) (c : V) : ℤ :=
+  ∑ a, ∑ a', if a = 0 ∨ a' = 0 then 0 else if a + a' = c then delta P a a' else 0
+
+/-- In even dimension, `N ≡ 1 (mod 3)`. -/
+lemma card_zmod_three {n : ℕ} (hn : Even n) (hV : Fintype.card V = 2 ^ n) :
+    ((Fintype.card V : ℤ) : ZMod 3) = 1 := by
+  obtain ⟨k, rfl⟩ := hn
+  rw [hV, ← two_mul, pow_mul]
+  push_cast
+  rw [show (4 : ZMod 3) = 1 by decide, one_pow]
+
+/-- **The character test modulo 3.** In even dimension, the quadratic form of `Δ` at each
+nonzero character is `-1` modulo 3. -/
+theorem qchar_mod_three (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hV : Fintype.card V = 2 ^ n)
+    {u : Dual} (hu : u ≠ 0) : ((qchar P u : ℤ) : ZMod 3) = -1 := by
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mpr (qchar_congr P hu)
+  push_cast at hz
+  have hq : ((Fintype.card V : ℕ) : ZMod 3) = 1 := by exact_mod_cast card_zmod_three hn hV
+  rw [hq] at hz
+  linear_combination hz
+
+/-- The character test at `u = 0` is 0, because the rows of `Δ` have sum 0. -/
+lemma qchar_zero (P : Equiv.Perm V) : qchar P 0 = 0 := by
+  unfold qchar
+  refine Finset.sum_eq_zero fun a _ => ?_
+  have hc1 : ∀ x : V, chi ((0 : Dual) x) = 1 := fun x => by simp [chi]
+  simp only [hc1, one_mul]
+  by_cases ha : a = 0
+  · simp [ha]
+  · trans ∑ c ∈ univ.erase 0, delta P a c
+    · rw [← Finset.sum_erase (s := univ) (a := 0)
+        (f := fun c => if a = 0 ∨ c = 0 then 0 else delta P a c) (by simp)]
+      exact Finset.sum_congr rfl fun c hc => by simp [ha, Finset.ne_of_mem_erase hc]
+    · exact sum_delta P ha
+
+/-- **Fourier inversion.** The sum of `chi (u c) * qchar u` over all `u` is `|Dual|` times the
+anti-diagonal sum at `c`. -/
+lemma sum_chi_qchar (P : Equiv.Perm V) (c : V) :
+    ∑ u : Dual, chi (u c) * qchar P u = D * antidiag P c := by
+  simp only [qchar, antidiag, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a' _ => ?_
+  have e : ∀ u : Dual, chi (u c) * (chi (u a) * chi (u a') *
+      (if a = 0 ∨ a' = 0 then 0 else delta P a a')) =
+      chi (u (a + a' + c)) * (if a = 0 ∨ a' = 0 then 0 else delta P a a') := by
+    intro u; rw [map_add, map_add, chi_add, chi_add]; ring
+  simp_rw [e, ← Finset.sum_mul, sum_dual_chi]
+  have hiff : a + a' + c = 0 ↔ a + a' = c := by
+    rw [← two_sub_eq_add, sub_eq_zero]
+  by_cases h0 : a = 0 ∨ a' = 0
+  · simp [h0]
+  · rw [ite_eq_right h0, ite_eq_right h0]
+    by_cases hc : a + a' = c
+    · rw [ite_eq_left (hiff.mpr hc), ite_eq_left hc]
+    · rw [ite_eq_right (mt hiff.mp hc), ite_eq_right hc]; ring
+
+/-- **Anti-sparsity in even dimension.** Let `N = 2 ^ n` with `n ≥ 2` even. For each `c ≠ 0`, the
+sum of `Δ a a'` over the nonzero pairs with `a + a' = c` is not a multiple of 3. So it is not 0. -/
+theorem antidiag_not_dvd (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hV : Fintype.card V = 2 ^ n)
+    {c : V} (hc : c ≠ 0) : ¬ (3 : ℤ) ∣ antidiag P c := by
+  intro h3
+  have hF : ((∑ u : Dual, chi (u c) * qchar P u : ℤ) : ZMod 3) =
+      ((D * antidiag P c : ℤ) : ZMod 3) := by rw [sum_chi_qchar]
+  have hterm : ∀ u : Dual, ((chi (u c) * qchar P u : ℤ) : ZMod 3) =
+      -((chi (u c) : ℤ) : ZMod 3) + (if u = 0 then 1 else 0) := by
+    intro u
+    by_cases hu : u = 0
+    · subst hu; simp [qchar_zero, chi]
+    · push_cast; rw [qchar_mod_three P hn hV hu, ite_eq_right hu]; ring
+  have hsum : ∑ u : Dual, ((chi (u c) : ℤ) : ZMod 3) = 0 := by
+    rw [← Int.cast_sum, sum_dual_chi, ite_eq_right hc, Int.cast_zero]
+  rw [Int.cast_sum, Finset.sum_congr rfl fun u _ => hterm u, Finset.sum_add_distrib,
+    Finset.sum_neg_distrib, hsum, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)] at hF
+  have he : ((antidiag P c : ℤ) : ZMod 3) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mpr h3
+  rw [Int.cast_mul, he, mul_zero] at hF
+  norm_num at hF
+
+/-- In even dimension, each anti-diagonal `a + a' = c` with `c ≠ 0` has a nonzero entry of `Δ`. -/
+theorem exists_delta_antidiag (P : Equiv.Perm V) {n : ℕ} (hn : Even n)
+    (hV : Fintype.card V = 2 ^ n) {c : V} (hc : c ≠ 0) :
+    ∃ a a', a ≠ 0 ∧ a' ≠ 0 ∧ a + a' = c ∧ delta P a a' ≠ 0 := by
+  have hne : antidiag P c ≠ 0 := fun h => antidiag_not_dvd P hn hV hc (h ▸ dvd_zero 3)
+  obtain ⟨a, -, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+  obtain ⟨a', -, ha'⟩ := Finset.exists_ne_zero_of_sum_ne_zero ha
+  by_cases h0 : a = 0 ∨ a' = 0
+  · rw [ite_eq_left h0] at ha'; exact absurd rfl ha'
+  · rw [ite_eq_right h0] at ha'
+    push Not at h0
+    by_cases hs : a + a' = c
+    · rw [ite_eq_left hs] at ha'; exact ⟨a, a', h0.1, h0.2, hs, ha'⟩
+    · rw [ite_eq_right hs] at ha'; exact absurd rfl ha'
 
 end KeyAlternating
