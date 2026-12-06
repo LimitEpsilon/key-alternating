@@ -15,6 +15,7 @@ For an APN permutation `tr Δ = 0`, so `Λ * μ ≥ ‖Δ‖_F ^ 2 / (N - 2)`.
 ## Main definitions
 
 * `deltaM`, `projM`: the matrices of `Δ` and of the projection `proj` of `Gap.lean`.
+* `gramM`: the Gram matrix `G = Δ + N * projM` on the vectors with sum 0.
 
 ## Main results
 
@@ -22,6 +23,9 @@ For an APN permutation `tr Δ = 0`, so `Λ * μ ≥ ‖Δ‖_F ^ 2 / (N - 2)`.
 * `spread_le`: the trade-off, with `Λ` and `μ` given by bounds on one step.
 * `spread_le_of_apn`: the trade-off for an APN permutation.
 * `cube_le`: `tr Δ ^ 3 ≤ Λ * ‖Δ‖_F ^ 2`, so a positive third moment forces a slow direction.
+* `moment_le`, `pow_trace_le`: the power family `tr (Δ * G ^ (k + 1)) ≤ Λ * tr (G ^ (k + 1))`, that is
+  `tr (G ^ (k + 2)) ≤ N ^ 2 * c * tr (G ^ (k + 1))`. The ratio tends to `N ^ 2 * σ ^ 2`.
+* `trace_deltaM_mul_gramM_pow`: the binomial expansion of `tr (Δ * G ^ k)` in the moments of `Δ`.
 
 ## Notes
 
@@ -268,5 +272,120 @@ theorem cube_le (P : Equiv.Perm V) (hN : 2 ≤ Fintype.card V) {c : ℝ} (hc : C
     projM_mul_deltaM, trace_deltaM_deltaM, ← Matrix.mul_assoc, trace_deltaM_cube,
     smul_eq_mul] at htr
   linarith
+
+/-! ### Powers of the Gram matrix -/
+
+/-- `projM * projM = projM`. -/
+lemma projM_mul_projM : (projM * projM : Matrix V V ℝ) = projM := by
+  ext a a'
+  rw [Matrix.mul_apply]
+  by_cases h : a = 0 ∨ a' = 0
+  · rcases h with h | h <;> simp [projM, h]
+  · push Not at h
+    have hN1 : (N - 1) ≠ 0 := by
+      have : (1 : ℝ) < N := by
+        have := Fintype.one_lt_card_iff_nontrivial.mpr ⟨⟨a, 0, h.1⟩⟩
+        exact_mod_cast this
+      linarith
+    rw [sum_eq_sum_erase (f := fun b => projM a b * projM b a') (by simp [projM])]
+    have e : ∀ b ∈ E, projM a b * projM b a' = (if a = b then (if b = a' then 1 else 0) else 0)
+        - (if a = b then 1 else 0) / (N - 1) - (if b = a' then 1 else 0) / (N - 1)
+        + (1 / (N - 1)) ^ 2 := fun b hb => by
+      simp only [projM, h.1, h.2, Finset.ne_of_mem_erase hb, or_self, ite_false]
+      split_ifs <;> ring
+    have ha : a ∈ E := Finset.mem_erase.mpr ⟨h.1, Finset.mem_univ a⟩
+    have ha' : a' ∈ E := Finset.mem_erase.mpr ⟨h.2, Finset.mem_univ a'⟩
+    rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      Finset.sum_sub_distrib, Finset.sum_ite_eq, ite_eq_left ha, ← Finset.sum_div,
+      ← Finset.sum_div, Finset.sum_ite_eq, ite_eq_left ha, Finset.sum_ite_eq', ite_eq_left ha',
+      Finset.sum_const, nsmul_eq_mul, card_erase_zero]
+    simp only [projM, h.1, h.2, or_self, ite_false]
+    field_simp
+    split_ifs <;> ring
+
+/-- `deltaM * projM = deltaM`, the transpose of `projM_mul_deltaM`. -/
+lemma deltaM_mul_projM (P : Equiv.Perm V) : deltaM P * projM = deltaM P := by
+  have hd : (deltaM P)ᵀ = deltaM P := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact (deltaM_isHermitian P).eq
+  have hp : (projM : Matrix V V ℝ)ᵀ = projM := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact projM_isHermitian.eq
+  have h := congrArg Matrix.transpose (projM_mul_deltaM P)
+  rwa [Matrix.transpose_mul, hd, hp] at h
+
+/-- The Gram matrix on the vectors with sum 0: `G = Δ + N * projM`. -/
+noncomputable def gramM (P : Equiv.Perm V) : Matrix V V ℝ := deltaM P + N • projM
+
+/-- The Gram matrix is positive semidefinite: its quadratic form is `N ^ 2` times the squared
+norm after one step. -/
+lemma gramM_posSemidef (P : Equiv.Perm V) (hN : 2 ≤ Fintype.card V) :
+    (gramM P).PosSemidef := by
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
+  · exact (deltaM_isHermitian P).add (projM_isHermitian.smul (IsSelfAdjoint.all _))
+  · rw [gramM, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul,
+      dot_deltaM, dot_projM hN, smul_eq_mul]
+    have e := sum_sq_step_delta P (proj x) (proj_zero x) (sum_proj hN x)
+    have : 0 ≤ N ^ 2 * ∑ b, (∑ a, proj x a * kernel P a b) ^ 2 := by positivity
+    linarith
+
+lemma projM_mul_gramM (P : Equiv.Perm V) : projM * gramM P = gramM P := by
+  rw [gramM, Matrix.mul_add, Matrix.mul_smul, projM_mul_deltaM, projM_mul_projM]
+
+/-- `projM` acts as the identity on the powers `G ^ (k + 1)`. -/
+lemma projM_mul_gramM_pow (P : Equiv.Perm V) (k : ℕ) :
+    projM * gramM P ^ (k + 1) = gramM P ^ (k + 1) := by
+  rw [pow_succ', ← Matrix.mul_assoc, projM_mul_gramM]
+
+/-- **The power family.** If one step contracts by `c` and `N ≥ 3`, then
+`tr (Δ * G ^ (k + 1)) ≤ Λ * tr (G ^ (k + 1))` with `Λ = N ^ 2 * c - N`. -/
+theorem moment_le (P : Equiv.Perm V) (hN : 3 ≤ Fintype.card V) {c : ℝ} (hc : Contracts P c)
+    (k : ℕ) :
+    (deltaM P * gramM P ^ (k + 1)).trace ≤ (N ^ 2 * c - N) * (gramM P ^ (k + 1)).trace := by
+  have htr := trace_mul_nonneg (slow_posSemidef P (by omega) hc)
+    ((gramM_posSemidef P (by omega)).pow (k + 1))
+  rw [Matrix.sub_mul, Matrix.smul_mul, projM_mul_gramM_pow, Matrix.trace_sub, Matrix.trace_smul,
+    smul_eq_mul] at htr
+  linarith
+
+/-- **Moment ratios.** If one step contracts by `c` and `N ≥ 3`, then
+`tr (G ^ (k + 2)) ≤ N ^ 2 * c * tr (G ^ (k + 1))` for each `k`. As `k` grows, the ratio
+`tr (G ^ (k + 2)) / tr (G ^ (k + 1))` tends to `N ^ 2 * σ ^ 2`. -/
+theorem pow_trace_le (P : Equiv.Perm V) (hN : 3 ≤ Fintype.card V) {c : ℝ} (hc : Contracts P c)
+    (k : ℕ) : (gramM P ^ (k + 2)).trace ≤ N ^ 2 * c * (gramM P ^ (k + 1)).trace := by
+  have h := moment_le P hN hc k
+  have e : (gramM P ^ (k + 2)).trace =
+      (deltaM P * gramM P ^ (k + 1)).trace + N * (gramM P ^ (k + 1)).trace := by
+    have e1 : gramM P * gramM P ^ (k + 1) =
+        deltaM P * gramM P ^ (k + 1) + N • (projM * gramM P ^ (k + 1)) := by
+      rw [show gramM P * gramM P ^ (k + 1) = (deltaM P + N • projM) * gramM P ^ (k + 1) from rfl,
+        Matrix.add_mul, Matrix.smul_mul]
+    rw [pow_succ' (gramM P) (k + 1), e1, projM_mul_gramM_pow, Matrix.trace_add,
+      Matrix.trace_smul, smul_eq_mul]
+  rw [e]
+  linarith
+
+/-- `Δ ^ (j + 1) * projM ^ r = Δ ^ (j + 1)`. -/
+lemma deltaM_pow_mul_projM_pow (P : Equiv.Perm V) (j r : ℕ) :
+    deltaM P ^ (j + 1) * projM ^ r = deltaM P ^ (j + 1) := by
+  induction r with
+  | zero => rw [pow_zero, Matrix.mul_one]
+  | succ r ih =>
+    rw [pow_succ projM r, ← Matrix.mul_assoc, ih, pow_succ (deltaM P) j, Matrix.mul_assoc,
+      deltaM_mul_projM]
+
+/-- **The expansion.** `tr (Δ * G ^ k)` is the sum of `C(k, j) * N ^ (k - j) * tr (Δ ^ (j + 1))`
+over `j + (k - j) = k`. The term `j = 1` is the spread `‖Δ‖_F ^ 2`, and the term `j = 2` is the
+third moment. -/
+theorem trace_deltaM_mul_gramM_pow (P : Equiv.Perm V) (k : ℕ) :
+    (deltaM P * gramM P ^ k).trace =
+      ∑ m ∈ Finset.HasAntidiagonal.antidiagonal k, (k.choose m.1 : ℝ) * N ^ m.2 * (deltaM P ^ (m.1 + 1)).trace := by
+  have hcomm : Commute (deltaM P) (N • projM) := by
+    refine Commute.smul_right ?_ _
+    rw [Commute, SemiconjBy, deltaM_mul_projM, projM_mul_deltaM]
+  rw [gramM, hcomm.add_pow', Matrix.mul_sum, Matrix.trace_sum]
+  refine Finset.sum_congr rfl fun m _ => ?_
+  rw [Matrix.mul_smul, Matrix.trace_smul, smul_pow, Matrix.mul_smul, Matrix.mul_smul,
+    Matrix.trace_smul, ← Matrix.mul_assoc, ← pow_succ', deltaM_pow_mul_projM_pow, smul_eq_mul,
+    nsmul_eq_mul]
+  ring
 
 end KeyAlternating

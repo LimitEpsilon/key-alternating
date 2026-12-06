@@ -17,6 +17,8 @@ nonzero on each anti-diagonal `a + a' = c`.
 ## Main results
 
 * `sum_walsh_sq`: for each `u`, the sum of `W u w ^ 2` over `w` is `|Dual| * N`.
+* `sum_ddt_walsh`: rectangle sums of the difference table in the Walsh basis.
+* `walsh_conv`: the group law in Fourier form, `∑ s, W u s * W u' (w + s) = |Dual| * W (u + u') w`.
 * `qchar_congr`: for each permutation and `u ≠ 0`, `2 * N ^ 2 + qchar u ≡ N (mod 3)`.
 * `card_mod_three_of_star`: condition (★) gives `N % 3 = 2`.
 * `not_star_of_even`: in even dimension, no permutation satisfies condition (★).
@@ -124,6 +126,32 @@ theorem sum_walsh_sq (P : Equiv.Perm V) (u : Dual) :
         · simp
     _ = D * q := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
 
+/-- **The group law in Fourier form.** The rows of the Walsh table convolve like the components
+of a map: `∑ s, W u s * W u' (w + s) = |Dual| * W (u + u') w`. The proof sums `chi (s z)` over `s`,
+which is `|Dual| * [z = 0]`, and `P x = P y` only for `x = y`. -/
+theorem walsh_conv (P : Equiv.Perm V) (u u' w : Dual) :
+    ∑ s : Dual, walsh P u s * walsh P u' (w + s) = D * walsh P (u + u') w := by
+  have e : ∀ s : Dual, walsh P u s * walsh P u' (w + s) =
+      ∑ x, ∑ y, chi (u x + u' y + w (P y)) * chi (s (P x + P y)) := by
+    intro s
+    rw [walsh, walsh, Finset.sum_mul_sum]
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+    rw [← chi_add, ← chi_add]
+    congr 1
+    simp only [LinearMap.add_apply, map_add]
+    ring
+  simp_rw [e]
+  rw [Finset.sum_comm]
+  refine (Finset.sum_congr rfl fun x _ => ?_).trans (Finset.mul_sum _ _ _).symm
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.mul_sum, sum_dual_chi]
+  have hiff : ∀ y, P x + P y = 0 ↔ y = x := fun y => by
+    rw [← two_sub_eq_add, sub_eq_zero, eq_comm]
+    exact P.injective.eq_iff
+  simp_rw [hiff, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  simp only [LinearMap.add_apply]
+  ring
+
 /-- The sum `d b = ∑ a, chi (u a) * ddt P a b`. -/
 def dsum (P : Equiv.Perm V) (u : Dual) (b : V) : ℤ := ∑ a, chi (u a) * ddt P a b
 
@@ -146,6 +174,66 @@ lemma walsh_sq_eq_dsum (P : Equiv.Perm V) (u w : Dual) :
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.sum_ite_eq]
   simp
+
+/-- **Fourier inversion on `V`.** `Σ_u (Σ_a' f a' * chi (u a')) * chi (u a) = |Dual| * f a`. -/
+lemma sum_fourier_chi (f : V → ℤ) (a : V) :
+    ∑ u : Dual, (∑ a', f a' * chi (u a')) * chi (u a) = D * f a := by
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  have e : ∀ a' : V, ∑ u : Dual, f a' * chi (u a') * chi (u a) =
+      f a' * (if a' + a = 0 then D else 0) := by
+    intro a'
+    rw [← sum_dual_chi, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun u _ => by rw [map_add, chi_add]; ring
+  simp_rw [e]
+  have hiff : ∀ a' : V, a' + a = 0 ↔ a' = a := fun a' => by
+    rw [← two_sub_eq_add, sub_eq_zero]
+  simp_rw [hiff, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  ring
+
+/-- **Rectangle sums in the Walsh basis.** For weights `f, g` on the differences,
+`|Dual| ^ 2 * Σ_{a,b} f a * g b * D(a, b) = Σ_{u,v} f̂ u * ĝ v * W(u, v) ^ 2`, with
+`f̂ u = Σ_a f a * chi (u a)`. With `f, g` the indicators of subgroups `L, L'`, the right side
+is a sum over the annihilators: the energy of the Walsh table on a block. -/
+theorem sum_ddt_walsh (P : Equiv.Perm V) (f g : V → ℤ) :
+    D ^ 2 * ∑ a, ∑ b, f a * g b * (ddt P a b : ℤ) =
+      ∑ u : Dual, ∑ v : Dual, (∑ a, f a * chi (u a)) * (∑ b, g b * chi (v b)) *
+        walsh P u v ^ 2 := by
+  -- Sum over `v` first: the Walsh square is the Fourier transform of `dsum` in the output.
+  have hv : ∀ u : Dual, ∑ v : Dual, (∑ b, g b * chi (v b)) * walsh P u v ^ 2 =
+      ∑ z, D * (dsum P u z * g z) := by
+    intro u
+    simp_rw [walsh_sq_eq_dsum, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    calc ∑ v : Dual, (∑ b, g b * chi (v b)) * (dsum P u z * chi (v z))
+        = dsum P u z * ∑ v : Dual, (∑ b, g b * chi (v b)) * chi (v z) := by
+          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun v _ => by ring
+      _ = D * (dsum P u z * g z) := by rw [sum_fourier_chi]; ring
+  -- Then expand `dsum P u z = Σ_a chi (u a) * D(a, z)` and sum over `u`.
+  have hu : ∀ u : Dual, ∑ v : Dual, (∑ a, f a * chi (u a)) * (∑ b, g b * chi (v b)) *
+      walsh P u v ^ 2 = D * ∑ z, ∑ a, ((ddt P a z : ℤ) * g z) *
+        ((∑ a', f a' * chi (u a')) * chi (u a)) := by
+    intro u
+    have : ∑ v : Dual, (∑ a, f a * chi (u a)) * (∑ b, g b * chi (v b)) * walsh P u v ^ 2 =
+        (∑ a, f a * chi (u a)) * ∑ z, D * (dsum P u z * g z) := by
+      rw [← hv, Finset.mul_sum]; exact Finset.sum_congr rfl fun v _ => by ring
+    rw [this]
+    generalize (∑ a, f a * chi (u a)) = F
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    unfold dsum
+    rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun a _ => by ring
+  simp_rw [hu, ← Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp_rw [Finset.sum_comm (s := (univ : Finset Dual)), ← Finset.mul_sum, sum_fourier_chi]
+  rw [sq, mul_assoc]
+  congr 1
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun b _ => by ring
 
 /-- The fourth power of the Walsh transform, summed over `w`, is `|Dual|` times the sum of
 `d z ^ 2`. -/

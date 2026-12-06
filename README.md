@@ -55,6 +55,13 @@ and the proofs are in [docs/notes.md](docs/notes.md).
     directions and `μ` the fast directions of one step.
 15. For each permutation, `tr(Δ³) ≤ Λ·‖Δ‖_F²`. So a positive signed count of triangles of `Δ`
     forces a slow direction.
+16. More generally, `tr(G^{k+2}) ≤ N²c·tr(G^{k+1})` for each `k`, where `G` is the Gram matrix on
+    vectors with sum 0. This ratio tends to `N²σ²` as `k` grows.
+17. Rectangle test: for sets `A, B` of nonzero differences, the kernel mass on `A × B` is within
+    `σ` times the norms of the centered indicators of its mean. Theorem 13's lower bound is the
+    case of a subgroup. The rows of the Walsh table satisfy the group law
+    `Σ_s W(u,s)W(u',w+s) = |Dual|·W(u+u',w)`. Rectangle sums count pairs, and in the Walsh basis
+    they are block energies of the correlation matrix.
 
 The library has no `sorry`. The main theorems use only the standard axioms. The examples of
 results 7 and 10 also trust the Lean compiler. A full build takes about 4 minutes after
@@ -114,7 +121,7 @@ The main result is known for the cube map.
 | `KeyAlternating/Gap.lean` | result 9 |
 | `KeyAlternating/EvenDim.lean` | result 11, the bound for each permutation, and result 13 |
 | `KeyAlternating/StarEven.lean` | result 12 |
-| `KeyAlternating/Spread.lean` | results 14 and 15 |
+| `KeyAlternating/Spread.lean` | results 14 to 16 |
 | `KeyAlternating/Subspace.lean`, `InversePair.lean`, `InverseUpper.lean` | result 11, the inverse map |
 | `KeyAlternating/FastCheck.lean` | a fast decision procedure for (★) on bit vectors |
 | `KeyAlternating/Examples.lean`, `ExamplesFast.lean` | the cube map on `𝔽₈`, and result 7 |

@@ -28,6 +28,8 @@ Status of each statement:
 | Theorem 15 (anti-sparsity of `Δ` in even dimension) | `qchar_mod_three`, `antidiag_not_dvd`, `exists_delta_antidiag` | new |
 | Theorem 16 (slow, fast and spread) | `spread_le`, `spread_le_of_apn` | new |
 | Theorem 17 (the third moment) | `cube_le` | new |
+| Theorem 18 (the power family) | `moment_le`, `pow_trace_le`, `trace_deltaM_mul_gramM_pow` | standard moment method, in this setting new |
+| Theorem 19 (the group law and the rectangle test) | `walsh_conv`, `rect_le`, `subspace_bound`, `sum_ddt_rect`, `sum_ddt_walsh` | new |
 
 The Lean form of Theorem 4 uses the one-step factor on vectors with sum 0, not singular
 values. `Contracts P c` says that one step multiplies each squared two-norm by `c` or less. The
@@ -670,6 +672,215 @@ For the inverse map the third moment is positive, and Theorem 17 recovers about 
 
 **Open.** Is `tr(Δ³) ≥ c·N^{5/2}` for each permutation in even dimension? With density (i), this
 gives `Λ ≥ c'√N` without the input (ii) on fast directions.
+
+## Theorem 18. The power family
+
+Let `G = Δ + NΠ` be the Gram matrix on the vectors with sum 0, where `Π` is the projection onto
+them. Then `G ⪰ 0`, because its quadratic form is `N²` times the squared norm after one step.
+
+**Theorem 18.** If one step contracts by `c` and `N ≥ 3`, then for each `k ≥ 0`:
+1. `tr(Δ·G^{k+1}) ≤ Λ·tr(G^{k+1})`, with `Λ = N²c - N`.
+2. `tr(G^{k+2}) ≤ N²c·tr(G^{k+1})`.
+3. `tr(Δ·G^k) = Σ_{j+i=k} C(k, j)·N^i·tr(Δ^{j+1})`.
+
+⟨1⟩1. Statement 1.
+  PROOF: `ΛΠ - Δ ⪰ 0` (Theorem 16, ⟨1⟩1) and `G^{k+1} ⪰ 0`. So the trace of their product is at
+  least 0. Also `ΠG^{k+1} = G^{k+1}`.
+
+⟨1⟩2. Statement 2.
+  PROOF: `tr(G^{k+2}) = tr(Δ·G^{k+1}) + N·tr(G^{k+1})`. Use ⟨1⟩1.
+
+⟨1⟩3. Statement 3.
+  PROOF: `ΔΠ = ΠΔ = Δ`, so `Δ` and `NΠ` commute. Expand `(Δ + NΠ)^k` by the binomial theorem.
+  `Δ^{j+1}Π^i = Δ^{j+1}`.
+
+⟨1⟩4. Q.E.D.
+
+**The limit.** By the Cauchy–Schwarz inequality for traces, `tr(G^{k+1})/tr(G^k)` does not
+decrease in `k`. Its limit is the largest eigenvalue of `G`, that is `N²σ²`. So statement 2 is
+sharp as `k → ∞`. Lean does not check the limit. The bound at `k` uses the counts `tr(G^k)` of
+closed chains of `2k` differential pairs. To see `Λ` of the order `√N`, the ratio must resolve the
+relative gap `Λ/N`, so `k` must be of the order `√N·log N`.
+
+**The terms of the expansion.** `tr(G^{k+1}) ≈ N^{k+1}`. So by statement 3 the order `j` adds
+about `C(k, j)·tr(Δ^{j+1})/N^{j+1}` to `Λ`. The order `j = 1` is the spread (Theorem 16), and the
+order `j = 2` is the third moment (Theorem 17). If each `tr(Δ^{j+1}) ≥ 0`, the order `j = 1` alone
+gives `Λ ≳ k·‖Δ‖_F²/N²`. With density `‖Δ‖_F² ≥ ρN²`, this is `Λ ≳ ρk`. So `k ≈ log N` gives
+`Λ ≳ ρ·log N`, and `k ≈ √N` gives `Λ ≳ ρ√N`. Negative higher moments, that is fast
+directions, can cancel these gains.
+
+**Are the orders `j ≤ log N` within reach?** Not from the constraints that the proofs use so far.
+- Theorems 12 and 15 use three facts about the table `W(u,v)²`. The first is Parseval for each
+  row and each column. The second is `W ∈ 4ℤ`. The third is the residue of `Σ_v W(u,v)⁴`
+  modulo 3. Each fact depends only on the values `W(u,v)²` row by row and column by column.
+- Exchange the values at the four corners of a rectangle. At two columns, one row has `x, y`
+  and another row has `y, x`. Replace them by `y, x` and `x, y`. This keeps every row and every
+  column multiset, so it keeps all three facts. It also keeps `tr Δ`.
+- The exchange changes the pair energies `Σ_v W(u,v)²·W(u'',v)²` of the two rows with the other
+  rows. These pair energies give `Δ` in the character basis. So the exchange can change
+  `‖Δ‖_F²` and the signed counts `tr(Δ^{j+1})` for `j ≥ 1`.
+- So the three facts do not decide the density (i) or the sign of `tr(Δ³)`.
+
+The exchanged table need not come from a permutation, and that is the point. The missing
+information is what makes a table of values `W(u,v)` a true Walsh table. The simplest such fact
+carries signs: the rows of the correlation matrix `C = W/N` are orthonormal,
+`Σ_v W(u,v)·W(u',v) = N²·[u = u']`. No argument here uses the signs of `W` yet. A bound on the
+orders `j ≤ log N` needs an input at this level.
+
+## Theorem 19. The group law and the rectangle test
+
+The arguments before this section use only facts about the values `W(u,v)²`. Theorem 18 shows
+that such facts cannot decide the density or the sign of `tr(Δ³)`. The missing structure is the
+group law of the components.
+
+**Theorem 19.**
+1. For linear forms `u, u', w`: `Σ_s W(u,s)·W(u',w+s) = |Dual|·W(u+u',w)`.
+2. Let `A, B` be sets of nonzero differences with `α` and `β` elements. If one step contracts by
+   `c`, then `(K(A,B) - αβ/(N-1))² ≤ c·α(1 - α/(N-1))·β(1 - β/(N-1))`. Here `K(A,B)` is the mass
+   of the kernel on `A × B`.
+
+⟨1⟩1. Statement 1.
+  PROOF: Expand both Walsh sums. The sum of `χ(s(Px + Py))` over `s` is `|Dual|·[Px = Py]`, and
+  `Px = Py` only for `x = y`.
+
+⟨1⟩2. Statement 2.
+  PROOF: Test `c` with `f = 1_A - α/(N-1)` on the nonzero differences. Pair `fK` with
+  `1_B - β/(N-1)` and apply the Cauchy–Schwarz inequality. The rows and the columns of the kernel
+  have sum 1 on the nonzero differences, so the pairing is `K(A,B) - αβ/(N-1)`.
+
+⟨1⟩3. Q.E.D.
+
+**The group law characterizes permutations.** Let `g_u(y) = χ(u(P⁻¹ y))`. Statement 1 is the
+Fourier form of `g_u·g_{u'} = g_{u+u'}`. Conversely, let `g_u` be functions with values `±1` with
+`g_0 = 1`, `g_u·g_{u'} = g_{u+u'}`, and `g_u` balanced for `u ≠ 0`. For each `y`, the map
+`u ↦ g_u(y)` is a character of `Dual`, so it is evaluation at a unique vector `Q(y)`. Each
+component of `Q` is balanced, so `Q` is a permutation. Lean checks statement 1, not the converse.
+
+**A filter.** The group law holds in each dimension. In odd dimension, condition (★) gives
+`Δ = 0`. So an argument that also holds in odd dimension proves at most `Λ ≥ 0`. A lower bound
+that grows with `N` must use the parity of `n` at the level of sizes, not only residues:
+- `N ≡ 1 (mod 3)` gives residues only (Theorem 15).
+- `2N` is not a square. For `W ∈ 4ℤ` this gives `|W² - 2N| ≥ 16` only. At `n = 6`, `W = 12` gives
+  `W² = 144` against `2N = 128`.
+- Subspaces of dimension `n/2` exist only for even `n`. They give the certificate of Theorem 13.
+
+**Half-dimensional rectangles.** Let `L, L'` be subspaces with `h = √N` elements each. Let `κ`
+be the sum of the difference table over `(L ∖ 0) × (L' ∖ 0)`. Statement 2 gives
+`N·σ ≥ h(h+1)/(h-1)·(κ/N - (h-1)/(h+1))`. Write `κ = 2N - (4 - t)h`. Then
+`N·σ ≥ √N + t + (2t - 4)/(√N - 1)`.
+- The inverse map has `κ ≥ 2N - 2h` on the subfield, so `t = 2`. This is Theorem 13, and Lean
+  derives `subspace_bound` from statement 2.
+- A rectangle certifies more than the trivial `√N` only if `t > 0`, that is `κ > 2N - 4h`. The
+  mean of `κ` is about `N`. So a useful rectangle must carry about twice the mean mass.
+
+This corrects an earlier estimate in this project. A rectangle with `κ = N + εN` for a small
+`ε` certifies nothing. The certificate needs `κ ≈ 2N`. Also, random permutations have
+`N·σ ≈ 2√N`. So they are not candidates for the minimum, and estimates for random permutations
+say nothing about it.
+
+**The second moment is blind.** Choose `L` and `L'` independently and uniformly among the
+subspaces with `h` elements. In characteristic 2, two distinct nonzero vectors are independent.
+So `Pr[a, a' ∈ L]` depends only on whether `a = a'`:
+- `π₁ = (h - 1)/(N - 1) = 1/(h + 1)` for `a = a'`,
+- `π₂ = (h - 1)(h - 2)/((N - 1)(N - 2))` for `a ≠ a'`.
+
+Then `E κ = π₁²·N(N - 1)`, about `N - 2h`. With `x = π₁ - π₂` and
+`S₂ = Σ_{a,b ≠ 0} D(a,b)²`:
+
+`Var κ = (π₂² - π₁⁴)·N²(N - 1)² + 2π₂x·(N - 1)·N² + x²·S₂`.
+
+Only `S₂` depends on `P`, through the second moment of the difference table. For an APN
+permutation, `S₂ = 2N(N - 1)`, and an exact evaluation gives `Var κ ≈ N`:
+
+| `n` | `E κ / N` | `Var κ / N` |
+|---|---:|---:|
+| 6 | 0.778 | 0.624 |
+| 10 | 0.939 | 0.884 |
+| 16 | 0.992 | 0.985 |
+
+So the standard deviation is about `√N`. A useful rectangle lies about `√N` standard deviations
+above the mean. The second moment is the same for all APN permutations, so it cannot tell the
+inverse map from any other permutation.
+
+**Higher moments see the group law.** In general
+`E κ^k = Σ Π_i D(a_i, b_i)·φ(rank{a_i})·φ(rank{b_i})`, summed over `k`-tuples of nonzero pairs
+`(a_i, b_i)`. Here `φ(r) = Π_{i<r} (h - 2^i)/(N - 2^i)` is the probability that a fixed space of
+dimension `r` lies in `L`. Each term is at least 0, so these moments have no sign problem.
+- At `k = 3`, a triple with `a₁ + a₂ + a₃ = 0` has rank 2, not 3. Its weight is larger by a
+  factor of about `√N`. So the third moment counts the additive triangles
+  `Σ D(a₁,b₁)·D(a₂,b₂)·D(a₁+a₂, b₁+b₂)`. These are sums of six points of the graph `Γ_P` with sum
+  0. This is the first moment that sees the group law.
+- `max κ ≥ (E κ^k)^{1/k}` for each `k`. One rectangle of mass `2N` among about `2^{n²/2}` pairs
+  of subspaces dominates `E κ^k` once `k` is of the order `n²/2`. So moments of order up to
+  `(log₂ N)²/2` decide whether a useful rectangle exists. The order `k` is the flexible
+  parameter.
+
+**Status.** Proved: statements 1 and 2 (Lean), the exact second moment, and the blindness of
+the second moment (paper). Open: lower bounds on the rank-weighted counts `E κ^k` for
+`3 ≤ k ≲ n²/2`, beginning with the additive triangles at `k = 3`. Such a bound must use that
+`dim L = n/2`, by the filter above.
+
+## The exact form of the rectangle counts
+
+Let `L, L'` be subspaces with `h = √N` elements, and let `U, U'` be their annihilators. They also
+have `h` elements. Let `κ` be the sum of the table over `(L ∖ 0) × (L' ∖ 0)`. Lean checks two
+identities for all sets `A, B`, and for all weights `f, g`:
+- `sum_ddt_rect`: `Σ_{a∈A, b∈B} D(a,b)` is the number of pairs `(x, y)` with `y - x ∈ A` and
+  `Py - Px ∈ B`.
+- `sum_ddt_walsh`: `|Dual|²·Σ f(a)g(b)D(a,b) = Σ_{u,v} f̂(u)·ĝ(v)·W(u,v)²`.
+
+With subspace indicators, these give three forms of `κ`:
+
+`κ = ‖M‖_F² - N = N·Σ_{u∈U∖0, v∈U'∖0} C(u,v)² = Σ_{i≥2} s_i(M)²`.
+
+- `M(c, c') = |c ∩ P⁻¹(c')|` for an `L`-coset `c` and an `L'`-coset `c'`. It is an `h × h`
+  table, and each row and each column has the sum `h`.
+- `C = W/N` is the orthogonal correlation matrix, so the middle form is the energy of `C` on the
+  block `U × U'`.
+- `s_i(M) = h·s_i(C_{U×U'}) ≤ h`, because a block of an orthogonal matrix has norm at most 1.
+  Lean does not check this form.
+
+In words, `κ/N` is the `χ²` dependence between `x mod L` and `P(x) mod L'`, for `x` uniform.
+If these two coarse views are independent, then `κ = 0`. A random table gives `κ/N ≈ 1`.
+
+**Moments.** `U` is a uniform subspace with `h` elements when `L` is. So
+
+`E κ^k = N^k·Σ Π_i C(u_i, v_i)²·φ(rank{u_i})·φ(rank{v_i})`,
+
+summed over the `k`-tuples of nonzero pairs. Only the ranks of the spans enter.
+
+**A small check.** At `n = 4` and `n = 6`, all pairs of half-dimensional subspaces give these
+values (support only, not proof). "Bound" is the lower bound on `N·σ` from the best rectangle.
+
+| `n` | map | `N·σ` | best `κ` | bound |
+|---|---|---:|---:|---:|
+| 4 | `x⁷` (inverse) | 6 | `24 = 2N - 2h` | 6 |
+| 6 | `x⁶²` (inverse) | 10 | `112 = 2N - 2h` | 10 |
+| 6 | `x⁵` | 16 | 112 | 10 |
+| 6 | `x¹¹` | 28 | 132 | 13.2 |
+
+For the inverse map the best rectangle gives `σ` exactly. For `x⁵` and `x¹¹` the slow directions
+are not rectangles.
+
+**What controls `κ`.**
+1. Statement 2 of Theorem 19 is two-sided. If `N·σ = √N + t`, then each pair has
+   `κ/N ≤ 2 - (4 - t)/√N`. So for a near-optimal permutation, a useful rectangle lies exactly at
+   the ceiling that near-optimality allows.
+2. The mean `≈ N` and the standard deviation `≈ √N` of `κ` depend only on `Σ D(a,b)²`. A useful
+   rectangle lies about `√N` standard deviations above the mean, so averaging cannot find it.
+3. For a random permutation each pair has `κ/N ≈ 1`. So no argument that holds for all
+   bijections can produce a useful rectangle. For example, entropy inequalities fail on random
+   permutations. Random permutations have `N·σ ≈ 2√N`, and their slow directions are not
+   rectangles.
+
+**Target: an inverse theorem.** If `N·σ ≤ √N + t`, then some pair of half-dimensional subspaces
+has `χ² ≥ 2 - (4 - t + o(1))/√N`. In words, a near-optimal permutation is certified by a
+rectangle, as the inverse map is. A proof must use near-optimality, not only bijectivity. The
+natural tools are inverse theorems of additive combinatorics over `𝔽₂`, such as Chang's lemma and
+the Balog–Szemerédi–Gowers theorem. They turn a large spectral quantity into a correlation with
+a subspace. They usually lose polylogarithmic factors. That suffices to separate `√N` from
+`log N`, but not to reach the constant 2. At `n = 4` the near-optimal permutations lie in the
+class of the inverse map, so that dimension cannot test the target.
 
 ## Results of [XPM] that Lean does not check
 
