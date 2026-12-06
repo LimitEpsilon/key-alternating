@@ -17,9 +17,16 @@ Status of each statement:
 | Theorem 3 (bound under (★)) | `tv_pair_le`, `Gold.pairwise_galoisField` | [BLS26, Theorem 1] for `x³`, same rate |
 | Theorem 4 (lower bound on the spectral uniformity) | `one_div_le_of_contracts`, `contracts_iff_star` | not found in [BLS26] |
 | Theorem 5 (crooked implies (★)) | `Crooked.star`, `Gold.crooked` | [BLS26, Lemma 14] for `x³` |
-| Observation 6 (non-crooked optimal maps) | `ExamplesFast.star_not_crooked` for `x¹¹` on 𝔽₁₂₈ | not found |
+| Observation 6 (non-crooked optimal maps) | `ExamplesFast.star_not_crooked` for `x¹¹` on 𝔽₁₂₈ | Kasami family: Dillon–Dobbertin, see [XPM, APN pair designs] |
+| Theorem 8 (rounding lower bound) | `tv_pair_ge` | [XPM, direct TV lower bounds], general form |
+| Theorem 9 (the optimum of (★) is isolated) | `gap` | [XPM, APN pair designs] |
+| Theorem 10 (exact excess under (★)) | `excess_eq_of_star` | [XPM, APN pair designs] |
+| Observation 11 (a reversal at 7 bits) | `Reversal.pow57_excess_lt_star`, `Reversal.pow57_tv_lt_cube` | numbers of [XPM, seven-bit census] |
+| Theorem 12 (no (★) in even dimension) | `not_star_of_even`, `even_gap` | [XPM, APN pair designs], via Carlet |
+| Theorem 13 (the inverse map is optimal among power maps) | `Even.inv_optimal` | [XPM, inverse pair spectrum] |
+| Theorem 14 (condition (★ₑ)) | `StarEven.contracts`, `StarEven.le_of_aligned`, `StarEven.le_of_contracts`, `Even.inv_starEven` | new |
 
-The Lean form of Theorem 4 uses the contraction of one step on vectors with sum 0, not singular
+The Lean form of Theorem 4 uses the one-step factor on vectors with sum 0, not singular
 values. `Contracts P c` says that one step multiplies each squared two-norm by `c` or less. The
 smallest such `c` is `σ(P)²`. The proof in Lean uses two kinds of test vectors:
 - `δₐ - U*` shows `1/N ≤ c` for each permutation.
@@ -197,6 +204,292 @@ are the Gold maps (Kyureghyan, 2007, to be checked).
 - a Gold class `2^k + 1`,
 - a Kasami class `2^{2k} - 2^k + 1` with `3k ≡ ±1 (mod n)`.
 
+The "if" direction is known. For a power map, condition (★) says that the derivative image
+`{(x+1)^e + x^e}` is a cyclic difference set with Singer parameters. Dillon and Dobbertin prove
+this for the Kasami powers at `n = 3k ± 1` with `k` even. [XPM, APN pair designs] gives this
+reduction and the reference. The "only if" direction is open in general.
+
+# Part II. The one-step factor and the actual error
+
+Part I measures a permutation by its one-step factor `σ(P)²`, that is the smallest `c` with
+`Contracts P c`. This part asks whether that measure ranks the permutations correctly. The
+answer is no. A permutation without condition (★) can have a smaller error than every
+permutation with condition (★). The results here follow the teammate repository [XPM]. Lean
+checks them at small size.
+
+Notation. `ρ(P)` is the limit of `d(r)^{1/r}`, where `d(r)` is the error after `r + 1` rounds
+from the worst start. It is the spectral radius of `K - U*` on the vectors with sum 0, while
+`σ(P)` is its largest singular value. So `ρ(P) ≤ σ(P)`. Equality holds when the kernel is normal,
+for example when `P` is an involution.
+
+## Theorem 8. A lower bound for each cipher
+
+**Theorem 8.** Let `N ≥ 3`. For each `P`, each `r ≥ 0` and each inputs `x, x'`, the error after
+`r + 1` rounds is at least `1/(2Nʳ)`. So `ρ(P) ≥ 1/N`.
+
+⟨1⟩1. For each `b ≠ 0`, the probability `p_b` of the output difference `b` is `k_b/Nʳ` for a
+natural number `k_b`.
+  PROOF: By Theorem 1, ⟨1⟩1, the law is over the `Nʳ` lists of round keys.
+
+⟨1⟩2. For each `b ≠ 0`, `|p_b - 1/(N-1)| ≥ 1/((N-1)Nʳ)`.
+  PROOF: `|p_b - 1/(N-1)| = |k_b(N-1) - Nʳ| / ((N-1)Nʳ)`. The numerator is a nonzero integer.
+  If it were 0, then `N - 1` would divide `Nʳ`. But `N - 1` and `N` have no common factor and
+  `N - 1 ≥ 2`.
+
+⟨1⟩3. Q.E.D.
+  PROOF: Add ⟨1⟩2 over the `N - 1` nonzero `b`, and use Theorem 1. The error is half of the sum.
+
+[XPM, direct TV lower bounds] gives a sharper form: with `D` paths and `M` cells, the error is at
+least `b(M-b)/(MD)` for `b = D mod M`. For pairs, the paths come in pairs `{u, u + a}`, and then
+`ρ(P) ≥ 2/N`.
+
+## Theorem 9. The optimum of condition (★) is isolated
+
+**Theorem 9.** Let `G = 𝔽₂ⁿ` with `n ≥ 2`. If `P` does not satisfy condition (★), then
+`σ(P)² ≥ 1/N + 4/N²`.
+
+⟨1⟩1. Each entry `D(a,b)` with `a ≠ 0` is even.
+  PROOF: The map `u ↦ u + a` pairs the solutions of `P(u+a) + P(u) = b`, without fixed points.
+
+⟨1⟩2. CASE: `P` is not APN.
+  ⟨2⟩1. Some row `a` has an entry of at least 4, and `Σ_b D(a,b)² ≥ 2N + 8`.
+    PROOF: By ⟨1⟩1, an entry above 2 is at least 4. Each entry `x` satisfies `x² ≥ 2x`, and the
+    entry `x ≥ 4` satisfies `x² ≥ 2x + 8`. The row has sum `N`.
+  ⟨2⟩2. Q.E.D.
+    PROOF: Test with `h = δₐ - U*`. One step takes `h` to `K(a,·) - U*`, because `U*` is
+    stationary. The squared norms are `G(a,a) - 1/(N-1)` and `1 - 1/(N-1)`, with
+    `G(a,a) ≥ (2N + 8)/N²` by ⟨2⟩1. Their ratio is at least `1/N + 4/N²`.
+
+⟨1⟩3. CASE: `P` is APN.
+  ⟨2⟩1. `G(a,a) = 2/N` for each `a ≠ 0`.
+    PROOF: Each entry is 0 or 2, so `Σ_b D(a,b)² = 2 Σ_b D(a,b) = 2N`.
+  ⟨2⟩2. Some `a ≠ a'` have `Σ_b D(a,b) D(a',b) ≥ N + 4`.
+    PROOF: Condition (★) fails, and ⟨2⟩1 excludes the diagonal. So the sum exceeds `N`. By
+    ⟨1⟩1 it is a multiple of 4, and `N` is a multiple of 4.
+  ⟨2⟩3. Q.E.D.
+    PROOF: Test with `h = δₐ + δₐ' - t·1_{G*}` for `t = 2/(N-1)`. It has sum 0. Each row of `G`
+    has sum 1 over `G*`, so the quadratic form is `G(a,a) + G(a',a') + 2G(a,a') - 2t`. The
+    squared norm is `2 - 2t`. With ⟨2⟩1 and ⟨2⟩2, the ratio is at least
+    `1/N + 8/(N²(2 - 2t)) ≥ 1/N + 4/N²`.
+
+⟨1⟩4. Q.E.D.
+  PROOF: By ⟨1⟩2 and ⟨1⟩3.
+
+Theorem 12 combines Theorem 9 with the fact that condition (★) forces `n` odd.
+
+## Theorem 10. The exact excess under condition (★)
+
+**Theorem 10.** Under condition (★), the excess after `r` steps is exactly `(N-2)/Nʳ` from each
+nonzero start.
+
+⟨1⟩1. Under condition (★), `G = (I + J)/N` on `G*`.
+  PROOF: Condition (★) gives `≤` entrywise. Both sides have row sums 1.
+
+⟨1⟩2. Q.E.D.
+  PROOF: With ⟨1⟩1, the proof of Theorem 2 gives an equality: `coll(μK) = (1 + coll μ)/N`. So
+  the excess is divided by exactly `N` at each step, and it starts at `N - 2`.
+
+## Observation 11. A reversal at 7 bits
+
+Take `N = 128`, the field `𝔽₂[X]/(X⁷+X+1)`, and `P = x⁵⁷`, a Kasami power map. It is APN, but
+it does not satisfy condition (★): the intersections `|D_1 ∩ cD_1|` take the values 28, 32 and
+36 [XPM, seven-bit census]. Lean checks these statements.
+
+1. `σ(x⁵⁷)² ≥ 1/N + 4/N²`, so its one-step factor is worse than that of each permutation
+   with condition (★) (Theorem 9).
+2. After 4 steps, that is 5 rounds, its excess from each start is smaller than the excess of each
+   permutation with condition (★) from each start (Theorem 10 and an exact count).
+3. After 3 rounds and after 5 rounds, its error is smaller than the error of the cube map, for
+   all inputs.
+
+The exact values, from the worst start, are below. Here `e*` is the excess `(N-2)/Nʳ` of
+condition (★), and the last column compares the errors with the cube map.
+
+| Rounds | Steps `r` | Excess of `x⁵⁷` / `e*` | Error of `x⁵⁷` | Error of `x³` | Ratio |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 1 | 1.000 | 0.496 | 0.496 | 1.000 |
+| 3 | 2 | 1.000 | 3.29e-2 | 3.46e-2 | 0.950 |
+| 4 | 3 | 1.000 | 3.18e-3 | 3.19e-3 | 0.998 |
+| 5 | 4 | 0.614 | 2.20e-4 | 2.84e-4 | 0.775 |
+| 7 | 6 | 0.325 | 1.33e-6 | 1.90e-6 | 0.698 |
+| 11 | 10 | 0.086 | 3.54e-11 | 1.21e-10 | 0.292 |
+| 15 | 14 | 0.035 | 1.51e-15 | 8.26e-15 | 0.182 |
+
+The table matches the rates of [XPM, seven-bit census]: `√N·ρ(x⁵⁷) = 0.8727`, while
+`√N·σ(x⁵⁷) > 1` and `√N·ρ = √N·σ = 1` for the cube map. The excess of `x⁵⁷` equals `e*` for the
+first 3 steps. At step 1 the reason is that `x⁵⁷` is APN. We have no proof yet for steps 2 and 3.
+
+**Interpretation.** The one-step factor `σ²` gives the bound of Theorem 3, which holds after
+every number of rounds and with a prefactor that does not depend on `n`. But it does not rank
+the permutations by their actual error. The actual rate is `ρ`, and `ρ` can be below `1/√N`
+without condition (★). [XPM, Kasami reversals] proves `ρ < 1/√N < σ` for `x²⁴¹` at 127 bits.
+For odd `n`, condition (★) gives `ρ = 1/√N`, and at some widths a permutation has a smaller `ρ`.
+Theorem 8 gives `ρ ≥ 1/N` for each permutation. Which permutations minimize `ρ` is open.
+
+## Theorem 12. No condition (★) in even dimension
+
+**Theorem 12.** Let `G = 𝔽₂ⁿ` with `n ≥ 2` even. No permutation satisfies condition (★). So each
+permutation has `σ(P)² ≥ 1/N + 4/N²`, that is `N·σ(P) ≥ √(N+4)`.
+
+The Walsh transform is `W(u,w) = Σ_x χ(u(x) + w(P x))` for linear forms `u, w`. For a fixed
+`u ≠ 0` put `d(b) = Σ_a χ(u(a)) D(a,b)`, where `χ(z) = (-1)^z`.
+
+⟨1⟩1. `Σ_w W(u,w)² = |Dual|·N`.
+  PROOF: `W(u,w)² = Σ_{x,a} χ(u(a)) χ(w(P(x+a) - P x))`. Sum over `w`. Character orthogonality
+  keeps only `P(x+a) = P x`, that is `a = 0`, because `P` is injective.
+
+⟨1⟩2. `Σ_w W(u,w)⁴ = |Dual|·Σ_b d(b)²`.
+  PROOF: By the proof of ⟨1⟩1, `W(u,w)² = Σ_z d(z) χ(w(z))`. Square it and sum over `w`. Only
+  the pairs `z = z'` remain.
+
+⟨1⟩3. Under condition (★), `Σ_b d(b)² = 2N²`.
+  ⟨2⟩1. Under condition (★), the integer Gram matrix `Σ_b D(a,b) D(c,b)` on all differences is
+  `N·[a≠0][c≠0] + N·[a=c] + (N² - N)·[a=c=0]`.
+    PROOF: On the nonzero differences this is Theorem 10, ⟨1⟩1. The row 0 of `D` is `N·δ₀`, and
+    the column 0 is 0 at the nonzero rows.
+  ⟨2⟩2. Q.E.D.
+    PROOF: Expand `Σ_b d(b)²` with ⟨2⟩1. The three terms give `N·(Σ_{a≠0} χ(u(a)))² = N`,
+    `N·Σ_a χ(u(a))² = N²`, and `N² - N`.
+
+⟨1⟩4. Q.E.D.
+  PROOF: Each integer `z` has `z⁴ ≡ z² (mod 3)`. By ⟨1⟩1, ⟨1⟩2 and ⟨1⟩3, 3 divides
+  `|Dual|·N·(2N - 1)`. A vector space over `𝔽₂` has no element of order 3, so 3 divides neither
+  `|Dual|` nor `N`. So `N ≡ 2 (mod 3)`, and `n` is odd. Theorem 9 gives the bound.
+
+This proof uses only the rows of the Gram matrix. [XPM, APN pair designs] uses its columns and
+cites Carlet for the fourth moment of the Walsh transform.
+
+## Theorem 13. The inverse map is optimal among power maps
+
+Let `K` be a field with `N = h²` elements, `h = 2^m`, `m ≥ 1`. Let `I` be the inverse map with
+`I(0) = 0`, and let `ψ(v) = (-1)^{Tr v}`.
+
+**Theorem 13.** The one-step factor of `I` is exactly `((h + 2)/N)²`. Each permutation that
+commutes with `x ↦ x^h` has a one-step factor of at least this value. This includes each power
+map.
+
+⟨1⟩1. Let `S` be a subgroup with `h` elements. Assume that each nonzero `a ∈ S` has at least `2h`
+inputs `x` with `P(x+a) - P(x) ∈ S`. Then the one-step factor is at least `((h + 2)/N)²`.
+  PROOF: Test with `f = 1_{S∖0} - p` on the nonzero differences, `p = 1/(h+1)`, so `Σ f = 0`.
+  The rows and the columns of `K` have sum 1 on the nonzero differences. So `⟨f, fK⟩ ≥ (h-1)(2/h - p)`
+  and `‖f‖² = (h-1)(1-p)`. The Cauchy–Schwarz inequality gives
+  `c ≥ (⟨f, fK⟩/‖f‖²)² ≥ ((h+2)/N)²`.
+
+⟨1⟩2. Let `S = {x : x^h = x}`. Then `|S| = h`, and the map `T(x) = x + x^h` takes `K` onto `S`
+with fibers of `h` elements.
+  PROOF: `S` is the kernel of the additive map `T`, and `T` takes values in `S` because
+  `x^{h²} = x`. The fibers of `T` are cosets of `S`, so `|image|·|S| = N = h²` with
+  `|image| ≤ |S|`. The elements of `S` are roots of `X^h - X`, so `|S| ≤ h`. Hence `|S| = h` and
+  the image is `S`.
+
+⟨1⟩3. If `P` commutes with `x ↦ x^h`, then the assumption of ⟨1⟩1 holds for this `S`.
+  PROOF: Take `a ∈ S`, `a ≠ 0`. For `x ∈ S`, both `P(x+a)` and `P x` are in `S`. For the `h`
+  solutions of `T(x) = a`, `x + a = x^h`, so `P(x+a) - P(x) = T(P x) ∈ S`. The two sets are
+  disjoint, because `T = 0` on `S`.
+
+⟨1⟩4. For nonzero `a, b`, `D(a,b) = 2·[ab = 1] + 1 + ψ((ab)⁻¹)`.
+  PROOF: The inputs `x = 0` and `x = a` give the output difference `a⁻¹`. For the other `x`, put
+  `x = az`. The equation becomes `z² + z = (ab)⁻¹`. It has 2 solutions if `Tr((ab)⁻¹) = 0` and
+  none otherwise, because the image of `z ↦ z² + z` is the kernel of the trace.
+
+⟨1⟩5. The one-step factor of `I` is at most `((√N + 2)/N)²`.
+  PROOF: By ⟨1⟩4, `D = J + C + 2R` on the nonzero differences, with `C(a,b) = ψ((ab)⁻¹)` and
+  `R(a,b) = [b = a⁻¹]`. Additive orthogonality gives `C·Cᵀ = N·I - J`. The entry at `b = a⁻¹`
+  is 4, because `Tr 1 = 0` in even dimension. So `I` satisfies condition (★ₑ) with `π(a) = a⁻¹`,
+  and Theorem 14 gives the bound.
+
+⟨1⟩6. Q.E.D.
+  PROOF: ⟨1⟩1 to ⟨1⟩3 give the lower bound, and `I` commutes with `x ↦ x^h`. ⟨1⟩5 gives the
+  upper bound for `I`, with `√N = h`. A power map `x^d` commutes with `x ↦ x^h`.
+
+So `N·σ(I) = 2^{n/2} + 2` in even dimension, which is the value that [BLS26, Section 7]
+conjectures. [XPM, inverse pair spectrum] gives these proofs. The unrestricted minimum over all
+permutations in even dimension is open: Theorem 12 gives `N·σ ≥ √(N+4)`, and the inverse map
+gives `√N + 2`.
+
+## Theorem 14. Condition (★ₑ)
+
+This section looks for an analogue of condition (★) in even dimension. It starts from the
+principle that gives condition (★).
+
+**Where condition (★) comes from.** The `N - 2` nontrivial eigenvalues of `N²·M·Mᵀ` have the sum
+`Σ D(a,b)² - N²`. This sum is at least `N(N - 2)`, so the largest eigenvalue is at least `N`
+(Theorem 4). Equality needs an APN permutation and equal eigenvalues, and this is condition (★).
+For an APN permutation, put `H = D - J` on the nonzero differences, a `±1` matrix with row
+sums 1. Then `D·Dᵀ = (N + 1)·J + H·Hᵀ`. So condition (★) says `H·Hᵀ = N·I - J`: the part of the
+table that differs from uniform has `N - 2` equal singular values. Theorem 12 shows that this is
+impossible in even dimension. Lean does not check this reformulation.
+
+**Definition.** Let `π` be a permutation of the differences with `π(0) = 0`. Let `R` be its
+permutation matrix and `H = D - J - 2R` on the nonzero differences. Condition (★ₑ) says:
+- `D(a, π a) = 4` for each nonzero `a`,
+- `H·Hᵀ = N·I - J`.
+
+Each entry of `H` is odd and each row of `H` has the squared norm `N - 1`. So `H` is a `±1`
+matrix, and `D` has the entries 0, 2 and 4, with exactly one 4 in each row.
+
+**Theorem 14.** Assume condition (★ₑ). Let `S = R·Hᵀ` and let `μ` be the largest value of
+`⟨Sx, x⟩` for unit vectors `x` with sum 0. Then:
+1. `N²σ² = N + 4 + 4μ`, and `N/(N - 2) ≤ μ ≤ √N`.
+2. So `N + 4 + 4N/(N - 2) ≤ N²σ² ≤ (√N + 2)²`.
+3. `N·σ = √N + 2` exactly when some nonzero `x` with sum 0 satisfies `Sx = √N·x`.
+
+⟨1⟩1. Let `f` have sum 0 and `f(0) = 0`. Then `N·(fM)(b) = (fH)(b) + 2f(π⁻¹ b)` for each `b`.
+  PROOF: For `b ≠ 0`, `D(a,b) = H(a,b) + 1 + 2·[b = π a]`, and `Σ f = 0` removes the term 1.
+  For `b = 0`, both sides are 0, because `π⁻¹(0) = 0`.
+
+⟨1⟩2. `‖fH‖² = N‖f‖²`.
+  PROOF: Expand the square. The rows of `H` give `N‖f‖² - (Σ f)²`.
+
+⟨1⟩3. `N²‖fM‖² = (N + 4)‖f‖² + 4⟨fH, f∘π⁻¹⟩`.
+  PROOF: Expand `‖fH + 2·f∘π⁻¹‖²` with ⟨1⟩1 and ⟨1⟩2. The permutation `π` keeps `‖f‖`.
+
+⟨1⟩4. The upper bound in 2.
+  PROOF: The Cauchy–Schwarz inequality and ⟨1⟩2 give `⟨fH, f∘π⁻¹⟩ ≤ √N‖f‖²`.
+
+⟨1⟩5. Statement 3.
+  PROOF: Equality in the Cauchy–Schwarz inequality holds exactly when `fH = √N·(f∘π⁻¹)`. If such
+  an `f` exists, then ⟨1⟩3 gives `N²‖fM‖² = (√N + 2)²‖f‖²`. The converse needs the maximum of a
+  continuous function on the unit sphere, and Lean does not check it.
+
+⟨1⟩6. The lower bound in 2.
+  PROOF: The trace of `S` is `N - 1`, because `H(a, π a) = 4 - 1 - 2 = 1`. Also
+  `⟨S·1, 1⟩ = -(N - 1)`. So the trace of `S` on the vectors with sum 0 is `N`, and `μ ≥ N/(N - 2)`.
+  In Lean, the test vector `δₐ - U*` and the row `a` give the same bound, as in the proof of
+  Theorem 9. That proof uses only the entry 4, so the bound holds for each permutation that is
+  not APN.
+
+⟨1⟩7. Q.E.D.
+
+The inverse map satisfies condition (★ₑ) (Theorem 13, ⟨1⟩5), and Theorem 13 shows that it has
+equality in statement 3.
+
+**Status.** Condition (★ₑ) is a sufficient condition for `N·σ ≤ √N + 2`. It does not give the
+minimum over all permutations. Two questions are open:
+- Is there a permutation with condition (★ₑ) and `μ < √N`? It would have a smaller one-step
+  factor than the inverse map.
+- Is `√N + 2` the minimum of `N·σ` over all permutations in even dimension? Lean gives only
+  `N·σ ≥ √(N + 4)` (Theorem 12).
+
+An APN permutation has `Σ_b D(a,b)² = 2N` in each row, so the trace argument cannot separate it
+from condition (★). Only Theorem 12 does. So an APN permutation in even dimension is the natural
+test for the second question. The only known example is the permutation of Browning, Dillon,
+McQuistan and Wolfe at `n = 6`.
+
+Numerical checks (support only, not proof):
+- Among the power maps at `n = 4, 6, 8`, only the class of the inverse map satisfies
+  condition (★ₑ).
+- At `n = 4`, a search by random swaps found no permutation with `N·σ < 6 = √N + 2`. Each
+  permutation that it found with `N·σ < 6.4` satisfies condition (★ₑ).
+
+## Results of [XPM] that Lean does not check
+
+- `ρ ≥ 2/N` from the pairing of solutions, a factor 2 above Theorem 8.
+- Quadratic permutations whose inverse is also quadratic have `ρ ≥ 1/√N`.
+- `x²⁴¹` at 127 bits has `√N·ρ < 0.80927` and `√N·σ > 2.0302`.
+- In odd dimension, the inverse map has `√N + 2 - O(N^{-1/2}) ≤ N·σ < √N + 2`. The proof uses
+  Deligne's bound on hyper-Kloosterman sums.
+
 ## References
 
 - [BLS26] T. Beyne, G. Leander, I. Schütt. *Pairwise independence of AES-like block ciphers.*
@@ -207,3 +500,11 @@ are the Gold maps (Kyureghyan, 2007, to be checked).
   EUROCRYPT 1991.
 - G. Kyureghyan. *Crooked maps in F_{2^n}.* Finite Fields and Their Applications, 2007.
 - L. Lamport. *How to write a proof.* American Mathematical Monthly, 1995.
+- [XPM] The teammate repository `xor-permutation-mixing`, commit `4237b5d`. The cited notes are
+  `research/pair-mixing/APN_PAIR_DESIGNS.md` (APN pair designs),
+  `research/DIRECT_TV_LOWER_BOUNDS.md` (direct TV lower bounds),
+  `research/benchmarks/SEVEN_BIT_APN_POWER_OPTIMA.md` (seven-bit census) and
+  `research/pair-mixing/KASAMI_57_PAIR_REVERSALS.md` (Kasami reversals),
+  `research/pair-mixing/INVERSE_PAIR_SPECTRUM.md` (inverse pair spectrum).
+- J. F. Dillon, H. Dobbertin. *New cyclic difference sets with Singer parameters.* Finite Fields
+  and Their Applications, 2004.

@@ -47,8 +47,19 @@ meaning only. A name in backticks is a code name, not a term.
 
 **condition (★)**: for all nonzero `a` and `a'`, the sum over `c` of `ddt P a c · ddt P a' c` is at most `N · (1 + [a = a'])` (`Star`). Equivalently, the Gram matrix is `(I + J) / N`.
 
+**condition (★ₑ)**: for a permutation `π` of the differences with `π 0 = 0`, each nonzero row of the difference table has the entry 4 at `π a`, and the matrix `H = D - J - 2R` satisfies `H · Hᵀ = N · I - J` on the nonzero differences (`StarEven`). Here `R` is the permutation matrix of `π`.
+
 **APN**: each entry of the difference table at a nonzero input difference is 0 or 2.
 
 **crooked**: APN, and for each nonzero `a` the set of output differences is the complement of a linear hyperplane.
 
 **spectral uniformity**: the third singular value of the difference table on all differences. It is the largest singular value on the nonzero differences that is orthogonal to the constant vector.
+
+## Rates
+
+**one-step factor**: the smallest `c` such that one step of the difference chain multiplies the squared two-norm of each vector with sum 0 by `c` or less (`Contracts`). It is `σ(P)²`, where `N·σ(P)` is the spectral uniformity of Beyne, Leander and Schütt. (Do not write: contraction rate.)
+
+**decay rate**: the limit `ρ(P)` of the `r`-th root of the worst error after `r` steps. It is the spectral radius of the kernel on the vectors with sum 0, and `ρ(P) ≤ σ(P)`.
+
+**rounding bound**: a lower bound on the error that comes from the fact that each probability is a multiple of `1/Nʳ`.
+

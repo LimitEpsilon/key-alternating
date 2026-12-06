@@ -2,12 +2,13 @@ import KeyAlternating.Crooked
 import KeyAlternating.Mixing
 
 /-!
-# Condition (★) gives the optimal contraction
+# Condition (★) gives the optimal one-step factor
 
-This file compares the contraction of the difference chain for all permutations of a finite
-vector space over `𝔽₂`. No permutation contracts faster than a permutation with condition (★). The measure is the contraction of one step on
-vectors with sum 0, in the two-norm. Its square root is the spectral uniformity of the
-difference table.
+This file compares the one-step factor of the difference chain for all permutations of a finite
+vector space over `𝔽₂`. The one-step factor is the smallest `c` such that one step multiplies the
+squared two-norm of each vector with sum 0 by `c` or less. No permutation has a smaller one-step
+factor than a permutation with condition (★). `N` times the square root of the one-step factor
+is the spectral uniformity of the difference table.
 
 ## Main definitions
 
@@ -18,8 +19,8 @@ difference table.
 ## Main results
 
 * `one_div_le_of_contracts`: if one step contracts by `c`, then `1 / N ≤ c`.
-* `contracts_of_star`: condition (★) gives the contraction `1 / N`.
-* `star_of_contracts`: the contraction `1 / N` gives condition (★).
+* `contracts_of_star`: condition (★) gives the one-step factor `1 / N`.
+* `star_of_contracts`: the one-step factor `1 / N` gives condition (★).
 -/
 
 open Finset
@@ -206,7 +207,7 @@ lemma gram_eq_of_star (P : Equiv.Perm V) (hP : Star P) {a a' : V} (ha : a ≠ 0)
     field_simp; ring
   exact (Finset.sum_eq_sum_iff_of_le hle).mp hsums a' (Finset.mem_erase.mpr ⟨ha', mem_univ _⟩)
 
-/-- Condition (★) gives the contraction `1 / N`. -/
+/-- Condition (★) gives the one-step factor `1 / N`. -/
 theorem contracts_of_star (P : Equiv.Perm V) (hP : Star P) : Contracts P (1 / N) := by
   intro h h0 hsum
   rw [sum_sq_step]
@@ -225,7 +226,7 @@ theorem contracts_of_star (P : Equiv.Perm V) (hP : Star P) : Contracts P (1 / N)
   rw [h1, zero_add, Finset.mul_sum]
   exact le_of_eq (Finset.sum_congr rfl fun a _ => by ring)
 
-/-- The contraction `1 / N` gives condition (★). The vectors `δ a - δ a'` give a lower bound on
+/-- The one-step factor `1 / N` gives condition (★). The vectors `δ a - δ a'` give a lower bound on
 the entries of the Gram matrix off the diagonal. The row sums then fix every entry. -/
 theorem star_of_contracts (P : Equiv.Perm V) (hc : Contracts P (1 / N)) : Star P := by
   have hpos := card_pos (G := V)
@@ -311,7 +312,7 @@ theorem star_of_contracts (P : Equiv.Perm V) (hc : Contracts P (1 / N)) : Star P
     push_cast; split_ifs at hreal ⊢ <;> simpa using hreal
   exact_mod_cast this
 
-/-- The contraction `1 / N` holds exactly under condition (★). -/
+/-- The one-step factor `1 / N` holds exactly under condition (★). -/
 theorem contracts_iff_star (P : Equiv.Perm V) : Contracts P (1 / N) ↔ Star P :=
   ⟨star_of_contracts P, contracts_of_star P⟩
 

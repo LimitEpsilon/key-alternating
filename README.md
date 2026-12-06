@@ -15,8 +15,8 @@ next as a Markov chain. Its kernel is the difference table of `P`, divided by `N
 
 ## Results in Lean
 
-The library proves these statements. Results 1 to 4 hold for each finite abelian group, and
-results 5 to 7 for vector spaces over `𝔽₂`. The terms are in [docs/glossary.md](docs/glossary.md),
+The library proves these statements. Results 1 to 4 and 8 hold for each finite abelian group,
+and the others for vector spaces over `𝔽₂`. The terms are in [docs/glossary.md](docs/glossary.md),
 and the proofs are in [docs/notes.md](docs/notes.md).
 
 1. After `r + 1` rounds, the error equals the distance of the difference chain after `r` steps
@@ -34,9 +34,23 @@ and the proofs are in [docs/notes.md](docs/notes.md).
 7. Examples, checked with `native_decide`:
    - The cube map on `𝔽₃₂` satisfies (★), and the inverse map on `𝔽₃₂` does not.
    - The map `x¹¹` on `𝔽₁₂₈` satisfies (★) but is not crooked.
+8. For `N ≥ 3`, the error after `r + 1` rounds is at least `1/(2Nʳ)` for each public permutation.
+9. A permutation without (★) has a one-step factor of at least `1/N + 4/N²`. Under (★), the
+   excess of the difference chain after `r` steps is exactly `(N - 2)/Nʳ`.
+10. The one-step factor does not rank the permutations by their error. The map `x⁵⁷` on `𝔽₁₂₈`
+    does not satisfy (★). After 5 rounds its excess is smaller than the excess of every
+    permutation with (★). After 3 and after 5 rounds its error is smaller than the error of the
+    cube map. These checks use `native_decide`.
+11. In even dimension `n ≥ 2`, no permutation satisfies (★), so each has a one-step factor of at
+    least `1/N + 4/N²`. The inverse map has the one-step factor `((2^{n/2} + 2)/N)²`, and no power
+    map has a smaller one.
+12. Condition (★ₑ) is an even-dimension analogue of (★): the difference table is `J + H + 2R`,
+    with a permutation matrix `R` and `H·Hᵀ = N·I - J`. It gives a one-step factor of at most
+    `((√N + 2)/N)²`, with equality when a vector with sum 0 is aligned. The inverse map
+    satisfies it. Whether it gives the minimum over all permutations is open.
 
 The library has no `sorry`. The main theorems use only the standard axioms. The examples of
-result 7 also trust the Lean compiler. A full build takes about 1 minute after
+results 7 and 10 also trust the Lean compiler. A full build takes about 4 minutes after
 `lake exe cache get`.
 
 ## Prior work
@@ -56,6 +70,11 @@ The main result is known for the cube map.
   bijections, each set of output differences is the complement of a hyperplane.
 - The difference chain under independent round keys is the Markov cipher model of Lai, Massey and
   Murphy [LMM91].
+- For a power map, condition (★) says that the derivative image is a cyclic difference set with
+  Singer parameters. Dillon and Dobbertin [DD04] give the Kasami family at `n = 3k ± 1`.
+- The teammate repository [XPM] states results 6, 8, 9, 11 and the comparison of result 10, with
+  paper proofs and computations at larger sizes. This library checks them in Lean, result 10 at
+  small size.
 
 ## What is new
 
@@ -65,8 +84,10 @@ The main result is known for the cube map.
   uniformity than the inverse map.
 - A short proof that each crooked permutation satisfies (★) (notes, Theorem 5, result 5).
 - Computations over all APN power permutations for `n ≤ 11`. They show maps that satisfy (★) but
-  are not crooked: Kasami maps with `3k ≡ ±1 (mod n)` (notes, Observation 6 and Conjecture 7).
-  Lean checks the case `x¹¹` on `𝔽₁₂₈`.
+  are not crooked: the Kasami maps of [DD04] (notes, Observation 6 and Conjecture 7). Lean checks
+  the case `x¹¹` on `𝔽₁₂₈`.
+- The one-step factor of [BLS26] is not the right measure of the error. A permutation without (★)
+  can have a smaller error than all permutations with (★) (notes, Part II, result 10).
 - The proofs in Lean, including [BLS26, Theorem 1] for all Gold maps. We know of no earlier
   formal proof of these bounds.
 
@@ -79,11 +100,17 @@ The main result is known for the cube map.
 | `KeyAlternating/Mixing.lean` | results 1 and 4 |
 | `KeyAlternating/RandomPerm.lean` | the comparison with a uniform random permutation |
 | `KeyAlternating/Impossibility.lean` | result 3 |
+| `KeyAlternating/Rounding.lean` | result 8 |
 | `KeyAlternating/Crooked.lean` | crooked permutations satisfy (★) |
 | `KeyAlternating/Gold.lean` | the Gold maps are crooked, and the bound for their ciphers |
 | `KeyAlternating/Optimal.lean` | result 6 |
+| `KeyAlternating/Gap.lean` | result 9 |
+| `KeyAlternating/EvenDim.lean` | result 11, the bound for each permutation |
+| `KeyAlternating/StarEven.lean` | result 12 |
+| `KeyAlternating/Subspace.lean`, `InversePair.lean`, `InverseUpper.lean` | result 11, the inverse map |
 | `KeyAlternating/FastCheck.lean` | a fast decision procedure for (★) on bit vectors |
 | `KeyAlternating/Examples.lean`, `ExamplesFast.lean` | the cube map on `𝔽₈`, and result 7 |
+| `KeyAlternating/Reversal.lean` | result 10 |
 | `docs/notes.md` | the proofs, the new results and the open questions |
 | `docs/glossary.md` | the terms of the comments and the notes |
 | `references/` | the papers |
@@ -98,3 +125,6 @@ Build with `lake exe cache get` and then `lake build`.
   substitution-permutation networks.* CRYPTO 2021. [ePrint 2021/507](https://eprint.iacr.org/2021/507).
 - [LMM91] X. Lai, J. L. Massey, S. Murphy. *Markov ciphers and differential cryptanalysis.*
   EUROCRYPT 1991.
+- [DD04] J. F. Dillon, H. Dobbertin. *New cyclic difference sets with Singer parameters.* Finite
+  Fields and Their Applications, 2004.
+- [XPM] The teammate repository `xor-permutation-mixing`, commit `4237b5d`.
