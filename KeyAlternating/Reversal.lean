@@ -6,7 +6,7 @@ import KeyAlternating.ExamplesFast
 
 This file shows that the one-step factor of `Optimal.lean` does not rank the permutations by
 their actual error. The example is `x ↦ x ^ 57` on 𝔽₁₂₈. It does not satisfy condition (★), so
-by `Gap.lean` its one-step factor is at least `1 / N + 4 / N ^ 2`. But after 4 steps
+by `Gap.lean` its one-step factor is at least `(N + 4 * √2) / N ^ 2`. But after 4 steps
 of the difference chain its excess is smaller than the excess of each permutation with
 condition (★), from each start. Its error is also smaller than the error of the cube map.
 
@@ -18,7 +18,7 @@ condition (★), from each start. Its error is also smaller than the error of th
 ## Main results
 
 * `diffLaw_eq_cnt`: the difference chain is the count `cnt` divided by `N ^ r`.
-* `pow57_contracts_ge`: the one-step factor of `x ^ 57` is at least `1 / N + 4 / N ^ 2`.
+* `pow57_contracts_ge`: the one-step factor of `x ^ 57` is at least `(N + 4 * √2) / N ^ 2`.
 * `pow57_excess_lt_star`: after 4 steps, the excess of `x ^ 57` is smaller than the excess of
   each permutation with condition (★).
 * `pow57_tv_lt_cube`: after 3 and after 5 rounds, the error of `x ^ 57` is smaller than the
@@ -216,9 +216,9 @@ theorem not_star_pow57 : ¬ Star pow57 := by
 
 local notation "N" => (Fintype.card (XBits 7) : ℝ)
 
-/-- The one-step factor of `x ^ 57` is at least `1 / N + 4 / N ^ 2`. Each permutation with
+/-- The one-step factor of `x ^ 57` is at least `(N + 4 * √2) / N ^ 2`. Each permutation with
 condition (★) has the one-step factor `1 / N`. -/
-theorem pow57_contracts_ge {c : ℝ} (hc : Contracts pow57 c) : 1 / N + 4 / N ^ 2 ≤ c :=
+theorem pow57_contracts_ge {c : ℝ} (hc : Contracts pow57 c) : (N + 4 * Real.sqrt 2) / N ^ 2 ≤ c :=
   gap pow57 (by rw [XBits.card]; norm_num) (by rw [XBits.card]; norm_num) not_star_pow57 hc
 
 /-- The excess check for `x ^ 57` after 4 steps. -/

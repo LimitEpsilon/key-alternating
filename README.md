@@ -35,18 +35,19 @@ and the proofs are in [docs/notes.md](docs/notes.md).
    - The cube map on `𝔽₃₂` satisfies (★), and the inverse map on `𝔽₃₂` does not.
    - The map `x¹¹` on `𝔽₁₂₈` satisfies (★) but is not crooked.
 8. For `N ≥ 3`, the error after `r + 1` rounds is at least `1/(2Nʳ)` for each public permutation.
-9. A permutation without (★) has a one-step factor of at least `1/N + 4/N²`. Under (★), the
-   excess of the difference chain after `r` steps is exactly `(N - 2)/Nʳ`.
+9. A permutation without (★) has a one-step factor of at least `(N + 4√2)/N²`, for `4 ∣ N`.
+   The proof uses the deviation `Δ` of the Gram matrix from (★), with `N²σ² = N + λ(Δ)`. Under
+   (★), the excess of the difference chain after `r` steps is exactly `(N - 2)/Nʳ`.
 10. The one-step factor does not rank the permutations by their error. The map `x⁵⁷` on `𝔽₁₂₈`
     does not satisfy (★). After 5 rounds its excess is smaller than the excess of every
     permutation with (★). After 3 and after 5 rounds its error is smaller than the error of the
     cube map. These checks use `native_decide`.
 11. In even dimension `n ≥ 2`, no permutation satisfies (★), so each has a one-step factor of at
-    least `1/N + 4/N²`. The inverse map has the one-step factor `((2^{n/2} + 2)/N)²`, and no power
-    map has a smaller one.
+    least `(N + 4√2)/N²`. The inverse map has the one-step factor `((2^{n/2} + 2)/N)²`, and no
+    power map has a smaller one.
 12. Condition (★ₑ) is an even-dimension analogue of (★): the difference table is `J + H + 2R`,
     with a permutation matrix `R` and `H·Hᵀ = N·I - J`. It gives a one-step factor of at most
-    `((√N + 2)/N)²`, with equality when a vector with sum 0 is aligned. The inverse map
+    `((√N + 2)/N)²`, with equality exactly when a vector with sum 0 is aligned. The inverse map
     satisfies it. Whether it gives the minimum over all permutations is open.
 
 The library has no `sorry`. The main theorems use only the standard axioms. The examples of

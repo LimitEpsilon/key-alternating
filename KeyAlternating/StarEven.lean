@@ -21,6 +21,8 @@ condition (★) (`EvenDim.lean`). Condition (★ₑ) adds a permutation matrix `
 * `StarEven.contracts`: the one-step factor is at most `((√N + 2) / N) ^ 2`.
 * `StarEven.le_of_aligned`: if a vector `h` with sum 0 satisfies `h H = √N * (h ∘ π⁻¹)`, then the
   one-step factor is exactly `((√N + 2) / N) ^ 2`.
+* `StarEven.optimal_iff`: the one-step factor is exactly `((√N + 2) / N) ^ 2` if and only if some
+  nonzero vector with sum 0 is aligned. Otherwise it is strictly smaller.
 * `StarEven.le_of_contracts`: the one-step factor is at least `(N + 4 + 4 * N / (N - 2)) / N ^ 2`.
 -/
 
@@ -182,24 +184,178 @@ theorem le_of_aligned (hP : StarEven P π) (h : V → ℝ) (h0 : h 0 = 0) (hs : 
   exact le_of_mul_le_mul_right hstep hSpos
 
 /-- **Lower bound.** Condition (★ₑ) gives a one-step factor of at least
-`(N + 4 + 4 * N / (N - 2)) / N ^ 2`, for `N ≥ 3`. The proof uses only the entry 4 in a row, so the
-bound holds for each permutation that is not APN. -/
+`(N + 4 + 4 * N / (N - 2)) / N ^ 2`, for `N ≥ 3`. The proof uses only the entry 4 in a row
+(`le_of_ddt_four`), so the bound holds for each permutation that is not APN. -/
 theorem le_of_contracts (hP : StarEven P π) (hN : 3 ≤ Fintype.card V) {c : ℝ}
     (hc : Contracts P c) : (N + 4 + 4 * N / (N - 2)) / N ^ 2 ≤ c := by
-  have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
   have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨a, ha⟩ := exists_ne (0 : V)
-  have h1 := gram_diag_le P hN hc ha
-  have h2 := gram_diag_ge_of_four P ha (b₀ := π a) (by rw [hP.2.1 a ha])
-  have hN1 : (0 : ℝ) < N - 1 := by linarith
-  have hN2 : (0 : ℝ) < N - 2 := by linarith
-  have h3 : (2 * N + 8) / N ^ 2 - 1 / (N - 1) ≤ c * (1 - 1 / (N - 1)) := by linarith
-  have e1 : 1 - 1 / (N - 1) = (N - 2) / (N - 1) := by field_simp; ring
-  have e2 : (2 * N + 8) / N ^ 2 - 1 / (N - 1) =
-      (N + 4 + 4 * N / (N - 2)) / N ^ 2 * ((N - 2) / (N - 1)) := by
-    field_simp; ring
-  rw [e1, e2] at h3
-  exact le_of_mul_le_mul_right h3 (by positivity)
+  exact le_of_ddt_four P hN hc ha (b := π a) (by rw [hP.2.1 a ha])
+
+/-- The cross term `⟪h H, h ∘ π⁻¹⟫` of the exact formula. -/
+noncomputable def cross (P π : Equiv.Perm V) (h : V → ℝ) : ℝ :=
+  ∑ b, img P π h b * h (π.symm b)
+
+/-- The distance from alignment: `‖h H - √N * (h ∘ π⁻¹)‖ ^ 2 = 2 * √N * (√N * ‖h‖ ^ 2 - cross)`.
+So `cross ≤ √N * ‖h‖ ^ 2`, with equality exactly for an aligned `h`. -/
+lemma sum_sq_align (hP : StarEven P π) (h : V → ℝ) (h0 : h 0 = 0) (hs : ∑ a, h a = 0) :
+    ∑ b, (img P π h b - Real.sqrt N * h (π.symm b)) ^ 2 =
+      2 * Real.sqrt N * (Real.sqrt N * ∑ a, h a ^ 2 - cross P π h) := by
+  have hN : Real.sqrt N ^ 2 = N := Real.sq_sqrt (card_pos (G := V)).le
+  have e : ∀ b, (img P π h b - Real.sqrt N * h (π.symm b)) ^ 2 = img P π h b ^ 2
+      - 2 * Real.sqrt N * (img P π h b * h (π.symm b)) + N * h (π.symm b) ^ 2 := by
+    intro b; linear_combination (h (π.symm b) ^ 2) * hN
+  simp_rw [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    sum_sq_img hP h h0 hs, Equiv.sum_comp π.symm (fun a => h a ^ 2), cross]
+  linear_combination (-2 * ∑ a, h a ^ 2) * hN
+
+/-- The image `h H` scales with `h`. -/
+lemma img_mul (h : V → ℝ) (r : ℝ) (b : V) :
+    img P π (fun a => r * h a) b = r * img P π h b := by
+  unfold img
+  split_ifs
+  · ring
+  · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun a _ => by ring
+
+/-- **Optimality within condition (★ₑ).** Let `N ≥ 3` and assume condition (★ₑ). The one-step
+factor is exactly `((√N + 2) / N) ^ 2` if and only if some vector is aligned. An aligned vector
+is a nonzero `h` with sum 0 and `h H = √N * (h ∘ π⁻¹)` on the nonzero differences. Without an
+aligned vector, the one-step factor is strictly smaller. -/
+theorem optimal_iff (hP : StarEven P π) (hN : 3 ≤ Fintype.card V) :
+    (∀ c, Contracts P c → ((Real.sqrt N + 2) / N) ^ 2 ≤ c) ↔
+      ∃ h : V → ℝ, h 0 = 0 ∧ ∑ a, h a = 0 ∧ (∃ a, h a ≠ 0) ∧
+        ∀ b, b ≠ 0 → ∑ a, h a * (hmat P π a b : ℝ) = Real.sqrt N * h (π.symm b) := by
+  constructor
+  swap
+  · rintro ⟨h, h0, hs, hne, hal⟩ c hc
+    exact le_of_aligned hP h h0 hs hne hal hc
+  intro hopt
+  by_contra hno
+  push Not at hno
+  have hpos := card_pos (G := V)
+  have hsN : Real.sqrt N ^ 2 = N := Real.sq_sqrt hpos.le
+  have hπ : π.symm 0 = 0 := by rw [Equiv.symm_apply_eq, hP.1]
+  -- ⟨1⟩1. The cross term has a maximum `M` on the unit sphere of the vectors with sum 0.
+  set K : Set (V → ℝ) := {h | h 0 = 0 ∧ ∑ a, h a = 0 ∧ ∑ a, h a ^ 2 = 1}
+  have himg : ∀ b : V, Continuous fun h : V → ℝ => img P π h b := by
+    intro b
+    show Continuous fun h : V → ℝ => if b = 0 then (0 : ℝ) else ∑ a, h a * (hmat P π a b : ℝ)
+    split_ifs
+    · exact continuous_const
+    · exact continuous_finsetSum _ fun a _ => (continuous_apply a).mul continuous_const
+  have hcont : Continuous (cross P π) :=
+    continuous_finsetSum _ fun b _ => (himg b).mul (continuous_apply _)
+  have hclosed : IsClosed K := by
+    refine (isClosed_eq (continuous_apply 0) continuous_const).inter
+      ((isClosed_eq ?_ continuous_const).inter (isClosed_eq ?_ continuous_const))
+    · exact continuous_finsetSum _ fun a _ => continuous_apply a
+    · exact continuous_finsetSum _ fun a _ => (continuous_apply a).pow 2
+  have hbdd : Bornology.IsBounded K := by
+    refine (Metric.isBounded_iff_subset_closedBall 0).mpr ⟨1, fun h hh => ?_⟩
+    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one]
+    intro a
+    rw [Real.norm_eq_abs, abs_le_one_iff_mul_self_le_one]
+    calc h a * h a = h a ^ 2 := by ring
+      _ ≤ ∑ a, h a ^ 2 := Finset.single_le_sum (f := fun a => h a ^ 2)
+          (fun a _ => sq_nonneg _) (Finset.mem_univ a)
+      _ = 1 := hh.2.2
+  have hne : K.Nonempty := by
+    have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    obtain ⟨a, ha⟩ := exists_ne (0 : V)
+    have : 2 < Fintype.card V := by omega
+    obtain ⟨b, hb0, hba⟩ : ∃ b : V, b ≠ 0 ∧ b ≠ a := by
+      by_contra hcon
+      push Not at hcon
+      have hsub : (univ : Finset V) ⊆ {0, a} := fun x _ => by
+        by_cases hx : x = 0
+        · simp [hx]
+        · simp [hcon x hx]
+      have := Finset.card_le_card hsub
+      rw [Finset.card_univ] at this
+      have := Finset.card_le_two (a := (0 : V)) (b := a)
+      omega
+    set r := 1 / Real.sqrt 2
+    have hr : r ^ 2 = 1 / 2 := by
+      simp only [r, div_pow, one_pow, Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+    refine ⟨fun y => r * (if y = a then 1 else 0) - r * (if y = b then 1 else 0), ?_, ?_, ?_⟩
+    · simp [Ne.symm ha, Ne.symm hb0]
+    · simp [Finset.sum_sub_distrib]
+    · have e : ∀ y : V, (r * (if y = a then 1 else 0) - r * (if y = b then 1 else 0)) ^ 2 =
+          r ^ 2 * (if y = a then 1 else 0) + r ^ 2 * (if y = b then 1 else 0) := by
+        intro y
+        by_cases hya : y = a
+        · subst hya; simp [Ne.symm hba]
+        · by_cases hyb : y = b
+          · subst hyb; simp [hya]
+          · simp [hya, hyb]
+      simp_rw [e, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq', Finset.mem_univ,
+        ite_true, hr]
+      norm_num
+  obtain ⟨f, hfK, hmax⟩ :=
+    (Metric.isCompact_of_isClosed_isBounded hclosed hbdd).exists_isMaxOn hne hcont.continuousOn
+  obtain ⟨f0, fs, f1⟩ := hfK
+  set M := cross P π f
+  -- ⟨1⟩2. `M < √N`, because `f` is not aligned.
+  have hM : M < Real.sqrt N := by
+    have hfne : ∃ a, f a ≠ 0 := by
+      by_contra hz
+      push Not at hz
+      simp [hz] at f1
+    obtain ⟨b, hb, hbad⟩ := hno f f0 fs hfne
+    have hpos' : 0 < ∑ b, (img P π f b - Real.sqrt N * f (π.symm b)) ^ 2 := by
+      refine lt_of_lt_of_le ?_ (Finset.single_le_sum (f := fun b =>
+        (img P π f b - Real.sqrt N * f (π.symm b)) ^ 2) (fun b _ => sq_nonneg _)
+        (Finset.mem_univ b))
+      have : img P π f b - Real.sqrt N * f (π.symm b) ≠ 0 := by
+        rw [img, ite_eq_right hb, sub_ne_zero]; exact hbad
+      positivity
+    rw [sum_sq_align hP f f0 fs, f1, mul_one] at hpos'
+    have hsq : 0 < Real.sqrt N := Real.sqrt_pos.mpr hpos
+    nlinarith
+  -- ⟨1⟩3. The cross term is at most `M * ‖h‖ ^ 2` for each `h` with sum 0.
+  have hbound : ∀ h : V → ℝ, h 0 = 0 → ∑ a, h a = 0 → cross P π h ≤ M * ∑ a, h a ^ 2 := by
+    intro h h0 hs
+    set S := ∑ a, h a ^ 2
+    by_cases hS : S = 0
+    · have hz : ∀ a, h a = 0 := fun a => by
+        have := (Finset.sum_eq_zero_iff_of_nonneg (fun a _ => sq_nonneg (h a))).mp hS a
+          (Finset.mem_univ a)
+        exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
+      have : cross P π h = 0 := by
+        unfold cross
+        exact Finset.sum_eq_zero fun b _ => by rw [hz, mul_zero]
+      rw [this, hS, mul_zero]
+    · have hSpos : 0 < S := lt_of_le_of_ne (Finset.sum_nonneg fun a _ => sq_nonneg _) (Ne.symm hS)
+      set r := 1 / Real.sqrt S
+      have hr : r ^ 2 * S = 1 := by
+        simp only [r, div_pow, one_pow, Real.sq_sqrt hSpos.le]; field_simp
+      set g : V → ℝ := fun a => r * h a
+      have hgK : g ∈ K := by
+        refine ⟨by simp [g, h0], by simp [g, ← Finset.mul_sum, hs], ?_⟩
+        simp only [g, mul_pow, ← Finset.mul_sum]; exact hr
+      have hg := hmax hgK
+      have hcg : cross P π g = r ^ 2 * cross P π h := by
+        unfold cross
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        simp only [g]; rw [img_mul]; ring
+      simp only [Set.mem_ofPred_eq] at hg
+      change cross P π g ≤ M at hg
+      rw [hcg] at hg
+      have : cross P π h = r ^ 2 * cross P π h * S := by rw [mul_comm (r ^ 2), mul_assoc, hr,
+        mul_one]
+      nlinarith
+  -- ⟨1⟩4. So one step contracts by `(N + 4 + 4 * M) / N ^ 2 < ((√N + 2) / N) ^ 2`.
+  have hc : Contracts P ((N + 4 + 4 * M) / N ^ 2) := by
+    intro h h0 hs
+    have hform := sum_sq_step hP h h0 hs
+    have hb := hbound h h0 hs
+    unfold cross at hb
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    nlinarith
+  have := hopt _ hc
+  rw [div_pow, div_le_div_iff_of_pos_right (by positivity)] at this
+  nlinarith [Real.sqrt_nonneg N]
 
 end StarEven
 

@@ -18,7 +18,7 @@ This file shows that condition (★) forces `N ≡ 2 (mod 3)`, so `N = 2 ^ n` wi
   `|Dual| * 2 * N ^ 2`.
 * `card_mod_three_of_star`: condition (★) gives `N % 3 = 2`.
 * `not_star_of_even`: in even dimension, no permutation satisfies condition (★).
-* `even_gap`: in even dimension `n ≥ 2`, the one-step factor is at least `1 / N + 4 / N ^ 2`.
+* `even_gap`: in even dimension `n ≥ 2`, the one-step factor is at least `(N + 4 * √2) / N ^ 2`.
 
 ## Notes
 
@@ -306,10 +306,10 @@ theorem not_star_of_even (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hn0 : n ≠
   omega
 
 /-- **Even-dimension bound.** If `N = 2 ^ n` with `n ≥ 2` even, each permutation has a one-step
-factor of at least `1 / N + 4 / N ^ 2`. Equivalently, `N * σ ≥ √(N + 4)`. -/
+factor of at least `(N + 4 * √2) / N ^ 2`. Equivalently, `N * σ ≥ √(N + 4 * √2)`. -/
 theorem even_gap (P : Equiv.Perm V) {n : ℕ} (hn : Even n) (hn0 : n ≠ 0)
     (hV : Fintype.card V = 2 ^ n) {c : ℝ} (hc : Contracts P c) :
-    1 / (Fintype.card V : ℝ) + 4 / (Fintype.card V : ℝ) ^ 2 ≤ c := by
+    ((Fintype.card V : ℝ) + 4 * Real.sqrt 2) / (Fintype.card V : ℝ) ^ 2 ≤ c := by
   have h2 : 2 ≤ n := by obtain ⟨k, rfl⟩ := hn; omega
   have h4 : 4 ∣ Fintype.card V := by
     rw [hV]; exact (Nat.pow_dvd_pow 2 h2 : 2 ^ 2 ∣ 2 ^ n)

@@ -47,6 +47,8 @@ meaning only. A name in backticks is a code name, not a term.
 
 **condition (★)**: for all nonzero `a` and `a'`, the sum over `c` of `ddt P a c · ddt P a' c` is at most `N · (1 + [a = a'])` (`Star`). Equivalently, the Gram matrix is `(I + J) / N`.
 
+**deviation Δ**: the integer matrix `G - N · (I + J)` on the nonzero differences, with `G = D · Dᵀ` (`delta`). Condition (★) says `Δ = 0`. Its rows have sum 0, and `N² σ² = N + λ`, where `λ` is the largest eigenvalue of `Δ` on vectors with sum 0.
+
 **condition (★ₑ)**: for a permutation `π` of the differences with `π 0 = 0`, each nonzero row of the difference table has the entry 4 at `π a`, and the matrix `H = D - J - 2R` satisfies `H · Hᵀ = N · I - J` on the nonzero differences (`StarEven`). Here `R` is the permutation matrix of `π`.
 
 **APN**: each entry of the difference table at a nonzero input difference is 0 or 2.

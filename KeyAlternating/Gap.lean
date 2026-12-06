@@ -14,8 +14,12 @@ in `Reversal.lean` uses both results.
 ## Main results
 
 * `even_ddt`: each entry of the difference table at a nonzero input difference is even.
-* `gap`: for `4 ∣ N`, a permutation without condition (★) does not contract by less than
-  `1 / N + 4 / N ^ 2`.
+* `contracts_iff_delta`: one step contracts by `c` exactly when the deviation `Δ = G - N * (I + J)`
+  of the Gram matrix satisfies `⟪h, Δ h⟫ ≤ (N ^ 2 * c - N) * ‖h‖ ^ 2` on vectors with sum 0.
+* `le_of_ddt_four`: an entry 4 in the difference table gives the one-step factor
+  `(N + 4 + 4 * N / (N - 2)) / N ^ 2` or more.
+* `gap`: for `4 ∣ N`, a permutation without condition (★) has a one-step factor of at least
+  `(N + 4 * √2) / N ^ 2`.
 * `excess_eq_of_star`: under condition (★), the excess after `r` steps is exactly
   `(N - 2) / N ^ r` from each nonzero start.
 -/
@@ -135,147 +139,350 @@ lemma gram_diag_of_apn (P : Equiv.Perm V) (hP : APN P) {a : V} (ha : a ≠ 0) :
   simp_rw [hsq, ← Finset.mul_sum, hrow]
   field_simp
 
-/-- **Gap.** Let `4 ∣ N`. If one step contracts by `c` and the permutation does not satisfy
-condition (★), then `1 / N + 4 / N ^ 2 ≤ c`. So the optimum `1 / N` of `Optimal.lean` is
-isolated. -/
+/-- **One entry 4.** If some entry of the row `a` is at least 4, then each one-step factor is at
+least `(N + 4 + 4 * N / (N - 2)) / N ^ 2`, for `N ≥ 3`. -/
+theorem le_of_ddt_four (P : Equiv.Perm V) (hN : 3 ≤ Fintype.card V) {c : ℝ} (hc : Contracts P c)
+    {a b : V} (ha : a ≠ 0) (hb : 4 ≤ ddt P a b) : (N + 4 + 4 * N / (N - 2)) / N ^ 2 ≤ c := by
+  have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
+  have h1 := gram_diag_le P hN hc ha
+  have h2 := gram_diag_ge_of_four P ha hb
+  have hN1 : (0 : ℝ) < N - 1 := by linarith
+  have hN2 : (0 : ℝ) < N - 2 := by linarith
+  have h3 : (2 * N + 8) / N ^ 2 - 1 / (N - 1) ≤ c * (1 - 1 / (N - 1)) := by linarith
+  have e1 : 1 - 1 / (N - 1) = (N - 2) / (N - 1) := by field_simp; ring
+  have e2 : (2 * N + 8) / N ^ 2 - 1 / (N - 1) =
+      (N + 4 + 4 * N / (N - 2)) / N ^ 2 * ((N - 2) / (N - 1)) := by
+    field_simp; ring
+  rw [e1, e2] at h3
+  exact le_of_mul_le_mul_right h3 (by positivity)
+
+/-! ### The deviation `Δ` of the Gram matrix from condition (★) -/
+
+/-- The deviation `Δ = G - N * (I + J)` of the integer Gram matrix `G = D * Dᵀ` from
+condition (★). -/
+def delta (P : Equiv.Perm V) (a a' : V) : ℤ :=
+  ∑ b, (ddt P a b : ℤ) * ddt P a' b - Fintype.card V * (if a = a' then 2 else 1)
+
+lemma delta_eq (P : Equiv.Perm V) (a a' : V) :
+    (delta P a a' : ℝ) = N ^ 2 * gram P a a' - N * (if a = a' then 2 else 1) := by
+  have hpos := card_pos (G := V)
+  rw [gram_eq_ddt, mul_div_cancel₀ _ (by positivity)]
+  simp only [delta]
+  push_cast
+  split_ifs <;> ring
+
+lemma delta_comm (P : Equiv.Perm V) (a a' : V) : delta P a a' = delta P a' a := by
+  simp only [delta, mul_comm, eq_comm]
+
+/-- Each row of `Δ` at a nonzero difference has sum 0 over the nonzero columns. -/
+lemma sum_delta (P : Equiv.Perm V) {a : V} (ha : a ≠ 0) :
+    ∑ a' ∈ univ.erase 0, delta P a a' = 0 := by
+  have hreal : ∑ a' ∈ univ.erase 0, (delta P a a' : ℝ) = 0 := by
+    have hite : ∑ a' ∈ univ.erase (0 : V), (if a = a' then (2 : ℝ) else 1) = N := by
+      have : ∀ a' : V, (if a = a' then (2 : ℝ) else 1) = 1 + (if a = a' then 1 else 0) := by
+        intro a'; split_ifs <;> norm_num
+      simp_rw [this, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_erase, ne_eq, ha,
+        not_false_eq_true, Finset.mem_univ, and_true, ite_true, Finset.sum_const,
+        Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, nsmul_eq_mul, mul_one,
+        Nat.cast_sub Fintype.card_pos, Nat.cast_one]
+      ring
+    simp_rw [delta_eq, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_gram_nonzero P ha, hite]
+    ring
+  exact_mod_cast hreal
+
+/-- The entries of `Δ` at nonzero differences are multiples of 4, for `4 ∣ N`. -/
+lemma four_dvd_delta (P : Equiv.Perm V) (h4 : 4 ∣ Fintype.card V) {a a' : V} (ha : a ≠ 0)
+    (ha' : a' ≠ 0) : 4 ∣ delta P a a' := by
+  refine dvd_sub (Finset.dvd_sum fun b _ => ?_) (dvd_mul_of_dvd_left (by exact_mod_cast h4) _)
+  obtain ⟨x, hx⟩ := even_ddt P ha b
+  obtain ⟨y, hy⟩ := even_ddt P ha' b
+  exact ⟨x * y, by rw [hx, hy]; push_cast; ring⟩
+
+/-- For an APN permutation, the diagonal of `Δ` at nonzero differences is 0. -/
+lemma delta_diag_of_apn (P : Equiv.Perm V) (hP : APN P) {a : V} (ha : a ≠ 0) :
+    delta P a a = 0 := by
+  have hpos := card_pos (G := V)
+  have h : (delta P a a : ℝ) = 0 := by
+    rw [delta_eq, gram_diag_of_apn P hP ha, ite_eq_left rfl]
+    field_simp; ring
+  exact_mod_cast h
+
+/-- Without condition (★), some entry of `Δ` at nonzero differences is positive. -/
+lemma exists_delta_pos (P : Equiv.Perm V) (hns : ¬ Star P) :
+    ∃ a a', a ≠ 0 ∧ a' ≠ 0 ∧ 0 < delta P a a' := by
+  simp only [Star, not_forall, not_le] at hns
+  obtain ⟨a, a', ha, ha', hgt⟩ := hns
+  refine ⟨a, a', ha, ha', ?_⟩
+  have : ((Fintype.card V * (if a = a' then 2 else 1) : ℕ) : ℤ) <
+      ((∑ c, ddt P a c * ddt P a' c : ℕ) : ℤ) := by exact_mod_cast hgt
+  simp only [delta]
+  push_cast at this
+  split_ifs at this ⊢ <;> linarith
+
+/-- **One step through `Δ`.** For `h` with `h 0 = 0` and sum 0,
+`N ^ 2 * ‖h M‖ ^ 2 = N * ‖h‖ ^ 2 + ⟪h, Δ h⟫`. -/
+theorem sum_sq_step_delta (P : Equiv.Perm V) (h : V → ℝ) (_h0 : h 0 = 0) (hs : ∑ a, h a = 0) :
+    N ^ 2 * ∑ b, (∑ a, h a * kernel P a b) ^ 2 =
+      N * ∑ a, h a ^ 2 + ∑ a, ∑ a', h a * h a' * delta P a a' := by
+  have hterm : ∀ a a', N ^ 2 * (h a * h a' * gram P a a') =
+      h a * h a' * delta P a a' + N * (h a * h a') + N * (if a = a' then h a * h a' else 0) := by
+    intro a a'
+    rw [delta_eq]
+    split_ifs <;> ring
+  rw [sum_sq_step, Finset.mul_sum]
+  simp_rw [Finset.mul_sum, hterm, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true, ← Finset.sum_mul, hs, zero_mul, mul_zero, add_zero, sq]
+  ring
+
+/-- **The one-step factor through `Δ`.** One step contracts by `c` exactly when
+`⟪h, Δ h⟫ ≤ (N ^ 2 * c - N) * ‖h‖ ^ 2` for each `h` with `h 0 = 0` and sum 0. So
+`N ^ 2 * σ ^ 2 = N + λ`, where `λ` is the largest eigenvalue of `Δ` on these vectors. -/
+theorem contracts_iff_delta (P : Equiv.Perm V) (c : ℝ) :
+    Contracts P c ↔ ∀ h : V → ℝ, h 0 = 0 → ∑ a, h a = 0 →
+      ∑ a, ∑ a', h a * h a' * delta P a a' ≤ (N ^ 2 * c - N) * ∑ a, h a ^ 2 := by
+  have hpos := card_pos (G := V)
+  constructor
+  · intro hc h h0 hs
+    have e := sum_sq_step_delta P h h0 hs
+    have := hc h h0 hs
+    nlinarith
+  · intro hd h h0 hs
+    have e := sum_sq_step_delta P h h0 hs
+    have := hd h h0 hs
+    have h2 : 0 < N ^ 2 := by positivity
+    rw [← mul_le_mul_iff_of_pos_left h2]
+    nlinarith
+
+/-- **Test vectors through `Δ`.** If one step contracts by `c`, then
+`⟪x, Δ x⟫ ≤ (N ^ 2 * c - N) * ‖x‖ ^ 2` for each `x` with `x 0 = 0`, for `N ≥ 3`. The sum of `x`
+need not be 0, because the rows of `Δ` have sum 0. -/
+theorem delta_test (P : Equiv.Perm V) (hN : 3 ≤ Fintype.card V) {c : ℝ} (hc : Contracts P c)
+    (x : V → ℝ) (hx0 : x 0 = 0) :
+    ∑ a, ∑ a', x a * x a' * delta P a a' ≤ (N ^ 2 * c - N) * ∑ a, x a ^ 2 := by
+  have hN3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
+  have hN1 : (0 : ℝ) < N - 1 := by linarith
+  have hL : 0 ≤ N ^ 2 * c - N := by
+    have h1 := one_div_le_of_contracts P hN hc
+    have : N * 1 ≤ N * (N * c) := by
+      apply mul_le_mul_of_nonneg_left _ (by linarith)
+      rw [div_le_iff₀ (by linarith)] at h1; linarith
+    nlinarith
+  -- Project `x` onto the vectors with sum 0.
+  set ind : V → ℝ := fun y => if y = 0 then 0 else 1
+  set m : ℝ := (∑ a, x a) / (N - 1)
+  set h : V → ℝ := fun y => x y - m * ind y
+  have hind : ∑ y, ind y = N - 1 := by
+    simp only [ind, Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const,
+      nsmul_eq_mul, mul_one]
+    rw [Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ _)]
+    simp [Nat.cast_sub Fintype.card_pos]
+  have hxind : ∀ y, x y * ind y = x y := by
+    intro y; by_cases hy : y = 0 <;> simp [ind, hy, hx0]
+  have h0 : h 0 = 0 := by simp [h, ind, hx0]
+  have hs : ∑ y, h y = 0 := by
+    simp only [h, Finset.sum_sub_distrib, ← Finset.mul_sum, hind, m]
+    field_simp; ring
+  -- The rows of `Δ` against `ind` vanish where they matter.
+  have hrow : ∀ a, ind a * ∑ a', ind a' * (delta P a a' : ℝ) = 0 ∧
+      x a * ∑ a', ind a' * (delta P a a' : ℝ) = 0 := by
+    intro a
+    by_cases ha : a = 0
+    · simp [ha, ind, hx0]
+    · have : ∑ a', ind a' * (delta P a a' : ℝ) = 0 := by
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 0)]
+        simp only [ind, ite_true, zero_mul, zero_add]
+        rw [Finset.sum_congr rfl fun y hy => by rw [ite_eq_right (Finset.ne_of_mem_erase hy),
+          one_mul]]
+        exact_mod_cast sum_delta P ha
+      simp [this]
+  have hQ : ∑ a, ∑ a', h a * h a' * delta P a a' = ∑ a, ∑ a', x a * x a' * delta P a a' := by
+    have e : ∀ a a', h a * h a' * (delta P a a' : ℝ) = x a * x a' * delta P a a'
+        - m * (x a * (ind a' * delta P a a')) - m * (x a' * (ind a * delta P a' a))
+        + m ^ 2 * (ind a * (ind a' * delta P a a')) := by
+      intro a a'; simp only [h]; rw [delta_comm P a' a]; ring
+    simp_rw [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    rw [Finset.sum_comm (f := fun a a' => x a' * (ind a * (delta P a' a : ℝ)))]
+    simp_rw [← Finset.mul_sum, (hrow _).1, (hrow _).2]
+    simp
+  have hnorm : ∑ a, h a ^ 2 ≤ ∑ a, x a ^ 2 := by
+    have e : ∀ a, h a ^ 2 = x a ^ 2 - 2 * m * x a + m ^ 2 * ind a := by
+      intro a; simp only [h]
+      by_cases ha : a = 0
+      · simp [ha, ind, hx0]
+      · simp [ind, ha]; ring
+    simp_rw [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hind]
+    have : 2 * m * ∑ a, x a - m ^ 2 * (N - 1) = m ^ 2 * (N - 1) := by
+      simp only [m]; field_simp; ring
+    nlinarith [sq_nonneg m]
+  have := ((contracts_iff_delta P c).mp hc) h h0 hs
+  rw [hQ] at this
+  exact this.trans (mul_le_mul_of_nonneg_left hnorm hL)
+
+/-- The vector with the values `α, β, γ` at `p, q, s`. -/
+def tri (p q s : V) (α β γ : ℝ) (y : V) : ℝ :=
+  α * (if y = p then 1 else 0) + β * (if y = q then 1 else 0) + γ * (if y = s then 1 else 0)
+
+/-- The quadratic form of a matrix `D` at `tri p q s α β γ`. -/
+lemma quad_tri (D : V → V → ℝ) (p q s : V) (α β γ : ℝ) :
+    ∑ a, ∑ a', tri p q s α β γ a * tri p q s α β γ a' * D a a' =
+      α ^ 2 * D p p + β ^ 2 * D q q + γ ^ 2 * D s s + α * β * (D p q + D q p)
+        + α * γ * (D p s + D s p) + β * γ * (D q s + D s q) := by
+  simp only [tri, add_mul, mul_add, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
+    Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  ring
+
+/-- The squared norm of `tri p q s α β γ` for distinct `p, q, s`. -/
+lemma norm_tri {p q s : V} (hpq : p ≠ q) (hps : p ≠ s) (hqs : q ≠ s) (α β γ : ℝ) :
+    ∑ a, tri p q s α β γ a ^ 2 = α ^ 2 + β ^ 2 + γ ^ 2 := by
+  have e : ∑ a, tri p q s α β γ a ^ 2 = ∑ a, ∑ a', tri p q s α β γ a * tri p q s α β γ a' *
+      (if a = a' then 1 else 0) := by
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp [sq]
+  rw [e, quad_tri]
+  simp [hpq, hps, hqs, Ne.symm hpq, Ne.symm hps, Ne.symm hqs]
+
+/-- A sign rule for the values -1, 0 and 1: if `x * y * z < 0` with `x, y ≠ 0`, then
+`z = - (x * y)`. -/
+lemma sign_rule (x y z : ℤ) (hx : x = -1 ∨ x = 0 ∨ x = 1) (hy : y = -1 ∨ y = 0 ∨ y = 1)
+    (hz : z = -1 ∨ z = 0 ∨ z = 1) (hx0 : x ≠ 0) (hy0 : y ≠ 0) (h : x * y * z < 0) :
+    z = -(x * y) := by
+  rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
+    rcases hz with rfl | rfl | rfl <;> simp_all
+
+/-- **Gap.** Let `4 ∣ N` and `N ≥ 4`. If the permutation does not satisfy condition (★), then
+each one-step factor is at least `(N + 4 * √2) / N ^ 2`. -/
 theorem gap (P : Equiv.Perm V) (h4 : 4 ∣ Fintype.card V) (hN : 4 ≤ Fintype.card V)
-    (hns : ¬ Star P) {c : ℝ} (hc : Contracts P c) : 1 / N + 4 / N ^ 2 ≤ c := by
+    (hns : ¬ Star P) {c : ℝ} (hc : Contracts P c) : (N + 4 * Real.sqrt 2) / N ^ 2 ≤ c := by
   have hpos := card_pos (G := V)
   have hN4 : (4 : ℝ) ≤ N := by exact_mod_cast hN
-  have hm : (0 : ℝ) < N - 1 := by linarith
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs0 : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
+  have hslt : Real.sqrt 2 < 2 := by nlinarith
   by_cases hapn : APN P
-  · -- An APN permutation without (★) has a large entry of the Gram matrix off the diagonal.
-    simp only [Star, not_forall, not_le] at hns
-    obtain ⟨a, a', ha, ha', hgt⟩ := hns
-    have hne : a ≠ a' := by
-      rintro rfl
-      have := gram_diag_of_apn P hapn ha
-      rw [gram_eq_ddt, div_eq_div_iff (by positivity) (by positivity)] at this
-      have h' : ((∑ b, ddt P a b * ddt P a b : ℕ) : ℝ) * N = 2 * N ^ 2 := by
-        push_cast; linarith
-      have h'' : (∑ b, ddt P a b * ddt P a b : ℕ) = 2 * Fintype.card V := by
-        have : ((∑ b, ddt P a b * ddt P a b : ℕ) : ℝ) = ((2 * Fintype.card V : ℕ) : ℝ) := by
-          push_cast; nlinarith
-        exact_mod_cast this
-      rw [ite_eq_left rfl] at hgt
-      omega
-    rw [ite_eq_right hne] at hgt
-    -- The sum is a multiple of 4, like `N`, so it is at least `N + 4`.
-    have hdvd : 4 ∣ ∑ b, ddt P a b * ddt P a' b := by
-      refine Finset.dvd_sum fun b _ => ?_
-      obtain ⟨x, hx⟩ := even_ddt P ha b
-      obtain ⟨y, hy⟩ := even_ddt P ha' b
-      exact ⟨x * y, by rw [hx, hy]; ring⟩
-    have hge : Fintype.card V + 4 ≤ ∑ b, ddt P a b * ddt P a' b := by
-      obtain ⟨u, hu⟩ := hdvd
-      obtain ⟨w, hw⟩ := h4
-      omega
-    have hoff : (N + 4) / N ^ 2 ≤ gram P a a' := by
-      rw [gram_eq_ddt]
-      gcongr
-      exact_mod_cast hge
-    have hdiag := gram_diag_of_apn P hapn ha
-    have hdiag' := gram_diag_of_apn P hapn ha'
-    -- Test with `δ a + δ a' - t` on the nonzero differences, for `t = 2 / (N - 1)`.
-    set t : ℝ := 2 / (N - 1)
-    set ind : V → ℝ := fun y => if y = 0 then 0 else 1
-    set h : V → ℝ := fun y => (if a = y then 1 else 0) + (if a' = y then 1 else 0) - t * ind y
-    have hind : ∑ y, ind y = N - 1 := by
-      simp only [ind, Finset.sum_ite, Finset.sum_const_zero, zero_add, Finset.sum_const,
-        nsmul_eq_mul, mul_one]
-      rw [Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ _)]
-      simp [Nat.cast_sub Fintype.card_pos]
-    have ht : t * (N - 1) = 2 := by simp only [t]; field_simp
-    have h0 : h 0 = 0 := by simp [h, ind, ha, ha']
-    have hsum : ∑ y, h y = 0 := by
-      simp only [h, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, hind,
-        Finset.sum_ite_eq, Finset.mem_univ, ite_true, ht]
-      norm_num
-    -- The sum of a row of the Gram matrix against `ind` is 1 at a nonzero row.
-    have hrowind : ∀ x : V, x ≠ 0 → ∑ y, ind y * gram P x y = 1 := by
-      intro x hx
-      rw [← sum_gram_nonzero P hx, ← Finset.sum_filter_add_sum_filter_not univ (· = (0 : V))]
-      have : univ.filter (fun y : V => ¬ y = 0) = univ.erase 0 := by ext y; simp
-      rw [this, Finset.sum_eq_zero (fun y hy => by simp [ind, (Finset.mem_filter.mp hy).2])]
-      simp only [zero_add]
-      exact Finset.sum_congr rfl fun y hy => by simp [ind, Finset.ne_of_mem_erase hy]
-    have hinner : ∀ x : V, x ≠ 0 →
-        ∑ y, h y * gram P x y = gram P x a + gram P x a' - t := by
-      intro x hx
-      simp only [h, add_mul, sub_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib, ite_mul,
-        one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, mul_assoc,
-        ← Finset.mul_sum, hrowind x hx, mul_one]
-    have hquad : ∑ x, ∑ y, h x * h y * gram P x y =
-        gram P a a + gram P a' a' + 2 * gram P a a' - 2 * t := by
-      have : ∀ x, ∑ y, h x * h y * gram P x y = h x * (gram P x a + gram P x a' - t) := by
-        intro x
-        by_cases hx : x = 0
-        · simp [hx, h0]
-        · rw [← hinner x hx, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun y _ => by ring
-      simp_rw [this]
-      -- Expand `h x` and use the symmetry and the row sums of the Gram matrix.
-      have hcol : ∀ z : V, z ≠ 0 → ∑ x, ind x * gram P x z = 1 := by
-        intro z hz
-        rw [← hrowind z hz]
-        exact Finset.sum_congr rfl fun x _ => by rw [gram_comm]
-      simp only [h, add_mul, sub_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib, ite_mul,
-        one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, mul_sub, mul_add,
-        mul_assoc, ← Finset.mul_sum, hcol a ha, hcol a' ha']
-      rw [gram_comm P a' a]
-      have hs : ∑ i, ind i * t = 2 := by rw [← Finset.sum_mul, hind, mul_comm, ht]
-      rw [hs]; ring
-    have hnorm : ∑ y, h y ^ 2 = 2 - 2 * t := by
-      have : ∀ y, h y ^ 2 = (if a = y then 1 else 0) + (if a' = y then 1 else 0)
-          - 2 * t * ((if a = y then 1 else 0) + (if a' = y then 1 else 0)) + t ^ 2 * ind y := by
-        intro y
-        by_cases hy : y = 0
-        · simp [h, hy, ind, ha, ha']
-        · by_cases hay : a = y <;> by_cases hay' : a' = y <;>
-            simp_all [h, ind] <;> ring
-      simp_rw [this, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-        Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true, hind]
-      nlinarith [ht]
-    have hK := hc h h0 hsum
-    rw [sum_sq_step, hquad, hnorm, hdiag, hdiag'] at hK
-    have hpos2 : 0 < 2 - 2 * t := by
-      have : t ≤ 2 / 3 := by
-        simp only [t]; rw [div_le_div_iff₀ hm (by norm_num)]; linarith
-      linarith
-    -- Now `4 / N + 2 (N + 4) / N ^ 2 - 2 t ≤ c (2 - 2 t)`.
-    have key : (1 / N + 4 / N ^ 2) * (2 - 2 * t) ≤ 4 / N + 2 * ((N + 4) / N ^ 2) - 2 * t := by
-      have e1 : t * (1 - 1 / N) = 2 / N := by
-        simp only [t]; field_simp
-      have : (1 / N + 4 / N ^ 2) * (2 - 2 * t) =
-          4 / N + 2 * ((N + 4) / N ^ 2) - 2 * t - 8 * t / N ^ 2 := by
-        field_simp
-        nlinarith [e1]
-      rw [this]
-      have : 0 ≤ 8 * t / N ^ 2 := by positivity
-      linarith
-    have : (1 / N + 4 / N ^ 2) * (2 - 2 * t) ≤ c * (2 - 2 * t) := by
-      have h44 : (4 : ℝ) / N = 2 / N + 2 / N := by ring
-      calc (1 / N + 4 / N ^ 2) * (2 - 2 * t) ≤ 4 / N + 2 * ((N + 4) / N ^ 2) - 2 * t := key
-        _ ≤ 2 / N + 2 / N + 2 * gram P a a' - 2 * t := by linarith
-        _ ≤ c * (2 - 2 * t) := hK
-    exact le_of_mul_le_mul_right this hpos2
+  swap
   · -- A permutation that is not APN has an entry of at least 4.
     simp only [APN, not_forall, not_le] at hapn
     obtain ⟨a, ha, b₀, hb₀⟩ := hapn
     have h4' : 4 ≤ ddt P a b₀ := by
       obtain ⟨x, hx⟩ := even_ddt P ha b₀
       omega
-    have hg := gram_diag_ge_of_four P ha h4'
-    have hd := gram_diag_le P (by omega) hc ha
-    have hpos1 : 0 < 1 - 1 / (N - 1) := by
-      rw [sub_pos, div_lt_one hm]; linarith
-    have key : (1 / N + 4 / N ^ 2) * (1 - 1 / (N - 1)) ≤ (2 * N + 8) / N ^ 2 - 1 / (N - 1) := by
-      rw [← sub_nonneg]
-      have : (2 * N + 8) / N ^ 2 - 1 / (N - 1) - (1 / N + 4 / N ^ 2) * (1 - 1 / (N - 1)) =
-          4 / (N ^ 2 * (N - 1)) * N := by
-        field_simp; ring
-      rw [this]; positivity
-    exact le_of_mul_le_mul_right (by linarith) hpos1
+    refine le_trans ?_ (le_of_ddt_four P (by omega) hc ha h4')
+    have : 4 ≤ 4 * N / (N - 2) := by
+      rw [le_div_iff₀ (by linarith)]; linarith
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+  -- An APN permutation: assume a smaller factor and find a contradiction in `Δ = 4 * e`.
+  by_contra hlt
+  push Not at hlt
+  set L := N ^ 2 * c - N
+  have hL : L < 4 * Real.sqrt 2 := by
+    have := (lt_div_iff₀ (by positivity)).mp hlt
+    simp only [L]; nlinarith
+  set e : V → V → ℤ := fun a a' => delta P a a' / 4
+  have hD : ∀ a a', a ≠ 0 → a' ≠ 0 → (delta P a a' : ℝ) = 4 * e a a' := by
+    intro a a' ha ha'
+    have := (Int.mul_ediv_cancel' (four_dvd_delta P h4 ha ha')).symm
+    simp only [e]; exact_mod_cast this
+  have hcomm : ∀ a a', e a a' = e a' a := by intro a a'; simp only [e, delta_comm]
+  have hdiag : ∀ a, a ≠ 0 → e a a = 0 := by
+    intro a ha; simp [e, delta_diag_of_apn P hapn ha]
+  -- The test with `tri p q s α β γ`, for distinct nonzero `p, q` and `s ≠ 0` or `γ = 0`.
+  have htest : ∀ p q s : V, ∀ α β γ : ℝ, p ≠ 0 → q ≠ 0 → p ≠ q → p ≠ s → q ≠ s →
+      (s = 0 → γ = 0) →
+      α ^ 2 * delta P p p + β ^ 2 * delta P q q + γ ^ 2 * delta P s s
+        + 2 * α * β * delta P p q + 2 * α * γ * delta P p s + 2 * β * γ * delta P q s
+        ≤ L * (α ^ 2 + β ^ 2 + γ ^ 2) := by
+    intro p q s α β γ hp hq hpq hps hqs hs
+    have hx0 : tri p q s α β γ 0 = 0 := by
+      by_cases hs0 : s = 0
+      · simp [tri, Ne.symm hp, Ne.symm hq, hs hs0]
+      · simp [tri, Ne.symm hp, Ne.symm hq, Ne.symm hs0]
+    have h := delta_test P (by omega) hc _ hx0
+    rw [quad_tri (fun a a' => (delta P a a' : ℝ)), norm_tri hpq hps hqs] at h
+    simp only [delta_comm P q p, delta_comm P s p, delta_comm P s q] at h
+    linarith
+  -- ⟨1⟩1. Each entry of `e` off the diagonal is -1, 0 or 1.
+  have hsmall : ∀ p q, p ≠ 0 → q ≠ 0 → p ≠ q → e p q = -1 ∨ e p q = 0 ∨ e p q = 1 := by
+    intro p q hp hq hpq
+    have h1 := htest p q 0 1 1 0 hp hq hpq hp hq (fun _ => rfl)
+    have h2 := htest p q 0 1 (-1) 0 hp hq hpq hp hq (fun _ => rfl)
+    rw [hD p p hp hp, hD q q hq hq, hD p q hp hq, hdiag p hp, hdiag q hq] at h1 h2
+    norm_num at h1 h2
+    have u1 : (e p q : ℝ) < 2 := by nlinarith
+    have u2 : -(e p q : ℝ) < 2 := by nlinarith
+    have v1 : e p q < 2 := by exact_mod_cast u1
+    have v2 : -e p q < 2 := by exact_mod_cast u2
+    omega
+  -- ⟨1⟩2. Two nonzero entries `e p q`, `e q s` force `e p s = - e p q * e q s`.
+  have hrule : ∀ p q s, p ≠ 0 → q ≠ 0 → s ≠ 0 → p ≠ q → p ≠ s → q ≠ s →
+      e p q ≠ 0 → e q s ≠ 0 → e p s = -(e p q * e q s) := by
+    intro p q s hp hq hs hpq hps hqs h1 h2
+    have h := htest p q s (e p q) (Real.sqrt 2) (e q s) hp hq hpq hps hqs (fun h => absurd h hs)
+    rw [hD p p hp hp, hD q q hq hq, hD s s hs hs, hD p q hp hq, hD p s hp hs, hD q s hq hs,
+      hdiag p hp, hdiag q hq, hdiag s hs] at h
+    have sq1 : ∀ z : ℤ, (z = -1 ∨ z = 0 ∨ z = 1) → z ≠ 0 → (z : ℝ) ^ 2 = 1 := by
+      intro z hz hz0
+      rcases hz with rfl | rfl | rfl <;> simp_all
+    have k1 := sq1 _ (hsmall p q hp hq hpq) h1
+    have k2 := sq1 _ (hsmall q s hq hs hqs) h2
+    -- The test gives `16 √2 + 8 * e p q * e q s * e p s ≤ 4 L < 16 √2`.
+    have h3 : 8 * Real.sqrt 2 * (e p q : ℝ) ^ 2 + 8 * Real.sqrt 2 * (e q s : ℝ) ^ 2
+        + 8 * ((e p q : ℝ) * e q s * e p s) ≤
+        L * ((e p q : ℝ) ^ 2 + Real.sqrt 2 ^ 2 + (e q s : ℝ) ^ 2) := by
+      simp only [Int.cast_zero, mul_zero, add_zero, zero_add] at h
+      linarith
+    rw [k1, k2, hs2] at h3
+    have hneg : ((e p q * e q s * e p s : ℤ) : ℝ) < 0 := by
+      push_cast; linarith
+    exact sign_rule _ _ _ (hsmall p q hp hq hpq) (hsmall q s hq hs hqs) (hsmall p s hp hs hps)
+      h1 h2 (by exact_mod_cast hneg)
+  -- ⟨1⟩3. The rows of `e` have sum 0.
+  have hrow : ∀ a, a ≠ 0 → ∑ c ∈ univ.erase 0, e a c = 0 := by
+    intro a ha
+    have h := sum_delta P ha
+    have : ∑ c ∈ univ.erase (0 : V), delta P a c = 4 * ∑ c ∈ univ.erase 0, e a c := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun c hc => ?_
+      have := hD a c ha (Finset.ne_of_mem_erase hc)
+      exact_mod_cast this
+    omega
+  -- ⟨1⟩4. Q.E.D. Take `e v b = 1` and compare the rows `v` and `b`.
+  obtain ⟨v, b, hv, hb, hpos'⟩ := exists_delta_pos P hns
+  have hvb : v ≠ b := by rintro rfl; rw [delta_diag_of_apn P hapn hv] at hpos'; exact lt_irrefl _ hpos'
+  have ht : e v b = 1 := by
+    have h := hD v b hv hb
+    have : (0 : ℝ) < 4 * e v b := by rw [← h]; exact_mod_cast hpos'
+    have : 0 < e v b := by exact_mod_cast (by linarith : (0 : ℝ) < e v b)
+    rcases hsmall v b hv hb hvb with h' | h' | h' <;> omega
+  set S1 := ((univ.erase (0 : V)).erase v).erase b
+  have hsplit : ∀ f : V → ℤ, ∑ c ∈ univ.erase 0, f c = f v + f b + ∑ c ∈ S1, f c := by
+    intro f
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hv, Finset.mem_univ v⟩),
+      ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨Ne.symm hvb,
+        Finset.mem_erase.mpr ⟨hb, Finset.mem_univ b⟩⟩)]
+    ring
+  have hmem : ∀ c ∈ S1, c ≠ 0 ∧ c ≠ v ∧ c ≠ b := by
+    intro c hc
+    simp only [S1, Finset.mem_erase] at hc
+    exact ⟨hc.2.2.1, hc.2.1, hc.1⟩
+  -- For `c ∉ {0, v, b}`, `e b c = - e v c`.
+  have hbc : ∀ c ∈ S1, e b c = -e v c := by
+    intro c hc
+    obtain ⟨hc0, hcv, hcb⟩ := hmem c hc
+    by_cases hvc : e v c = 0
+    · by_contra hne
+      rw [hvc, neg_zero] at hne
+      have := hrule v b c hv hb hc0 hvb (Ne.symm hcv) (Ne.symm hcb) (by rw [ht]; norm_num) hne
+      rw [hvc, ht, one_mul, eq_comm, neg_eq_zero] at this
+      exact hne this
+    · have := hrule b v c hb hv hc0 (Ne.symm hvb) (Ne.symm hcb) (Ne.symm hcv)
+        (by rw [hcomm, ht]; norm_num) hvc
+      rw [this, hcomm b v, ht, one_mul]
+  have hv' := hrow v hv
+  have hb' := hrow b hb
+  rw [hsplit] at hv' hb'
+  rw [Finset.sum_congr rfl hbc, Finset.sum_neg_distrib, hcomm b v, ht, hdiag b hb] at hb'
+  rw [hdiag v hv, ht] at hv'
+  omega
 
 /-- Under condition (★), one step changes the collision probability of a distribution on the
 nonzero differences to exactly `(1 + coll μ) / N`. -/

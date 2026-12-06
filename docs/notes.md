@@ -19,12 +19,12 @@ Status of each statement:
 | Theorem 5 (crooked implies (★)) | `Crooked.star`, `Gold.crooked` | [BLS26, Lemma 14] for `x³` |
 | Observation 6 (non-crooked optimal maps) | `ExamplesFast.star_not_crooked` for `x¹¹` on 𝔽₁₂₈ | Kasami family: Dillon–Dobbertin, see [XPM, APN pair designs] |
 | Theorem 8 (rounding lower bound) | `tv_pair_ge` | [XPM, direct TV lower bounds], general form |
-| Theorem 9 (the optimum of (★) is isolated) | `gap` | [XPM, APN pair designs] |
+| Theorem 9 (the optimum of (★) is isolated) | `contracts_iff_delta`, `delta_test`, `gap` | [XPM, APN pair designs] has `N + 4`, the bound `N + 4√2` is new |
 | Theorem 10 (exact excess under (★)) | `excess_eq_of_star` | [XPM, APN pair designs] |
 | Observation 11 (a reversal at 7 bits) | `Reversal.pow57_excess_lt_star`, `Reversal.pow57_tv_lt_cube` | numbers of [XPM, seven-bit census] |
 | Theorem 12 (no (★) in even dimension) | `not_star_of_even`, `even_gap` | [XPM, APN pair designs], via Carlet |
 | Theorem 13 (the inverse map is optimal among power maps) | `Even.inv_optimal` | [XPM, inverse pair spectrum] |
-| Theorem 14 (condition (★ₑ)) | `StarEven.contracts`, `StarEven.le_of_aligned`, `StarEven.le_of_contracts`, `Even.inv_starEven` | new |
+| Theorem 14 (condition (★ₑ)) | `StarEven.contracts`, `StarEven.optimal_iff`, `StarEven.le_of_contracts`, `Even.inv_starEven` | new |
 
 The Lean form of Theorem 4 uses the one-step factor on vectors with sum 0, not singular
 values. `Contracts P c` says that one step multiplies each squared two-norm by `c` or less. The
@@ -245,35 +245,59 @@ least `b(M-b)/(MD)` for `b = D mod M`. For pairs, the paths come in pairs `{u, u
 
 ## Theorem 9. The optimum of condition (★) is isolated
 
-**Theorem 9.** Let `G = 𝔽₂ⁿ` with `n ≥ 2`. If `P` does not satisfy condition (★), then
-`σ(P)² ≥ 1/N + 4/N²`.
+Let `G = D·Dᵀ` be the integer Gram matrix of the table on the nonzero differences. Let
+`Δ = G - N(I + J)` be its deviation from condition (★). Condition (★) says `Δ ≤ 0` entry by
+entry, and the row sums then force `Δ = 0`.
 
-⟨1⟩1. Each entry `D(a,b)` with `a ≠ 0` is even.
-  PROOF: The map `u ↦ u + a` pairs the solutions of `P(u+a) + P(u) = b`, without fixed points.
+**Theorem 9.** Let `G = 𝔽₂ⁿ`, `4 ∣ N`, `N ≥ 4`.
+1. For each `P`, one step contracts by `c` exactly when `⟨h, Δh⟩ ≤ (N²c - N)‖h‖²` for each `h`
+   with sum 0. So `N²σ² = N + λ`, where `λ` is the largest eigenvalue of `Δ` on these vectors.
+2. If `P` does not satisfy condition (★), then `σ(P)² ≥ (N + 4√2)/N²`.
 
-⟨1⟩2. CASE: `P` is not APN.
-  ⟨2⟩1. Some row `a` has an entry of at least 4, and `Σ_b D(a,b)² ≥ 2N + 8`.
-    PROOF: By ⟨1⟩1, an entry above 2 is at least 4. Each entry `x` satisfies `x² ≥ 2x`, and the
-    entry `x ≥ 4` satisfies `x² ≥ 2x + 8`. The row has sum `N`.
-  ⟨2⟩2. Q.E.D.
-    PROOF: Test with `h = δₐ - U*`. One step takes `h` to `K(a,·) - U*`, because `U*` is
-    stationary. The squared norms are `G(a,a) - 1/(N-1)` and `1 - 1/(N-1)`, with
-    `G(a,a) ≥ (2N + 8)/N²` by ⟨2⟩1. Their ratio is at least `1/N + 4/N²`.
+⟨1⟩1. Statement 1.
+  PROOF: `N²‖hM‖² = Σ h(a)h(a')G(a,a') = N‖h‖² + N(Σ h)² + ⟨h, Δh⟩`, and `Σ h = 0`.
 
-⟨1⟩3. CASE: `P` is APN.
-  ⟨2⟩1. `G(a,a) = 2/N` for each `a ≠ 0`.
-    PROOF: Each entry is 0 or 2, so `Σ_b D(a,b)² = 2 Σ_b D(a,b) = 2N`.
-  ⟨2⟩2. Some `a ≠ a'` have `Σ_b D(a,b) D(a',b) ≥ N + 4`.
-    PROOF: Condition (★) fails, and ⟨2⟩1 excludes the diagonal. So the sum exceeds `N`. By
-    ⟨1⟩1 it is a multiple of 4, and `N` is a multiple of 4.
-  ⟨2⟩3. Q.E.D.
-    PROOF: Test with `h = δₐ + δₐ' - t·1_{G*}` for `t = 2/(N-1)`. It has sum 0. Each row of `G`
-    has sum 1 over `G*`, so the quadratic form is `G(a,a) + G(a',a') + 2G(a,a') - 2t`. The
-    squared norm is `2 - 2t`. With ⟨2⟩1 and ⟨2⟩2, the ratio is at least
-    `1/N + 8/(N²(2 - 2t)) ≥ 1/N + 4/N²`.
+⟨1⟩2. If one step contracts by `c` and `N ≥ 3`, then `⟨x, Δx⟩ ≤ (N²c - N)‖x‖²` for each `x`
+with `x(0) = 0`, also when `Σ x ≠ 0`.
+  PROOF: Each row of `G` has the sum `N²` over the nonzero differences, so each row of `Δ` has
+  sum 0. Let `h` be the projection of `x` onto the vectors with sum 0. Then `⟨h, Δh⟩ = ⟨x, Δx⟩`
+  and `‖h‖ ≤ ‖x‖`. Theorem 4 gives `N²c - N ≥ 0`.
 
-⟨1⟩4. Q.E.D.
-  PROOF: By ⟨1⟩2 and ⟨1⟩3.
+⟨1⟩3. CASE: `P` is not APN.
+  PROOF: Some row `a` has an entry of at least 4, so `Σ_b D(a,b)² ≥ 2N + 8`. Test with
+  `δₐ - U*`. This gives `N²c ≥ N + 4 + 4N/(N-2) > N + 4√2`.
+
+⟨1⟩4. CASE: `P` is APN. Assume `N²c - N < 4√2` and find a contradiction.
+  ⟨2⟩1. `Δ = 4E`, with `E` an integer matrix that is symmetric and has 0 on the diagonal and row
+  sums 0.
+    PROOF: Each entry of `D` is even, and `4 ∣ N`. An APN row has `Σ_b D(a,b)² = 2N`.
+  ⟨2⟩2. Each entry of `E` is -1, 0 or 1.
+    PROOF: ⟨1⟩2 with `x = δ_p ± δ_q` gives `±8E(p,q) < 8√2 < 16`.
+  ⟨2⟩3. Let `p, q, s` be distinct, with `E(p,q) ≠ 0` and `E(q,s) ≠ 0`. Then
+  `E(p,s) = -E(p,q)E(q,s)`.
+    PROOF: Use ⟨1⟩2 with `x = E(p,q)δ_p + √2·δ_q + E(q,s)δ_s`. Then `‖x‖² = 4` and
+    `⟨x, Δx⟩ = 16√2 + 8E(p,q)E(q,s)E(p,s)`. So the product is negative, and ⟨2⟩2 gives the
+    value.
+  ⟨2⟩4. Some `E(v,b) = 1`.
+    PROOF: Condition (★) fails, and the diagonal is 0. Use ⟨2⟩2.
+  ⟨2⟩5. `E(b,c) = -E(v,c)` for each `c ∉ {0, v, b}`.
+    PROOF: If `E(v,c) ≠ 0`, use ⟨2⟩3 with `(b, v, c)`. If `E(v,c) = 0` and `E(b,c) ≠ 0`, then
+    ⟨2⟩3 with `(v, b, c)` gives `E(v,c) ≠ 0`, a contradiction.
+  ⟨2⟩6. Q.E.D.
+    PROOF: Let `R = Σ_{c ∉ {0,v,b}} E(v,c)`. The row `v` gives `0 + 1 + R = 0`. The row `b`
+    gives `1 + 0 - R = 0` by ⟨2⟩5. So `R = -1` and `R = 1`.
+
+⟨1⟩5. Q.E.D.
+  PROOF: By ⟨1⟩3 and ⟨1⟩4.
+
+So `N·σ ≥ √(N + 4√2)` without condition (★). The value `√(N + 4)` is never reached: it would
+need `λ(E) ≤ 1`. Then `I - E` is the Gram matrix of unit vectors with the inner products 0 and
+±1, and the row sums force `E = 0`. The steps ⟨2⟩2 to ⟨2⟩6 make this quantitative.
+
+This argument uses only the integer structure of `Δ`, so it gives only constants. A random
+search covered integer matrices `E` with these properties and up to 14 rows. The smallest
+largest eigenvalue that it found was about 1.692 (support only, not proof). So this method cannot pass about
+`N + 6.8`.
 
 Theorem 12 combines Theorem 9 with the fact that condition (★) forces `n` odd.
 
@@ -295,7 +319,7 @@ Take `N = 128`, the field `𝔽₂[X]/(X⁷+X+1)`, and `P = x⁵⁷`, a Kasami p
 it does not satisfy condition (★): the intersections `|D_1 ∩ cD_1|` take the values 28, 32 and
 36 [XPM, seven-bit census]. Lean checks these statements.
 
-1. `σ(x⁵⁷)² ≥ 1/N + 4/N²`, so its one-step factor is worse than that of each permutation
+1. `σ(x⁵⁷)² ≥ (N + 4√2)/N²`, so its one-step factor is worse than that of each permutation
    with condition (★) (Theorem 9).
 2. After 4 steps, that is 5 rounds, its excess from each start is smaller than the excess of each
    permutation with condition (★) from each start (Theorem 10 and an exact count).
@@ -329,7 +353,7 @@ Theorem 8 gives `ρ ≥ 1/N` for each permutation. Which permutations minimize `
 ## Theorem 12. No condition (★) in even dimension
 
 **Theorem 12.** Let `G = 𝔽₂ⁿ` with `n ≥ 2` even. No permutation satisfies condition (★). So each
-permutation has `σ(P)² ≥ 1/N + 4/N²`, that is `N·σ(P) ≥ √(N+4)`.
+permutation has `σ(P)² ≥ (N + 4√2)/N²`, that is `N·σ(P) ≥ √(N + 4√2)`.
 
 The Walsh transform is `W(u,w) = Σ_x χ(u(x) + w(P x))` for linear forms `u, w`. For a fixed
 `u ≠ 0` put `d(b) = Σ_a χ(u(a)) D(a,b)`, where `χ(z) = (-1)^z`.
@@ -404,7 +428,7 @@ with fibers of `h` elements.
 
 So `N·σ(I) = 2^{n/2} + 2` in even dimension, which is the value that [BLS26, Section 7]
 conjectures. [XPM, inverse pair spectrum] gives these proofs. The unrestricted minimum over all
-permutations in even dimension is open: Theorem 12 gives `N·σ ≥ √(N+4)`, and the inverse map
+permutations in even dimension is open: Theorem 12 gives `N·σ ≥ √(N + 4√2)`, and the inverse map
 gives `√N + 2`.
 
 ## Theorem 14. Condition (★ₑ)
@@ -432,7 +456,8 @@ matrix, and `D` has the entries 0, 2 and 4, with exactly one 4 in each row.
 `⟨Sx, x⟩` for unit vectors `x` with sum 0. Then:
 1. `N²σ² = N + 4 + 4μ`, and `N/(N - 2) ≤ μ ≤ √N`.
 2. So `N + 4 + 4N/(N - 2) ≤ N²σ² ≤ (√N + 2)²`.
-3. `N·σ = √N + 2` exactly when some nonzero `x` with sum 0 satisfies `Sx = √N·x`.
+3. `N·σ = √N + 2` exactly when some nonzero `x` with sum 0 satisfies `Sx = √N·x`. Otherwise
+   `N·σ < √N + 2`.
 
 ⟨1⟩1. Let `f` have sum 0 and `f(0) = 0`. Then `N·(fM)(b) = (fH)(b) + 2f(π⁻¹ b)` for each `b`.
   PROOF: For `b ≠ 0`, `D(a,b) = H(a,b) + 1 + 2·[b = π a]`, and `Σ f = 0` removes the term 1.
@@ -448,9 +473,16 @@ matrix, and `D` has the entries 0, 2 and 4, with exactly one 4 in each row.
   PROOF: The Cauchy–Schwarz inequality and ⟨1⟩2 give `⟨fH, f∘π⁻¹⟩ ≤ √N‖f‖²`.
 
 ⟨1⟩5. Statement 3.
-  PROOF: Equality in the Cauchy–Schwarz inequality holds exactly when `fH = √N·(f∘π⁻¹)`. If such
-  an `f` exists, then ⟨1⟩3 gives `N²‖fM‖² = (√N + 2)²‖f‖²`. The converse needs the maximum of a
-  continuous function on the unit sphere, and Lean does not check it.
+  ⟨2⟩1. `‖fH - √N·(f∘π⁻¹)‖² = 2√N·(√N‖f‖² - ⟨fH, f∘π⁻¹⟩)`.
+    PROOF: Expand the square with ⟨1⟩2.
+  ⟨2⟩2. If an aligned `f` exists, then `N·σ = √N + 2`.
+    PROOF: ⟨1⟩3 gives `N²‖fM‖² = (√N + 2)²‖f‖²` for this `f`.
+  ⟨2⟩3. If no aligned `f` exists, then `N·σ < √N + 2`.
+    PROOF: The unit sphere of the vectors with sum 0 is compact, so the cross term
+    `⟨fH, f∘π⁻¹⟩` has a maximum `μ` on it. ⟨2⟩1 gives `μ < √N` at the maximizer. The cross
+    term is homogeneous of degree 2, so it is at most `μ‖f‖²` for each `f`. Then ⟨1⟩3 shows
+    that one step contracts by `(N + 4 + 4μ)/N² < ((√N + 2)/N)²`.
+  ⟨2⟩4. Q.E.D.
 
 ⟨1⟩6. The lower bound in 2.
   PROOF: The trace of `S` is `N - 1`, because `H(a, π a) = 4 - 1 - 2 = 1`. Also
@@ -464,12 +496,24 @@ matrix, and `D` has the entries 0, 2 and 4, with exactly one 4 in each row.
 The inverse map satisfies condition (★ₑ) (Theorem 13, ⟨1⟩5), and Theorem 13 shows that it has
 equality in statement 3.
 
-**Status.** Condition (★ₑ) is a sufficient condition for `N·σ ≤ √N + 2`. It does not give the
-minimum over all permutations. Two questions are open:
-- Is there a permutation with condition (★ₑ) and `μ < √N`? It would have a smaller one-step
-  factor than the inverse map.
-- Is `√N + 2` the minimum of `N·σ` over all permutations in even dimension? Lean gives only
-  `N·σ ≥ √(N + 4)` (Theorem 12).
+**Status.** Statement 3 is an iff inside condition (★ₑ). Among the permutations with
+condition (★ₑ), alignment marks the largest one-step factor, and the inverse map has it. An iff
+like `contracts_iff_star` for all permutations needs two more facts. Both are open:
+- (A) Each permutation with condition (★ₑ) is aligned. Otherwise some permutation is better
+  than the inverse map.
+- (B) Each permutation with `N·σ ≤ √N + 2` satisfies condition (★ₑ). With (A), this makes
+  `√N + 2` the minimum in even dimension.
+
+The proof of `contracts_iff_star` cannot give (B). At `1/N` the trace bound has no slack, so
+each test vector is tight. At `((√N + 2)/N)²` the row test allows `Σ_b D(a,b)² ≈ 2N + 4√N`, so
+a row can have about `√N/2` entries 4. Theorem 9 shows that the integer structure of the Gram
+matrix gives only `N²σ² ≥ N + O(1)`. Condition (★ₑ) also gives only `N + O(1)` from below
+(statement 2). The inverse map has `N²σ² = N + 4√N + 4`. So the open gap is of the order `√N`
+in `N²σ²`, and two outcomes are possible:
+- The minimum is near `√N + 2`. Then a lower bound of the order `√N` needs global structure,
+  for example the Walsh transform or a subfield as in Theorem 13.
+- Some permutation has `N²σ² = N + O(1)`. Its Gram matrix is then condition (★) plus a small
+  correction, unlike the inverse map, and condition (★ₑ) is the wrong analogue.
 
 An APN permutation has `Σ_b D(a,b)² = 2N` in each row, so the trace argument cannot separate it
 from condition (★). Only Theorem 12 does. So an APN permutation in even dimension is the natural
