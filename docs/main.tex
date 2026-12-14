@@ -1,0 +1,910 @@
+\documentclass{llncs}
+\pagestyle{plain}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\F}{\mathbb F}
+\newcommand{\TV}{\Delta_{TV}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\st}{(\star)}
+\newcommand{\ste}{(\star_{\mathrm e})}
+\newcommand{\chisq}[1]{\chi^2\!\left(#1\,\middle\|\,u\right)}
+\newcommand{\lmax}{\lambda_{\max}}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+
+\begin{document}
+\title{Spectral Uniformity and Pairwise Independence\\ in XOR Key-Alternating Ciphers}
+\titlerunning{Spectral Uniformity and Pairwise Independence}
+\author{Anand John \and Joonhyup Lee}
+\authorrunning{A. John and J. Lee}
+\institute{}
+\maketitle
+
+\begin{abstract}
+  We study key-alternating ciphers on $G=\F_2^n$ and their statistical indistinguishability with respect to a truly random permutation for each pair of inputs.
+  The cipher proceeds in terms of rounds, where each round independently samples a key from uniform and XORs it with the input, followed by a \emph{fixed} public permutation $P$.
+  More concretely, we bound the \emph{statistical distance} $\TV$ between the two distributions on $G\times G$ by analyzing the \emph{spectral uniformity} $|G|\sigma(P)$ as in \cite{BLS26}.
+  Such an analysis is possible since the problem reduces to analysis of the Markov chain on \emph{nonzero differences} of the inputs for each round in $G^*=G - \{0\}$.
+  $\sigma(P)$ is the second-largest singular value of the transition matrix of this chain (the largest being 1), which is the normalized difference distribution table (DDT) of $P$.
+
+  We prove that $\sigma(P)\ge |G|^{-1/2}$ for every permutation, with equality exactly under an integer condition $\st$ on the DDT.
+  We further prove that when $n$ is odd, $\st$ \emph{strictly contains} every crooked permutation: there are non-crooked permutations that satisfy $\st$.
+  When $n$ is even, we suggest a corresponding condition $\ste$ which is satisfied by the inverse map and prove that the inverse map has the minimal spectral uniformity among power maps.
+  Finally, we show that spectral uniformity is not optimal for analyzing the convergence to pairwise independence by demonstrating that the Kasami map $x\mapsto x^{57}$, which does not satisfy $\st$, has a smaller $\TV$ than any permutation satisfying $\st$ after round 17.
+  Our results are fully formalized in Lean~4.
+  \keywords{Key-alternating ciphers \and Even--Mansour \and Pairwise independence \and Differential uniformity \and APN functions \and Spectral uniformity \and Lean}
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Block ciphers are widely used in practice due to their uniform structure, which makes it relatively simple to implement.
+In this paper, we study key-alternating ciphers such as AES in particular and ask how statistically secure they are.
+
+Concretely, let $G:=\F_2^n$ with $n\ge2$ and write $+$ for XOR.
+A single round of a key-alternating cipher given a fixed public permutation $P$ can be written as:
+\[
+  F(x):=K\leftarrow U_G;P(x+K)
+\]
+where one first picks a key $K$ independently at random, XORs it with the input, then applies $P$.
+An $r$-round key-alternating cipher is the pseudorandom permutation $F^r(x)$, with randomness derived from the $r$ $n$-bit keys.
+
+We measure statistical security by considering this scenario: given two distinct messages $x$ and $x'$, can one distinguish between the output of $F^r$ and the output of a permutation $\pi$ chosen truly at random?
+That is, we measure the statistical distance $\TV$ between the distribution $(F^r(x), F^r(x'))$ and $(\pi(x), \pi(x'))$, where $\TV$ is defined by:
+\[
+  \TV(p,q):=\frac12\sum_{z\in\mathrm\Omega}|p(z)-q(z)|,
+\]
+$p$ and $q$ being pmfs from some finite sample space $\mathrm\Omega$.
+
+Taking the maximum over all pairs of distinct inputs, we define the distance from pairwise independence after $r$ rounds as:
+\[
+  \varepsilon_{r}(P):=\max_{x\ne x'}\TV\bigl(\Pr[(F^{r}(x),F^{r}(x'))=\cdot],U_{\rm pair}\bigr),
+\]
+where $U_{\rm pair}$ is the uniform distribution on the ${|G|}({|G|}-1)$ ordered pairs of distinct blocks.
+Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r}(P)\le\varepsilon$.
+
+We first reduce the problem into tracking the maximum $\TV$ between distributions on $G^*:=G-\{0\}$, the sample space of \emph{nonzero differences} between the inputs to each round \cite{LMM91,LTV21,BLS26}.
+This reduction is possible since for both $F^r$ and $\pi$, the first output is uniformly random.
+Thus the statistical distance depends only on the output difference, which in turn only depends on the difference between inputs.
+For a random permutation, the difference follows the uniform random distribution $U^*$ on $G^*$.
+For a key-alternating cipher the distribution evolves as a Markov chain with the transition matrix $M=D/{|G|}$, where $D\in \mathcal{M}_{|G^*|\times|G^*|}$ is the difference distribution table (DDT) of $P$, given by:
+\[
+  D(d,d'):=|\{u\in G\mid P(u)+P(u+d)=d'\}|,\qquad d,d'\in G^*.
+\]
+
+Thus, the mathematical object we want to analyze boils down to:
+\[
+  \varepsilon_{r+1}(P)=\max_{d\neq 0}\TV(\delta_d M^r, U^*)=\frac12\max_{d\neq 0}\|\delta_d M^r - u\|_1=\frac12\max_{d\neq 0}\|(\delta_d-u)M^r\|_1,
+\]
+where the last equality comes from the fact that $u=\mathbf{1}/|G^*|$ is a left eigenvector of $M$ with eigenvalue 1.
+Since the vectors $\{\delta_d-u\mid d\neq 0\}$ span the subspace $u^\perp$, we can recognize the problem as bounding the operator norm of $M^r$ on $u^\perp$.
+
+Along the lines of Beyne, Leander and Sch\"utt (BLS), we study a particular operator norm: the spectral norm of $M$ on $u^\perp$.
+They write $\sigma(P)$ for the spectral norm of $M$ on $u^\perp$ and calls the normalized spectral norm $|G|\sigma(P)$ the \emph{spectral uniformity} \cite{BLS26}.
+
+Our paper makes the following contributions:
+\begin{itemize}
+  \item \textbf{The exact condition to minimize the spectral uniformity when $n$ is odd (Section~\ref{sec:star}).}
+    We present an integer condition $\st$ that is satisfied by the DDT iff the spectral uniformity is minimized as $|G|^{-1/2}$.
+    The condition is achievable for when $n$ is odd: it is a tight lower bound.
+    Furthermore, we show that all crooked maps and therefore all Gold maps satisfy this condition, and that there exists non-crooked permutations that satisfy $\st$.
+  \item \textbf{A corresponding condition when $n$ is even (Section~\ref{sec:even}).}
+    A trace argument shows that $\st$ is the only way to attain ${|G|}^{-1/2}$: the permutation must be APN, and the signed deviation of the DDT from its mean must be $\sqrt {|G|}$ times an orthogonal matrix.
+    In even dimension, a counting argument modulo~3 on the deviation rules out $\st$; removing one defect from each row restores the orthogonal structure.
+    This gives condition $\ste$, which the inverse map satisfies.
+    Inversion is optimal among power maps, with ${|G|}\sigma=\sqrt {|G|}+2$.
+  \item \textbf{Limits of spectral uniformity (Section~\ref{sec:beyond}).}
+    We also explored whether the permutation that minimizes $\varepsilon_r(P)$ also minimizes spectral uniformity.
+    We show that when $n=7$ the Kasami map $x\mapsto x^{57}$, which does not satisfy $\st$ and therefore does not minimize $\sigma(P)$, has a smaller $\TV$ than any permutation satisfying $\st$ after round 17.
+    Therefore, minimal spectral uniformity does not guarantee fastest convergence to pairwise independence.
+  \item \textbf{Lean~4 formalization.}
+    All of our results has been formalized in Lean~4.
+\end{itemize}
+
+\paragraph{Related work.}
+Lai, Massey and Murphy introduced Markov ciphers and the Markov chain of differences \cite{LMM91}.
+Liu, Tessaro and Vaikuntanathan reduced pairwise independence of substitution--permutation networks to the difference distribution \cite{LTV21}.
+BLS developed the spectral bound and computed the singular values of the DDT of the cube map in odd dimension \cite{BLS26}.
+O'Connor used the row Gram matrix of the DDT to study convergence \cite{OC95}.
+H{\o}holdt and Janwa characterized equality in a trace bound for regular incidence matrices \cite{HJ12}.
+Our contribution is to show that equality for an \emph{arbitrary} permutation forces such an incidence structure.
+Bending and Fon-Der-Flaass described the geometry of the derivatives of crooked functions \cite{BF98}.
+Kyureghyan classified the crooked power maps \cite{Kyu07}. Dillon and Dobbertin constructed the related cyclic difference sets \cite{DD04}.
+
+%=====================================================================
+\section{From Total Variation Distance to Spectral Uniformity}\label{sec:reduction}
+%=====================================================================
+
+\subsection{The cipher and its distance from pairwise independence}
+Let $G=\F_2^n$ with $n\ge2$, ${|G|}=2^n$, and write $+$ for XOR. Fix a permutation $P$ of $G$. Let $K_1,K_2,\dots$ be independent uniform round keys, and put
+The \emph{total variation distance} between two distributions $p,q$ on a finite set is
+\[
+  \TV(p,q)=\frac12\sum_z|p(z)-q(z)|=\max_A|p(A)-q(A)|.
+\]
+It is the maximal advantage of a distinguisher that receives one sample. Let $U_{\rm pair}$ be the uniform distribution on the ${|G|}({|G|}-1)$ ordered pairs of distinct blocks. The distance from pairwise independence after $r+1$ rounds is
+\[
+  \varepsilon_{r+1}(P)=\max_{x\ne x'}\TV\bigl(\Pr[(F^{r+1}(x),F^{r+1}(x'))=\cdot],U_{\rm pair}\bigr).
+\]
+Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r+1}(P)\le\varepsilon$.
+
+\subsection{The difference distribution table}
+For $a\in G$, the derivative of $P$ in direction $a$ is $D_aP(z)=P(z+a)+P(z)$. The \emph{difference distribution table} (DDT) is
+\[
+  D(a,b)=\#\{z\in G: D_aP(z)=b\},\qquad a,b\in G,
+\]
+and the \emph{differential uniformity} is $\delta(P)=\max_{a\ne0,\,b}D(a,b)$. Let $G^*=G\setminus\{0\}$. Three facts are used throughout.
+\begin{enumerate}
+  \item For $a\ne0$, the solutions $z$ come in pairs $\{z,z+a\}$, so every entry $D(a,b)$ with $a\ne0$ is even. Also $D(a,0)=0$, because $P$ is injective.
+  \item Each row sums to ${|G|}$: $\sum_{b\in G}D(a,b)={|G|}$.
+  \item For $b\ne0$, column $b$ sums to ${|G|}$ over $a\in G^*$:
+  \begin{align*}
+    \sum_{a\in G^*}D(a,b)
+    &=\#\{(a,z)\in G^*\times G:\ P(z+a)=P(z)+b\}\\
+    &=\sum_{z\in G}\#\bigl\{a\in G^*:\ a=P^{-1}\bigl(P(z)+b\bigr)+z\bigr\}\\
+    &=\sum_{z\in G}1={|G|}.
+  \end{align*}
+  The last step uses that $a=P^{-1}(P(z)+b)+z$ is nonzero because $b\ne0$.
+\end{enumerate}
+The \emph{transition matrix} is $M(a,b)=D(a,b)/{|G|}$ on $G^*\times G^*$. By facts~1--3,
+\begin{align*}
+  \sum_{b\in G^*}M(a,b)&=\frac1{|G|}\sum_{b\in G}D(a,b)=1,
+  &
+  \sum_{a\in G^*}M(a,b)&=\frac1{|G|}\cdot {|G|}=1,
+\end{align*}
+so $M$ is doubly stochastic, and the uniform distribution $u$ on $G^*$ is stationary: $uM=u$.
+
+\subsection{The pair reduction}
+
+\begin{proposition}[Pair reduction {\cite[Lemma~2.7]{LTV21}, \cite[Lemma~4]{BLS26}}]\label{prop:reduce}
+  Let $x'=x+a$ with $a\ne0$. For every $r\ge0$,
+  \[
+    \TV\bigl(\Pr[(F^{r+1}(x),F^{r+1}(x'))=\cdot],U_{\rm pair}\bigr)=\TV(\delta_aM^r,u).
+  \]
+\end{proposition}
+
+\begin{proof}
+  Let $\Delta_i=F^i(x)+F^i(x')$, so $\Delta_0=a$, and let $Y_i=F^i(x)+K_{i+1}$. Since $K_{i+1}$ is independent of $(F^j(x),F^j(x'))_{j\le i}$, the value $Y_i$ is uniform on $G$ and independent of $\Delta_0,\dots,\Delta_i$. Moreover $F^{i+1}(x)=P(Y_i)$ and $F^{i+1}(x')=P(Y_i+\Delta_i)$. Hence
+  \begin{align*}
+    \Pr[\Delta_{i+1}=b\mid\Delta_0,\dots,\Delta_{i-1},\Delta_i=d]
+    &=\Pr_{Y_i}\bigl[P(Y_i+d)+P(Y_i)=b\bigr]\\
+    &=\frac{D(d,b)}{{|G|}}=M(d,b).
+  \end{align*}
+  So $(\Delta_i)_{i\ge0}$ is a Markov chain with transition matrix $M$, and $(\Delta_r)=\delta_aM^r$.
+
+  For the last round, let $\Phi(z,d)=(P(z),P(z+d))$. The map $\Phi$ is a bijection from $G\times G^*$ onto the ordered pairs of distinct blocks, with inverse $(y,y')\mapsto\bigl(P^{-1}(y),\,P^{-1}(y')+P^{-1}(y)\bigr)$. The output pair is $\Phi(Y_r,\Delta_r)$ with $(Y_r,\Delta_r)=U_G\otimes\delta_aM^r$. Since $\Phi$ is a bijection between sets of size ${|G|}({|G|}-1)$, it maps $U_G\otimes u$ to $U_{\rm pair}$. Bijections preserve the total variation distance, so
+  \begin{align*}
+    \TV\bigl(\Pr[(F^{r+1}(x),F^{r+1}(x'))=\cdot],U_{\rm pair}\bigr)
+    &=\TV\bigl(\Phi_*(U_G\otimes\delta_aM^r),\ \Phi_*(U_G\otimes u)\bigr)\\
+    &=\TV\bigl(U_G\otimes\delta_aM^r,\ U_G\otimes u\bigr)\\
+    &=\frac12\sum_{z\in G}\sum_{d\in G^*}\frac1{|G|}\bigl|(\delta_aM^r)(d)-u(d)\bigr|\\
+    &=\TV(\delta_aM^r,u).
+  \end{align*}
+  \qed
+\end{proof}
+
+The offset between $r+1$ rounds and $r$ steps has a simple explanation. After one round, the difference before the last $P$ is still $a$ with certainty. The distinguisher that inverts $P$ and tests whether the difference equals $a$ accepts with probability $1$ for the cipher and with probability $1/({|G|}-1)$ for the ideal pair, so
+\begin{align*}
+  \varepsilon_1(P)=\TV(\delta_a,u)=\frac12\Bigl[\Bigl(1-\frac1{{|G|}-1}\Bigr)+\frac{{|G|}-2}{{|G|}-1}\Bigr]=\frac{{|G|}-2}{{|G|}-1}.
+\end{align*}
+
+\subsection{The $\ell_2$ bound}
+For a distribution $\mu$ on $G^*$, the \emph{collision probability} is $\operatorname{coll}(\mu)=\sum_b\mu(b)^2$. The \emph{$\chi^2$-divergence} from the uniform distribution is
+\begin{align*}
+  \chisq{\mu}
+  &=\sum_{b\in G^*}\frac{(\mu(b)-u(b))^2}{u(b)}=({|G|}-1)\,\|\mu-u\|_2^2\\
+  &=({|G|}-1)\Bigl(\operatorname{coll}(\mu)-\frac{2}{{|G|}-1}+\frac{1}{{|G|}-1}\Bigr)=({|G|}-1)\operatorname{coll}(\mu)-1 .
+\end{align*}
+It is zero exactly for $\mu=u$, and $\chisq{\delta_a}={|G|}-2$.
+
+\begin{lemma}\label{lem:cs}
+  For every distribution $\mu$ on $G^*$, $\bigl(2\TV(\mu,u)\bigr)^2\le\chisq{\mu}$.
+\end{lemma}
+
+\begin{proof}
+  By the Cauchy--Schwarz inequality over the ${|G|}-1$ coordinates,
+  \begin{align*}
+    \bigl(2\TV(\mu,u)\bigr)^2=\Bigl(\sum_{b\in G^*}|\mu(b)-u(b)|\cdot1\Bigr)^2
+    \le({|G|}-1)\sum_{b\in G^*}(\mu(b)-u(b))^2=\chisq{\mu}.
+  \end{align*}
+  \qed
+\end{proof}
+
+The deviation $v=\mu-u$ has coordinate sum $0$. Because $M$ is doubly stochastic, both $v\mapsto vM$ and $v\mapsto vM^{\mathsf T}$ preserve the subspace $\mathcal E=\one^\perp$ of mean-zero vectors. Define
+\[
+  \sigma(P)=\max_{v\in\mathcal E,\ v\ne0}\frac{\|vM\|_2}{\|v\|_2}.
+\]
+Since $\one M=\one$, $M\one^{\mathsf T}=\one^{\mathsf T}$ and $\|M\|_2=1$, the vector $\one$ is a singular vector for the top singular value $\sigma_1(M)=1$. Hence $\sigma(P)=\sigma_2(M)$ is the \emph{second-largest singular value} of $M$. In the normalization of BLS, the spectral uniformity is ${|G|}\sigma(P)$. It is the third-largest singular value of the full DDT on $G\times G$, because the zero difference and the constant vector both give the singular value ${|G|}$ \cite[Sec.~7]{BLS26}.
+
+\begin{theorem}[Reduction to spectral uniformity]\label{thm:reduction}
+  For every permutation $P$ and every $r\ge0$,
+  \[
+    \varepsilon_{r+1}(P)\ \le\ \frac12\max_{a\ne0}\sqrt{\chisq{\delta_aM^r}}\ \le\ \frac12\sqrt{{|G|}-2}\;\sigma(P)^r.
+  \]
+\end{theorem}
+
+\begin{proof}
+  The first inequality follows from Proposition~\ref{prop:reduce} and Lemma~\ref{lem:cs}. For the second, $uM=u$ gives $\delta_aM^r-u=(\delta_a-u)M^r$ with $\delta_a-u\in\mathcal E$. Hence
+  \begin{align*}
+    \chisq{\delta_aM^r}
+    &=({|G|}-1)\,\bigl\|(\delta_a-u)M^r\bigr\|_2^2\\
+    &\le({|G|}-1)\,\sigma(P)^{2r}\,\|\delta_a-u\|_2^2\\
+    &=\sigma(P)^{2r}\,\chisq{\delta_a}=({|G|}-2)\,\sigma(P)^{2r}.
+  \end{align*}
+  \qed
+\end{proof}
+
+Theorem~\ref{thm:reduction} reduces the cipher question to a single number: a permutation with small $\sigma(P)$ gives almost pairwise independence with small $\varepsilon$ after few rounds. The bound loses in two places, namely the worst-case direction at each step and the passage from $\ell_2$ to total variation. Section~\ref{sec:beyond} shows that these losses can change the ranking of permutations.
+
+\paragraph{The asymptotic rate.}
+For a fixed $P$, let $\rho(P)$ be the \emph{second-largest eigenvalue modulus} (SLEM) of $M$, that is, the largest modulus of an eigenvalue of $M$ on $\mathcal E$. The vectors $\delta_a-u$ span $\mathcal E$, so $A\mapsto\max_a\|(\delta_a-u)A\|_1$ is a norm on operators of $\mathcal E$. Gelfand's formula therefore gives
+\[
+  \rho(P)=\lim_{r\to\infty}\varepsilon_{r+1}(P)^{1/r}.
+\]
+Theorem~\ref{thm:reduction} gives $\rho(P)\le\sigma(P)$, with equality for example when $M$ is normal.
+
+%=====================================================================
+\section{Condition $\st$ and the Optimal Second Singular Value}\label{sec:star}
+%=====================================================================
+
+\subsection{Where condition $\st$ comes from}
+The squared Frobenius norm of $M$ is the sum of its squared singular values. Since $\sigma_1(M)=1$,
+\begin{align*}
+  \sum_{a,b\in G^*}M(a,b)^2=\|M\|_F^2=\sum_{i=1}^{{|G|}-1}\sigma_i(M)^2=1+\sum_{i=2}^{{|G|}-1}\sigma_i(M)^2 .
+\end{align*}
+The remaining ${|G|}-2$ squared singular values belong to $\mathcal E$, and the largest of them is $\sigma(P)^2$. So $\sigma(P)^2$ is at least their mean, and the evenness of the DDT gives a lower bound on their sum. Attaining the bound requires two things: the sum must be minimal, and all ${|G|}-2$ values must be equal. The first requirement is the APN property. The second determines the Gram matrix $MM^{\mathsf T}$ completely. Condition $\st$ combines both requirements into one integer test.
+
+\begin{definition}[Condition $\st$]
+  The permutation $P$ satisfies condition $\st$ if, for all $a,a'\in G^*$,
+  \begin{equation}\tag{$\star$}\label{eq:star}
+    \sum_{b\in G^*}D(a,b)\,D(a',b)\ \le\ {|G|}\bigl(1+[a=a']\bigr).
+  \end{equation}
+  Here $[a=a']$ is the Iverson bracket.
+\end{definition}
+
+For $a\ne0$, let $S_a=D_aP(G)=\{b:D(a,b)>0\}$ be the image set of the derivative in direction $a$. The permutation is \emph{almost perfect nonlinear} (APN) if $\delta(P)=2$, that is, every entry $D(a,b)$ with $a\ne0$ is $0$ or $2$.
+
+\begin{theorem}[Sharp bound and equality]\label{thm:opt}
+  Every permutation $P$ of $\F_2^n$, $n\ge2$, satisfies $\sigma(P)\ge {|G|}^{-1/2}$. The following conditions are equivalent:
+  \begin{enumerate}
+    \item[(i)] $P$ satisfies condition~$\st$.
+    \item[(ii)] $MM^{\mathsf T}=(I+J)/{|G|}$ on $G^*$, where $J$ is the all-ones matrix.
+    \item[(iii)] $\sigma(P)={|G|}^{-1/2}$.
+    \item[(iv)] $P$ is APN, and $|S_a\cap S_{a'}|={|G|}/4$ for all distinct $a,a'\in G^*$.
+  \end{enumerate}
+  Under these conditions, one step multiplies the norm of every vector in $\mathcal E$ by exactly ${|G|}^{-1/2}$.
+\end{theorem}
+
+\begin{proof}
+  \emph{The bound.} Fix $a\ne0$. Every entry of row $a$ is a nonnegative even integer, so $D(a,b)\bigl(D(a,b)-2\bigr)\ge0$, with equality exactly when $D(a,b)\in\{0,2\}$. Summing over $b$ and over the ${|G|}-1$ rows,
+  \begin{align*}
+    \sum_{b\in G^*}D(a,b)^2&\ \ge\ 2\sum_{b\in G^*}D(a,b)=2{|G|},\\
+    \|M\|_F^2=\frac1{{|G|}^2}\sum_{a,b\in G^*}D(a,b)^2&\ \ge\ \frac{2({|G|}-1)}{{|G|}},\\
+    \sum_{i=2}^{{|G|}-1}\sigma_i(M)^2=\|M\|_F^2-1&\ \ge\ \frac{{|G|}-2}{{|G|}},\\
+    \sigma(P)^2=\max_{2\le i\le {|G|}-1}\sigma_i(M)^2\ \ge\ \frac1{{|G|}-2}\sum_{i=2}^{{|G|}-1}\sigma_i(M)^2&\ \ge\ \frac1{|G|} .
+  \end{align*}
+
+  \emph{(iii)$\Leftrightarrow$(ii).} The matrix $MM^{\mathsf T}$ is symmetric, fixes $\one$, and preserves $\mathcal E$. Its eigenvalues on $\mathcal E$ are $\sigma_2(M)^2,\dots,\sigma_{{|G|}-1}(M)^2$. If $\sigma(P)^2=1/{|G|}$, these ${|G|}-2$ eigenvalues are at most $1/{|G|}$ and sum to at least $({|G|}-2)/{|G|}$, so all of them equal $1/{|G|}$. With the orthogonal projection $\Pi=J/({|G|}-1)$ onto the constants,
+  \begin{align*}
+    MM^{\mathsf T}=\Pi+\frac1{|G|}(I-\Pi)
+    =\frac I{|G|}+\frac{J}{{|G|}-1}\Bigl(1-\frac1{|G|}\Bigr)=\frac{I+J}{{|G|}}.
+  \end{align*}
+  Conversely, if (ii) holds, then for every $v\in\mathcal E$,
+  \begin{align*}
+    \|vM\|_2^2=vMM^{\mathsf T}v^{\mathsf T}=\frac1{|G|}\Bigl(\|v\|_2^2+(v\cdot\one)^2\Bigr)=\frac{\|v\|_2^2}{|G|} .
+  \end{align*}
+
+  \emph{(i)$\Leftrightarrow$(ii).} Since $D(a,0)=0$, dividing \eqref{eq:star} by ${|G|}^2$ gives
+  \begin{align*}
+    (MM^{\mathsf T})(a,a')=\frac1{{|G|}^2}\sum_{b\in G^*}D(a,b)D(a',b)\ \le\ \frac{1+[a=a']}{{|G|}}=\Bigl(\frac{I+J}{{|G|}}\Bigr)(a,a')
+  \end{align*}
+  entrywise. Both matrices have all row sums equal to $1$:
+  \begin{align*}
+    \sum_{a'\in G^*}(MM^{\mathsf T})(a,a')=(MM^{\mathsf T}\one^{\mathsf T})(a)=1,\qquad
+    \sum_{a'\in G^*}\frac{1+[a=a']}{{|G|}}=\frac{1+({|G|}-1)}{{|G|}}=1.
+  \end{align*}
+  A strict inequality in one entry would make its row sum smaller than $1$, so the entrywise inequality is an equality. The converse is immediate.
+
+  \emph{(ii)$\Leftrightarrow$(iv).} The diagonal of (ii) reads $\sum_bD(a,b)^2=2{|G|}$, which by the equality case above is the APN property. For an APN table, $D(a,b)D(a',b)=4\,[b\in S_a\cap S_{a'}]$, so
+  \begin{align*}
+    \sum_{b\in G^*}D(a,b)D(a',b)=4\,|S_a\cap S_{a'}|,
+  \end{align*}
+  which equals ${|G|}$ exactly when $|S_a\cap S_{a'}|={|G|}/4$. \qed
+\end{proof}
+
+\begin{corollary}[Exact collision law]\label{cor:collision}
+  Under condition $\st$, for every initial difference $a\ne0$ and every $r\ge0$,
+  \[
+    \chisq{\delta_aM^r}=\frac{{|G|}-2}{{|G|}^r},\qquad \varepsilon_{r+1}(P)\le\frac12\sqrt{\frac{{|G|}-2}{{|G|}^r}}.
+  \]
+  Moreover $\rho(P)=\sigma(P)={|G|}^{-1/2}$.
+\end{corollary}
+
+\begin{proof}
+  By Theorem~\ref{thm:opt}, $\|vM\|_2^2=\|v\|_2^2/{|G|}$ for every $v\in\mathcal E$. Applying this $r$ times to $v=\delta_a-u$,
+  \begin{align*}
+    \chisq{\delta_aM^r}=({|G|}-1)\bigl\|(\delta_a-u)M^r\bigr\|_2^2=\frac{({|G|}-1)\|\delta_a-u\|_2^2}{{|G|}^r}=\frac{{|G|}-2}{{|G|}^r}.
+  \end{align*}
+  The bound on $\varepsilon_{r+1}(P)$ follows from Lemma~\ref{lem:cs}. On $\mathcal E$, the map $v\mapsto\sqrt {|G|}\,vM$ is an isometry, hence orthogonal, so all its eigenvalues have modulus $1$. \qed
+\end{proof}
+
+For odd $n$, Theorem~\ref{thm:opt} together with the cube computation of BLS \cite[Lemma~14]{BLS26} answers their question \cite[Sec.~7]{BLS26}: no permutation of $\F_2^n$ has smaller spectral uniformity than the cube map. The inverse map is strictly worse. For example, $\sqrt {|G|}\sigma=1.34$ at $n=5$ and $1.09$ at $n=9$.
+
+\subsection{Checking the condition}
+To compute the DDT, loop over $a\ne0$ and $z\in G$ and increment the entry in column $D_aP(z)$. The test~\eqref{eq:star} then costs $O({|G|}^3)$ integer operations. Form~(iv) gives a second test: check the APN property, then check the intersections of the image sets. In design-theoretic language, the blocks $S_a$, $a\in G^*$, form a symmetric $2$-$({|G|}-1,{|G|}/2,{|G|}/4)$ design on the point set $G^*$, that is, the complement of a Hadamard design. Indeed, $\sqrt {|G|} M$ is orthogonal on $\mathcal E$ and $M^{\mathsf T}$ fixes $\one$, so
+\begin{align*}
+  M^{\mathsf T}M=\frac{I+J}{{|G|}}
+  \quad\Longrightarrow\quad
+  \#\{a: b,b'\in S_a\}=\frac{{|G|}^2}{4}\,(M^{\mathsf T}M)(b,b')=\frac {|G|}4\qquad(b\ne b').
+\end{align*}
+
+\paragraph{A three-bit example.}
+Let $P(x)=x^3$ in $\F_2[T]/(T^3+T+1)$, and encode $a_0+a_1T+a_2T^2$ as the integer $a_0+2a_1+4a_2$. The DDT rows for the input differences $1$ and $2$ are:
+\[
+  \begin{array}{c|ccccccc}
+    a\backslash b & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\\hline
+    1             & 2 & 0 & 2 & 0 & 2 & 0 & 2 \\
+    2             & 0 & 2 & 2 & 2 & 2 & 0 & 0
+  \end{array}
+\]
+Each image set has $4={|G|}/2$ elements, and the two image sets meet in $\{3,5\}$, which has $2={|G|}/4$ elements. From the difference $1$, the next difference is uniform on $\{1,3,5,7\}$, so
+\begin{align*}
+  \varepsilon_2(P)=\TV(\delta_1M,u)=\frac12\Bigl[4\Bigl(\frac14-\frac17\Bigr)+3\cdot\frac17\Bigr]=\frac37 .
+\end{align*}
+This value is attained by the distinguisher that tests membership in $\{1,3,5,7\}$, which accepts with probability $1$ for the cipher and $4/7$ for the ideal pair.
+
+\subsection{The signed form of condition $\st$}
+The next reformulation shows what condition $\st$ means for the DDT itself. It is also the form that extends to even dimension.
+
+\begin{proposition}[Signed form]\label{prop:sign}
+  Let $P$ be APN and put $H=D-J$ on $G^*\times G^*$. Then $H$ is a $\pm1$ matrix with row sums $1$, and $DD^{\mathsf T}=({|G|}+1)J+HH^{\mathsf T}$. So $P$ satisfies $\st$ exactly when
+  \[
+    HH^{\mathsf T}={|G|}I-J .
+  \]
+\end{proposition}
+
+\begin{proof}
+  The entries of $D$ are $0$ or $2$, so the entries of $H$ are $\pm1$. Each row of $D$ sums to ${|G|}$ over ${|G|}-1$ columns, so each row of $H$ sums to $1$, that is, $HJ^{\mathsf T}=J$. Since $JJ^{\mathsf T}=({|G|}-1)J$,
+  \begin{align*}
+    DD^{\mathsf T}&=(J+H)(J+H)^{\mathsf T}=JJ^{\mathsf T}+HJ^{\mathsf T}+JH^{\mathsf T}+HH^{\mathsf T}\\
+    &=({|G|}-1)J+J+J+HH^{\mathsf T}=({|G|}+1)J+HH^{\mathsf T}.
+  \end{align*}
+  By Theorem~\ref{thm:opt}(ii), condition $\st$ reads $DD^{\mathsf T}={|G|}(I+J)$, that is,
+  \begin{align*}
+    HH^{\mathsf T}={|G|}I+{|G|}J-({|G|}+1)J={|G|}I-J.
+  \end{align*}
+  \qed
+\end{proof}
+
+So condition $\st$ says that the signed deviation of the DDT from its mean is $\sqrt {|G|}$ times an orthogonal matrix on $\mathcal E$. All ${|G|}-2$ of its singular values there are equal, as for a Hadamard matrix. Section~\ref{sec:even} shows that this is impossible in even dimension, and repairs the structure with one defect in each row.
+
+%=====================================================================
+\section{Gold Permutations and Beyond}\label{sec:gold}
+%=====================================================================
+
+\subsection{Crooked permutations}
+A permutation is \emph{crooked} if, for each $a\ne0$, the image set $S_a$ of the derivative $D_aP$ is the complement of a linear hyperplane, that is, $S_a=\{b:\phi_a(b)=1\}$ for a nonzero linear form $\phi_a$. (The classical definition also requires $P(0)=0$. Adding $P(0)$ to all outputs achieves this without changing the derivatives \cite[Prop.~2]{BF98}.)
+
+\begin{proposition}\label{prop:crooked}
+  Every crooked permutation satisfies condition $\st$.
+\end{proposition}
+
+\begin{proof}
+  \emph{APN.} Each $S_a$ has ${|G|}/2$ elements, and the entries of row $a$ are even. Hence
+  \begin{align*}
+    {|G|}=\sum_{b\in S_a}D(a,b)\ \ge\ 2|S_a|={|G|},
+  \end{align*}
+  so $D(a,b)=2$ for every $b\in S_a$ and $P$ is APN. By Theorem~\ref{thm:opt}(iv), it suffices to show that $|S_a\cap S_{a'}|={|G|}/4$ for $a\ne a'$.
+
+  \emph{Distinct forms suffice.} If $\phi_a\ne\phi_{a'}$, the two nonzero forms are linearly independent over $\F_2$, so $(\phi_a,\phi_{a'}):G\to\F_2^2$ is surjective and each fiber has ${|G|}/4$ elements. In particular, $|S_a\cap S_{a'}|=\#\{b:\phi_a(b)=\phi_{a'}(b)=1\}={|G|}/4$.
+
+  \emph{Different rows use different forms.} Fix a nonzero form $\phi$, and let $m=\#\{a\in G^*:\phi_a=\phi\}$. We double-count
+  \[
+    X=\#\{(a,b)\in G^*\times G^*:\ b\in S_a,\ \phi(b)=1\}.
+  \]
+  The entries of each column are $0$ or $2$ and sum to ${|G|}$, so each column meets exactly ${|G|}/2$ image sets. Counting first by columns and then by rows gives
+  \begin{align*}
+    X&=\sum_{b:\,\phi(b)=1}\#\{a:\ b\in S_a\}=\frac {|G|}2\cdot\frac {|G|}2=\frac{{|G|}^2}4,\\
+    X&=\sum_{a\in G^*}\bigl|S_a\cap\{\phi=1\}\bigr|=m\cdot\frac {|G|}2+({|G|}-1-m)\cdot\frac {|G|}4 .
+  \end{align*}
+  Equating and dividing by ${|G|}/4$ gives ${|G|}=2m+{|G|}-1-m$, so $m=1$. \qed
+\end{proof}
+
+That the hyperplanes are distinct is known for crooked maps \cite[Props.~2--3]{BF98}. The double-counting argument above is short, and it is the argument checked in Lean.
+
+\subsection{The Gold family}
+Identify $G$ with the field $\F_{|G|}$, in which addition is XOR. Let $\Tr(w)=w+w^2+\dots+w^{2^{n-1}}$ be the absolute trace. It satisfies $\Tr(w^2)=\Tr(w)$, and $\Tr(1)=1$ when $n$ is odd.
+
+\begin{theorem}[Gold permutations are optimal]\label{thm:gold}
+  Let $n\ge3$ be odd, $k\ge1$ and $\gcd(k,n)=1$. The Gold map $P(x)=x^{2^k+1}$ is a crooked permutation of $\F_{|G|}$. Hence $\sigma(P)={|G|}^{-1/2}$ and, for every $r\ge0$,
+  \[
+    \varepsilon_{r+1}(P)\le\frac12\sqrt{({|G|}-2)/{|G|}^r}.
+  \]
+  The cube map is the case $k=1$.
+\end{theorem}
+
+\begin{proof}
+  \emph{Permutation.} Let $d=2^k+1$. Since $n$ is odd, $\gcd(2k,n)=\gcd(k,n)=1$, and
+  \begin{align*}
+    d\mid(2^k-1)(2^k+1)=2^{2k}-1,\qquad
+    \gcd(2^{2k}-1,\,2^n-1)=2^{\gcd(2k,n)}-1=1 .
+  \end{align*}
+  Hence $\gcd(d,2^n-1)=1$, and $x\mapsto x^d$ permutes $\F_{|G|}$.
+
+  \emph{Derivatives.} Fix $a\ne0$ and substitute $z=av$. In characteristic $2$,
+  \begin{align*}
+    D_aP(av)&=(av+a)^{2^k+1}+(av)^{2^k+1}
+    =a^d\bigl[(v^{2^k}+1)(v+1)+v^{2^k+1}\bigr]\\
+    &=a^d\bigl(v^{2^k}+v+1\bigr).
+  \end{align*}
+  The map $L(v)=v^{2^k}+v$ is $\F_2$-linear with kernel $\F_{2^k}\cap\F_{2^n}=\F_{2^{\gcd(k,n)}}=\{0,1\}$, so $|L(\F_{|G|})|={|G|}/2$. Every image element has trace zero, because
+  \begin{align*}
+    \Tr\bigl(L(v)\bigr)=\Tr(v^{2^k})+\Tr(v)=2\Tr(v)=0 .
+  \end{align*}
+  So $L(\F_{|G|})=\ker\Tr$, as both have ${|G|}/2$ elements. Since $\Tr(1)=1$, the translate $L(\F_{|G|})+1$ is $\{w:\Tr(w)=1\}$, and therefore
+  \begin{align*}
+    S_a=a^d\bigl(L(\F_{|G|})+1\bigr)=\{b:\ \Tr(a^{-d}b)=1\}.
+  \end{align*}
+  This is the complement of the hyperplane $\ker\phi_a$ with $\phi_a(b)=\Tr(a^{-d}b)$. Proposition~\ref{prop:crooked}, Theorem~\ref{thm:opt} and Corollary~\ref{cor:collision} complete the proof. \qed
+\end{proof}
+
+BLS prove the case $k=1$ by explicitly computing the singular values \cite[Lemma~14 and Thm.~1]{BLS26}. Theorem~\ref{thm:gold} gives the same rate for every APN Gold permutation without computing the spectrum; it uses only the geometry of the image sets $S_a$. The same argument covers every quadratic APN permutation, that is, every APN permutation of algebraic degree at most two. A derivative of such a map is affine, its image has ${|G|}/2$ elements, and the image does not contain $0$. So the image is the complement of a linear hyperplane.
+
+The hypotheses are necessary. For example, $x^9$ permutes $\F_{2^9}$, but $\gcd(3,9)=3$. Its derivative in direction $1$ is
+\begin{align*}
+  D_1P(x)=(x+1)^9+x^9=x^8+x+1,
+\end{align*}
+which equals $1$ at the $8$ elements of $\F_8\subset\F_{2^9}$. So $D(1,1)=8$, and the map is not APN.
+
+\subsection{Condition $\st$ is strictly weaker than crookedness}
+For every permutation, the substitution $w=P^{-1}(z)$ gives
+\begin{align*}
+  D_{P^{-1}}(a,b)&=\#\{z:\ P^{-1}(z+a)+P^{-1}(z)=b\}\\
+  &=\#\{w:\ P(w+b)+P(w)=a\}=D_P(b,a),
+\end{align*}
+so $D(P^{-1})=D(P)^{\mathsf T}$. Transposition preserves singular values, so $P^{-1}$ satisfies $\st$ whenever $P$ does. The inverse of the cube map is $x^d$ with $d=(2^{n+1}-1)/3$, since
+\begin{align*}
+  3d=2^{n+1}-1=2(2^n-1)+1\equiv1\pmod{2^n-1}.
+\end{align*}
+In binary, $d=1010\cdots101_2$ has weight $(n+1)/2$, which is larger than $2$ for $n\ge5$. By the classification of Kyureghyan \cite{Kyu07}, this map is not crooked. So $\st$ is strictly weaker than crookedness for every odd $n\ge5$. The next example is not related to a Gold map in this way.
+
+\begin{proposition}[A non-crooked optimal map]\label{prop:x11}
+  On $\F_{128}=\F_2[T]/(T^7+T+1)$, the map $P(x)=x^{11}$ satisfies condition $\st$ and is not crooked. It is neither a Gold map nor the inverse of a Gold map, even up to the Frobenius automorphism.
+\end{proposition}
+
+\begin{proof}
+  For a power map, $D_aP(av)=a^{11}D_1P(v)$, so $S_a=a^{11}S_1$ and
+  \begin{align*}
+    |S_a\cap S_{a'}|=\bigl|S_1\cap c\,S_1\bigr|,\qquad c=(a'/a)^{11}.
+  \end{align*}
+  Since $\gcd(11,127)=1$, $c$ ranges over $\F_{128}^*\setminus\{1\}$ as $a'$ ranges over $\F_{128}^*\setminus\{a\}$. So a finite check of $S_1$ covers every pair of rows. The set $S_1$ has $64$ elements, and $|S_1\cap cS_1|=32$ for each $c\notin\{0,1\}$, so the map satisfies~(iv). Moreover $T^3\notin S_1$ and $T^3+1\notin S_1$, but their sum $1$ lies in $S_1$. So the complement of $S_1$ is not closed under addition and is not a hyperplane. Finally, the exponents $11$ and $11^{-1}\equiv104\pmod{127}$ have binary weight $3$, while every Gold exponent and its cyclotomic shifts have weight $2$. \qed
+\end{proof}
+
+We computed $\sqrt {|G|}\sigma$ for every APN power permutation at $n=5,7,9,11$, up to cyclotomic equivalence and inversion (Table~\ref{tab:powers}).
+
+\begin{table}[tb]
+  \caption{APN power permutations $x^e$ of $\F_{2^n}$, up to cyclotomic equivalence and inversion of $e$.}\label{tab:powers}
+  \centering\small
+  \begin{tabular}{@{}cll@{}}
+    \toprule
+    $n$ & classes with $\sigma={|G|}^{-1/2}$ & other APN classes ($\sqrt {|G|}\sigma$)                         \\
+    \midrule
+    5   & Gold $3,5$                     & $15$ (inverse, $1.34$)                                      \\
+    7   & Gold $3,5,9$; and $11$         & $63$ ($1.17$), $23$ ($1.52$)                                \\
+    9   & Gold $3,5,17$                  & $255$ ($1.09$), $13$ ($1.90$), $47$ ($1.93$), $19$ ($2.31$) \\
+    11  & Gold $3,5,9,17,33$; and $43$   & six classes, from $1.04$ to $2.35$                          \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The classes $11$ at $n=7$ and $43$ at $n=11$ are Kasami classes. A Kasami exponent is
+\begin{align*}
+  2^{2k}-2^k+1=\frac{2^{3k}+1}{2^k+1}.
+\end{align*}
+When $3k\equiv\pm1\pmod n$, we have $2^{3k}+1\equiv2^{\pm1}+1\pmod{2^n-1}$, which lies in the cyclotomic class of $3$. So the Kasami map is the cube map composed with the inverse of a Gold map, up to the Frobenius automorphism. For a power map, condition $\st$ says that $S_1$ is a cyclic $({|G|}-1,{|G|}/2,{|G|}/4)$ difference set in $\F_{|G|}^*$, that is, the complement of a difference set with Singer parameters. Dillon and Dobbertin prove this property for the Kasami exponents with $k$ even and $n=3k\pm1$ \cite{DD04}. At $n=7$, the case $k=2$ gives $d=13$, and
+\begin{align*}
+  11\cdot(8\cdot13)=1144=9\cdot127+1\equiv1\pmod{127}.
+\end{align*}
+No $k$ satisfies $3k\equiv\pm1\pmod9$, and indeed only the Gold classes are optimal at $n=9$.
+
+\begin{conjecture}
+  An APN power permutation $x^e$ of $\F_{2^n}$ has $\sigma={|G|}^{-1/2}$ exactly when $e$ or its inverse lies in a Gold class $2^k+1$, or in a Kasami class $2^{2k}-2^k+1$ with $3k\equiv\pm1\pmod n$.
+\end{conjecture}
+
+The ``if'' direction follows from the results above. The ``only if'' direction is open.
+
+%=====================================================================
+\section{Even Dimension}\label{sec:even}
+%=====================================================================
+
+Condition $\st$ depends on the parity of $n$: in even dimension, no permutation satisfies it. The signed form of Proposition~\ref{prop:sign} indicates how to replace it.
+
+\subsection{No condition $\st$ in even dimension}
+For $c\ne0$, the \emph{anti-diagonal} of $c$ is the set of index pairs $(a,a+c)$ with $a\notin\{0,c\}$.
+
+\begin{theorem}[Parity obstruction]\label{thm:parity}
+  Let $n$ be even. For every permutation and every $c\ne0$, some pair $(a,a+c)$ on the anti-diagonal of $c$ has $(DD^{\mathsf T})(a,a+c)\ne {|G|}$. In particular, no permutation satisfies condition $\st$.
+\end{theorem}
+
+\begin{proof}
+  Let $\Sigma_c$ be the sum of the Gram entries along the anti-diagonal. Then
+  \begin{align*}
+    \Sigma_c&=\sum_{a\notin\{0,c\}}(DD^{\mathsf T})(a,a+c)
+    =\sum_{a\notin\{0,c\}}\sum_{b}D(a,b)\,D(a+c,b)\\
+    &=\#\bigl\{(a,x,y):\ a\notin\{0,c\},\ P(x)+P(x+a)=P(y)+P(y+a+c)\bigr\}.
+  \end{align*}
+  The map $(a,x,y)\mapsto(x_1,x_2,x_3,x_4)=(x,\,x+a,\,y,\,y+a+c)$ is a bijection from this set onto
+  \begin{align*}
+    Q_c=\Bigl\{(x_1,\dots,x_4)\in G^4:\ \sum_i x_i=c,\ \sum_iP(x_i)=0,\ x_1+x_2\notin\{0,c\}\Bigr\},
+  \end{align*}
+  with inverse $a=x_1+x_2$, $x=x_1$, $y=x_3$.
+
+  The four points of an element of $Q_c$ are distinct. Indeed, $x_1\ne x_2$ because $a\ne0$, and $x_3\ne x_4$ because $a+c\ne0$. If $x_1=x_3$, then $P(x_2)=P(x_4)$, hence $x_2=x_4$ and $c=\sum_ix_i=0$, a contradiction; the cases $x_1=x_4$, $x_2=x_3$ and $x_2=x_4$ are the same. Conversely, for four distinct points with input sum $c$, the condition $x_1+x_2\notin\{0,c\}$ holds automatically, because $x_1+x_2=c$ would force $x_3=x_4$. So $Q_c$ is invariant under the free action of the symmetric group $S_4$, and
+  \begin{align*}
+    \Sigma_c=|Q_c|=24\cdot\#\Bigl\{\{x_1,\dots,x_4\}:\ \textstyle\sum_ix_i=c,\ \sum_iP(x_i)=0\Bigr\}\equiv0\pmod3 .
+  \end{align*}
+  If every term were ${|G|}$, then $\Sigma_c={|G|}({|G|}-2)$. For even $n$, ${|G|}=4^{n/2}\equiv1\pmod3$, so
+  \begin{align*}
+    {|G|}({|G|}-2)\equiv1\cdot(-1)\equiv-1\pmod3,
+  \end{align*}
+  a contradiction. Condition $\st$ requires every off-diagonal Gram entry to equal ${|G|}$ (Theorem~\ref{thm:opt}(ii)), so it fails. \qed
+\end{proof}
+
+The proof uses no Walsh transform. In odd dimension ${|G|}\equiv2\pmod3$, so ${|G|}({|G|}-2)\equiv0\pmod3$, and condition $\st$ is not excluded. Carlet gives a related obstruction through moments of the Walsh transform \cite[Cor.~3.4]{Car18}.
+
+\subsection{The optimum of $\st$ is isolated}
+Let $B=DD^{\mathsf T}-{|G|}(I+J)$ on $G^*$ be the \emph{deviation} of the Gram matrix from condition $\st$. It is symmetric, and its row sums vanish because
+\begin{align*}
+  DD^{\mathsf T}\one^{\mathsf T}=D\,({|G|}\one^{\mathsf T})={|G|}^2\one^{\mathsf T},\qquad {|G|}(I+J)\one^{\mathsf T}={|G|}\bigl(1+({|G|}-1)\bigr)\one^{\mathsf T}={|G|}^2\one^{\mathsf T}.
+\end{align*}
+On $\mathcal E$, $DD^{\mathsf T}={|G|}I+B$, so
+\begin{align*}
+  {|G|}^2\sigma(P)^2=\lmax\bigl(DD^{\mathsf T}|_{\mathcal E}\bigr)={|G|}+\lmax(B|_{\mathcal E}),
+\end{align*}
+and condition $\st$ says $B=0$. Since $B\one^{\mathsf T}=0$ and $\operatorname{tr}B=\sum_a\bigl(\sum_bD(a,b)^2-2{|G|}\bigr)\ge0$, we have $\lmax(B|_{\mathcal E})=\lmax(B)$ whenever $B\ne0$. So Rayleigh quotients over all of $\mathbb R^{G^*}$ may be used.
+
+\begin{theorem}[Isolation]\label{thm:gap}
+  If $P$ does not satisfy condition $\st$, then ${|G|}^2\sigma(P)^2\ge {|G|}+4\sqrt2$. In particular, in even dimension every permutation has ${|G|}\sigma(P)\ge\sqrt{{|G|}+4\sqrt2}$.
+\end{theorem}
+
+\begin{proof}
+  \emph{Non-APN case.} Suppose some row $a$ has an entry $D(a,b_0)\ge4$. Then
+  \begin{align*}
+    B(a,a)=\sum_bD(a,b)\bigl(D(a,b)-2\bigr)\ \ge\ D(a,b_0)\bigl(D(a,b_0)-2\bigr)\ \ge\ 8,
+  \end{align*}
+  and the Rayleigh quotient at $\delta_a$ gives $\lmax(B)\ge B(a,a)\ge8>4\sqrt2$.
+
+  \emph{APN case.} Let $P$ be APN with $B\ne0$. All Gram entries $\sum_bD(a,b)D(a',b)=4|S_a\cap S_{a'}|$ are multiples of $4$, and so are ${|G|}$ and $2{|G|}$. Hence $E=B/4$ is an integer matrix. It has zero diagonal (by the APN property) and zero row sums. Assume, for contradiction, that $\lmax(E)<\sqrt2$.
+
+  For distinct $i,j$ and $x=\delta_i\pm\delta_j$,
+  \begin{align*}
+    \frac{xEx^{\mathsf T}}{\|x\|^2}=\frac{E_{ii}+E_{jj}\pm2E_{ij}}{2}=\pm E_{ij},
+  \end{align*}
+  so $|E_{ij}|<\sqrt2$, that is, $E_{ij}\in\{-1,0,1\}$.
+
+  Next, take distinct $i,j,k$ with $E_{ij}E_{jk}\ne0$, and let $x=E_{ij}\delta_i+\sqrt2\,\delta_j+E_{jk}\delta_k$. Then $\|x\|^2=1+2+1=4$ and, since the diagonal vanishes,
+  \begin{align*}
+    xEx^{\mathsf T}=2\bigl(\sqrt2\,E_{ij}^2+\sqrt2\,E_{jk}^2+E_{ij}E_{jk}E_{ik}\bigr)=4\sqrt2+2E_{ij}E_{jk}E_{ik}.
+  \end{align*}
+  The assumption $xEx^{\mathsf T}<\sqrt2\|x\|^2=4\sqrt2$ forces $E_{ij}E_{jk}E_{ik}<0$, that is,
+  \begin{align*}
+    E_{ik}=-E_{ij}E_{jk}.
+  \end{align*}
+  Since $E\ne0$ is symmetric with zero row sums, some entry $E_{vb}$ equals $1$. Let $c\notin\{v,b\}$. If $E_{vc}\ne0$, the rule with $(i,j,k)=(b,v,c)$ gives $E_{bc}=-E_{bv}E_{vc}=-E_{vc}$. If $E_{bc}\ne0$, the rule with $(i,j,k)=(v,b,c)$ gives $E_{vc}=-E_{bc}$. Hence $E_{bc}=-E_{vc}$ for every $c\notin\{v,b\}$. With $R=\sum_{c\notin\{v,b\}}E_{vc}$,
+  \begin{align*}
+    \sum_cE_{vc}=1+R,\qquad \sum_cE_{bc}=1-R,
+  \end{align*}
+  and these cannot both vanish. This contradiction gives $\lmax(B)=4\lmax(E)\ge4\sqrt2$. The even-dimensional statement follows from Theorem~\ref{thm:parity}. \qed
+\end{proof}
+
+The argument uses only the integer structure of the Gram matrix. A random search over integer matrices with these properties, with up to $14$ rows, found no largest eigenvalue below about $1.692$. So arguments at this level cannot give more than about ${|G|}+6.8$.
+
+\subsection{Inversion is optimal among power maps}
+
+\begin{theorem}[Even-dimensional optimum among power maps]\label{thm:even}
+  Let ${|G|}=h^2$ with $h=2^m$, $m\ge1$. If a permutation $P$ of $\F_{|G|}$ commutes with the Frobenius map $x\mapsto x^h$, then ${|G|}\sigma(P)\ge h+2$. Every power map has this property. Inversion, with $0\mapsto0$, satisfies ${|G|}\sigma=h+2$.
+\end{theorem}
+
+\begin{proof}
+  \emph{Lower bound.} Let $H=\F_h^*$ and fix $a\in H$. Two disjoint sets of $h$ inputs each send the difference $a$ back into $H$.
+  \begin{itemize}
+    \item For $z\in\F_h$, both $P(z)$ and $P(z+a)$ are fixed by $x\mapsto x^h$, so $D_aP(z)\in\F_h\setminus\{0\}=H$.
+    \item The relative trace $z\mapsto z+z^h$ maps $\F_{|G|}$ onto $\F_h$ with kernel $\F_h$, so $z+z^h=a$ has $h$ solutions, none of them in $\F_h$. For such $z$ we have $z+a=z^h$, and therefore
+    \begin{align*}
+      D_aP(z)=P(z^h)+P(z)=P(z)^h+P(z)\in\F_h\setminus\{0\}=H .
+    \end{align*}
+  \end{itemize}
+  Hence $\sum_{b\in H}M(a,b)\ge2h/{|G|}=2/h$ for every $a\in H$.
+
+  Let $p=(h-1)/({|G|}-1)=1/(h+1)$ and $f=\one_H-p\one\in\mathcal E$. Using $f\cdot\one=0$ and $fM\in\mathcal E$,
+  \begin{align*}
+    \|f\|^2&=f\cdot\one_H=(h-1)(1-p),\\
+    \langle fM,f\rangle&=\langle\one_HM-p\one,\ \one_H\rangle
+    =\sum_{a,b\in H}M(a,b)-p(h-1)\ \ge\ (h-1)\Bigl(\frac2h-p\Bigr).
+  \end{align*}
+  By the Cauchy--Schwarz inequality, $\langle fM,f\rangle\le\|fM\|\,\|f\|\le\sigma\|f\|^2$. Hence
+  \begin{align*}
+    \sigma\ \ge\ \frac{2/h-p}{1-p}
+    =\frac{h+2}{h(h+1)}\cdot\frac{h+1}{h}=\frac{h+2}{{|G|}}.
+  \end{align*}
+
+  \emph{Upper bound for inversion.} Let $P(x)=x^{-1}$ with $0\mapsto0$, and let $a,b\ne0$. The inputs $z\in\{0,a\}$ give $D_aP(z)=a^{-1}$. For $z\notin\{0,a\}$, substituting $z=at$,
+  \begin{align*}
+    \frac1{z+a}+\frac1z=b
+    \iff z^2+az+\frac ab=0
+    \iff t^2+t+\frac1{ab}=0,
+  \end{align*}
+  which has two solutions if $\Tr\bigl((ab)^{-1}\bigr)=0$ and none otherwise. These solutions avoid $t\in\{0,1\}$. So
+  \begin{align*}
+    D(a,b)=1+(-1)^{\Tr((ab)^{-1})}+2[ab=1],\qquad\text{i.e.}\qquad {|G|}M=J+C+2R,
+  \end{align*}
+  with $C(a,b)=(-1)^{\Tr((ab)^{-1})}$ and $R(a,b)=[ab=1]$. By orthogonality of additive characters,
+  \begin{align*}
+    (CC^{\mathsf T})(a,a')=\sum_{w\in\F_{|G|}^*}(-1)^{\Tr(w(a^{-1}+a'^{-1}))}={|G|}[a=a']-1,
+  \end{align*}
+  so $CC^{\mathsf T}={|G|}I-J$. For $v\in\mathcal E$ we have $vJ=0$, $\|vC\|^2={|G|}\|v\|^2$ and $\|vR\|=\|v\|$, so
+  \begin{align*}
+    {|G|}\|vM\|\le\|vC\|+2\|vR\|=(\sqrt {|G|}+2)\|v\|.
+  \end{align*}
+  Hence ${|G|}\sigma\le\sqrt {|G|}+2=h+2$. \qed
+\end{proof}
+
+This proves the value ${|G|}\sigma=2^{n/2}+2$ that BLS conjecture for the inverse map \cite[Sec.~7]{BLS26}. For $n=8$, ${|G|}\sigma=18$. In even dimension, the minimum over all permutations lies between $\sqrt{{|G|}+4\sqrt2}$ and $\sqrt {|G|}+2$; its exact value is open.
+
+\subsection{Condition $\ste$}
+The DDT of the inverse map has the form $D=J+C+2R$ with $CC^{\mathsf T}={|G|}I-J$. Compare this with Proposition~\ref{prop:sign}. Under condition $\st$, the signed deviation $D-J$ is $\sqrt {|G|}$ times an orthogonal matrix. For inversion, this holds after removing one defect $2R$, a single extra $2$ in each row. This suggests the following analogue.
+
+\begin{definition}[Condition $\ste$]
+  Let $\pi$ be a permutation of $G^*$ with permutation matrix $R(a,b)=[b=\pi(a)]$. The permutation $P$ satisfies condition $\ste$ if
+  \[
+    D(a,\pi(a))=4\ \ (a\ne0)\qquad\text{and}\qquad HH^{\mathsf T}={|G|}I-J,\quad H=D-J-2R .
+  \]
+\end{definition}
+
+Each row of $H$ has ${|G|}-1$ odd entries, and $(HH^{\mathsf T})(a,a)={|G|}-1$. So every entry has square $1$: $H$ is a $\pm1$ matrix, and every row of $D$ has entries $0$ and $2$ and exactly one $4$. The inverse map satisfies $\ste$ with $\pi(a)=a^{-1}$, because $\Tr(1)=0$ in even dimension, so $D(a,a^{-1})=1+1+2=4$ and $H=C$.
+
+\begin{theorem}[Exact formula under $\ste$]\label{thm:stare}
+  Assume $\ste$ and put $U=RH^{\mathsf T}/\sqrt {|G|}$ on $\mathcal E$. Then $U$ is orthogonal, and
+  \[
+    {|G|}^2\sigma(P)^2={|G|}+4+4\sqrt {|G|}\,\lmax\bigl(\tfrac12(U+U^{\mathsf T})\bigr).
+  \]
+  Hence ${|G|}+4+4{|G|}/({|G|}-2)\le {|G|}^2\sigma^2\le(\sqrt {|G|}+2)^2$, and the upper value is attained exactly when $U$ has a nonzero fixed vector in $\mathcal E$.
+\end{theorem}
+
+\begin{proof}
+  The rows and columns of $H$ all sum to $-1$, so $H$ and $H^{\mathsf T}$ preserve $\mathcal E$. On $\mathcal E$ we have $HH^{\mathsf T}={|G|}I$, so $H/\sqrt {|G|}$ is orthogonal there. The permutation matrix $R$ is orthogonal, so $U$ is orthogonal on $\mathcal E$. For $v\in\mathcal E$, $vJ=0$ gives $vD=vH+2vR$, hence
+  \begin{align*}
+    \|vD\|^2&=\|vH\|^2+4\|vR\|^2+4\,vRH^{\mathsf T}v^{\mathsf T}\\
+    &=({|G|}+4)\|v\|^2+4\sqrt {|G|}\,vUv^{\mathsf T}
+    =({|G|}+4)\|v\|^2+4\sqrt {|G|}\,v\,\tfrac12(U+U^{\mathsf T})\,v^{\mathsf T}.
+  \end{align*}
+  Maximizing over unit vectors $v\in\mathcal E$ gives the formula. For a unit vector $x$,
+  \begin{align*}
+    \|Ux-x\|^2=2-2\langle Ux,x\rangle,
+  \end{align*}
+  so $\lmax(\frac12(U+U^{\mathsf T}))\le1$, with equality exactly when $U$ has a fixed unit vector. In that case ${|G|}^2\sigma^2={|G|}+4+4\sqrt {|G|}=(\sqrt {|G|}+2)^2$. For the lower value, $(RH^{\mathsf T})(a,a)=H(a,\pi(a))=1$ gives $\operatorname{tr}(RH^{\mathsf T})={|G|}-1$. Moreover $\one RH^{\mathsf T}=-\one$, so
+  \begin{align*}
+    \operatorname{tr}\bigl(RH^{\mathsf T}|_{\mathcal E}\bigr)=({|G|}-1)-(-1)={|G|},\qquad
+    \lmax\bigl(\tfrac12(U+U^{\mathsf T})\bigr)\ \ge\ \frac{\operatorname{tr}(U|_{\mathcal E})}{{|G|}-2}=\frac{\sqrt {|G|}}{{|G|}-2}.
+  \end{align*}
+  Substituting gives ${|G|}^2\sigma^2\ge {|G|}+4+4{|G|}/({|G|}-2)$. \qed
+\end{proof}
+
+The next result shows that $\ste$ is not an arbitrary choice: among the DDTs whose sign pattern is orthogonal, $\st$ and $\ste$ are the two extreme cases.
+
+\begin{proposition}[Rigidity]\label{prop:rigid}
+  Write $D-J=H+2E$ on $G^*$, where $H$ is the sign pattern of $D-J$ and $E\ge0$. Assume $HH^{\mathsf T}={|G|}I-J$, and let $k$ be the number of entries $4$ in $D$. Then no entry exceeds $4$, each column has at most one entry $4$, and either $k=0$ or $k\ge3{|G|}/4$. If $k=0$, $P$ satisfies $\st$. If $k={|G|}-1$, $P$ satisfies $\ste$.
+\end{proposition}
+
+\begin{proof}
+  The entry $E(a,b)$ is $D(a,b)/2-1$ if $D(a,b)\ge2$ and $0$ otherwise. Let $e'_b=\sum_aE(a,b)$. Column $b$ of $H$ sums to
+  \begin{align*}
+    \sum_aH(a,b)=\sum_a\bigl(D(a,b)-1-2E(a,b)\bigr)={|G|}-({|G|}-1)-2e'_b=1-2e'_b .
+  \end{align*}
+  On the other hand,
+  \begin{align*}
+    \sum_b(1-2e'_b)^2=\|H^{\mathsf T}\one^{\mathsf T}\|^2=\one({|G|}I-J)\one^{\mathsf T}={|G|}({|G|}-1)-({|G|}-1)^2={|G|}-1 .
+  \end{align*}
+  This is a sum of ${|G|}-1$ odd squares, so each square is $1$ and each $e'_b\in\{0,1\}$. Hence no entry exceeds $4$, each column has at most one $4$, and $k=\sum_be'_b$.
+
+  The matrix $H^{\mathsf T}H$ has the same spectrum as $HH^{\mathsf T}$, namely ${|G|}$ with multiplicity ${|G|}-2$ and $1$, the latter with eigenvector $H^{\mathsf T}\one^{\mathsf T}$. So $H^{\mathsf T}H={|G|}I-({|G|}-1)ww^{\mathsf T}$ with $w=H^{\mathsf T}\one^{\mathsf T}/\sqrt{{|G|}-1}$, and
+  \begin{align*}
+    w\cdot\one=\frac{\sum_b(1-2e'_b)}{\sqrt{{|G|}-1}}=\frac{{|G|}-1-2k}{\sqrt{{|G|}-1}}.
+  \end{align*}
+  Let $e_a$ be the number of entries $4$ in row $a$, so that row $a$ of $H$ sums to $1-2e_a$. We compute $\|H\one^{\mathsf T}\|^2$ in two ways:
+  \begin{align*}
+    \sum_a(1-2e_a)^2&=({|G|}-1)-4k+4\sum_ae_a^2,\\
+    \one H^{\mathsf T}H\one^{\mathsf T}&={|G|}({|G|}-1)-({|G|}-1-2k)^2=({|G|}-1)+4k({|G|}-1)-4k^2 .
+  \end{align*}
+  Equating gives $\sum_ae_a^2=k({|G|}-k)$. A row with sum ${|G|}$ has at most ${|G|}/4$ entries $4$, so
+  \begin{align*}
+    k({|G|}-k)=\sum_ae_a^2\ \le\ \frac {|G|}4\sum_ae_a=\frac{k{|G|}}4 .
+  \end{align*}
+  If $k>0$, this gives ${|G|}-k\le {|G|}/4$, that is, $k\ge3{|G|}/4$. If $k=0$, then $D$ has entries in $\{0,2\}$, so $P$ is APN and Proposition~\ref{prop:sign} gives $\st$. If $k={|G|}-1$, then $\sum_ae_a^2={|G|}-1=\sum_ae_a$, so each $e_a\in\{0,1\}$ and all $e_a=1$; likewise all $e'_b=1$. So the entries $4$ form a permutation matrix $R=E$, which is condition $\ste$. \qed
+\end{proof}
+
+So $\ste$ is the cheapest DDT with an orthogonal sign pattern that is possible in even dimension. In terms of inputs, the entries $4$ correspond to $2$-dimensional affine subspaces on which $P$ is affine. For the inverse map, these are the $\F_4$-lines, which form a spread.
+
+For involutions, a strict improvement over inversion within $\ste$ requires a very special cycle structure.
+
+\begin{theorem}[Involutions under $\ste$]\label{thm:inv}
+  Let $P^2=\mathrm{id}$, assume $\ste$ and $\sqrt {|G|}\ge4$. If ${|G|}\sigma(P)<\sqrt {|G|}+2$, then $P$ has exactly two fixed points, and the transpositions $\{x,P(x)\}$ have pairwise distinct differences $x+P(x)$.
+\end{theorem}
+
+\begin{proof}[sketch]
+  Since $D(P^{-1})=D^{\mathsf T}$, the matrices $D$, $R$ and $H$ are symmetric. A dimension count of the common $+1$ eigenspaces of $H/\sqrt {|G|}$ and $R$ on $\mathcal E$ yields an eigenvector of $D$ with eigenvalue $\sqrt {|G|}+2$, unless $\operatorname{tr}D={|G|}$ and $\operatorname{tr}R=1$. With $g(x)=x+P(x)$ and fiber sizes $f_y=|g^{-1}(y)|$,
+  \begin{align*}
+    \operatorname{tr}D=\#\{(a,z):\ a\ne0,\ g(z+a)=g(z)\}=\sum_{y}f_y(f_y-1),
+  \end{align*}
+  which equals ${|G|}$ exactly when every fiber has size $0$ or $2$. The diagonal entry $4$ then forces exactly two fixed points. \qed
+\end{proof}
+
+The involution $x\mapsto x^{-h}$ has $h+2$ fixed points, namely $0$ and the solutions of $x^{h+1}=1$. So Theorem~\ref{thm:inv} shows that it attains $\sqrt {|G|}+2$ at every even dimension with $h\ge4$.
+
+\subsection{What remains open in even dimension}
+The open gap in ${|G|}^2\sigma^2$ lies between ${|G|}+4\sqrt2$ and ${|G|}+4\sqrt {|G|}+4$. Four observations indicate what a proof of a lower bound of order $\sqrt {|G|}$ must use. They are evidence and partial results, not proofs of such a bound.
+\begin{itemize}
+  \item \emph{The Gram matrix alone is not sufficient.} The proofs of Theorems~\ref{thm:parity}--\ref{thm:stare} use only the Gram matrix, integrality and congruences. Integer matrices with these properties reach ${|G|}+O(1)$ (Theorem~\ref{thm:gap} and the search after it).
+  \item \emph{The group structure of the outputs is necessary.} The input pairs with a fixed output difference form a perfect matching, and these matchings form a $1$-factorization of the complete graph $K_{|G|}$. A SAT solver found a $1$-factorization of $K_{16}$ whose associated table satisfies $\st$, so ${|G|}\sigma=\sqrt {|G|}$ at $n=4$. In this $1$-factorization, no two matchings form $4$-cycles, unlike the matchings of a permutation. So every proof of a bound above $\sqrt {|G|}$ must use the group structure of the outputs.
+  \item \emph{The ladder.} Under $\ste$, let $T$ be the symmetric part of $RH^{\mathsf T}$ and let $\tau=\operatorname{tr}\bigl((HR^{\mathsf T})^2\bigr)$. The trace inequality $\operatorname{tr}\bigl((T+\sqrt {|G|})(\gamma-T)\bigr)\ge0$ gives ${|G|}^2\sigma^2\ge {|G|}+2\sqrt {|G|}+4-2K$ when $\tau\ge-K{|G|}\sqrt {|G|}$. For inversion, $\tau=({|G|}-1)\mathrm{Kl}(1)$, where $\mathrm{Kl}$ is the Kloosterman sum, and the Weil bound gives ${|G|}\sigma\ge\sqrt {|G|}+1-O({|G|}^{-1/2})$ from $\tau$ alone. Higher rungs with polynomial test matrices would reach $\sqrt {|G|}+2\cos(\pi/(2K+1))$ if the short closed walks are unbiased.
+  \item \emph{The canonical defect.} After a translation ensuring $P(0)=0$, every permutation has the defect $2\Pi$ with $\Pi(a,b)=[b=P(a)]$, coming from the inputs $\{0,a\}$. Let $S_c$ be the symmetric part of $(D-J-2\Pi_c)\Pi_c^{\mathsf T}$ for the translate with base point $c$. Then ${|G|}\sigma\ge2+\lmax(S_c)$ on $\mathcal E$. We conjecture that some $c$ has $\lmax(S_c)\ge\sqrt {|G|}$ in even dimension. Inversion attains equality at $c=0$. All random and simulated-annealing samples at $n=4,6$ agree with the conjecture.
+\end{itemize}
+
+%=====================================================================
+\section{Spectral Uniformity Versus the Actual Distance}\label{sec:beyond}
+%=====================================================================
+
+Theorem~\ref{thm:reduction} uses $\sigma$ because it gives a bound at every round with a constant independent of $P$. But the actual distance decays at the rate $\rho\le\sigma$. This section shows that the two rates can rank permutations differently.
+
+\subsection{A lower bound for every permutation}
+
+\begin{theorem}[Granularity bound]\label{thm:round}
+  Let ${|G|}\ge3$. For every permutation, every $r\ge0$ and every input pair, the distance after $r+1$ rounds is at least $1/(2{|G|}^r)$. Hence $\rho(P)\ge1/{|G|}$.
+\end{theorem}
+
+\begin{proof}
+  Since $\delta_aM^r=\delta_aD^r/{|G|}^r$ and $D$ is an integer matrix, $(\delta_aM^r)(b)=k_b/{|G|}^r$ for integers $k_b$. Since $\gcd({|G|}-1,{|G|})=1$ and ${|G|}-1\ge2$, the integer ${|G|}-1$ does not divide ${|G|}^r$, so $k_b({|G|}-1)-{|G|}^r\ne0$. Hence
+  \begin{align*}
+    \Bigl|\frac{k_b}{{|G|}^r}-\frac1{{|G|}-1}\Bigr|=\frac{|k_b({|G|}-1)-{|G|}^r|}{({|G|}-1){|G|}^r}\ \ge\ \frac1{({|G|}-1){|G|}^r},
+  \end{align*}
+  and
+  \begin{align*}
+    \TV(\delta_aM^r,u)=\frac12\sum_{b\in G^*}\Bigl|\frac{k_b}{{|G|}^r}-\frac1{{|G|}-1}\Bigr|\ \ge\ \frac12\cdot\frac{{|G|}-1}{({|G|}-1){|G|}^r}=\frac1{2{|G|}^r}.
+  \end{align*}
+  Taking $r$-th roots and letting $r\to\infty$ gives $\rho(P)\ge1/{|G|}$. \qed
+\end{proof}
+
+A sharper count using the pairs $\{z,z+a\}$ gives $\rho\ge2/{|G|}$ \cite{XPM}. So $\rho$ can lie anywhere between about $2/{|G|}$ and $\sigma$. Under $\st$, $\rho=\sigma={|G|}^{-1/2}$ (Corollary~\ref{cor:collision}).
+
+\subsection{A reversal at seven bits}
+Work in $\F_{128}=\F_2[T]/(T^7+T+1)$, and compare the cube map with the Kasami map $x^{57}$. Both are APN. For $x^{57}$, the intersections $|S_1\cap cS_1|$ take the values $28$, $32$ and $36$ \cite{XPM}. So $x^{57}$ does not satisfy $\st$, and Theorem~\ref{thm:gap} gives $128^2\sigma(x^{57})^2\ge128+4\sqrt2$. We write $\varepsilon_{r+1}(d)$ for the distance of $x^d$.
+
+\begin{theorem}[All-round comparison]\label{thm:alltimes}
+  For each of the two maps, every input pair gives the same distance. The distances are equal after one and two rounds. For every $r\ge2$, $\varepsilon_{r+1}(57)<\varepsilon_{r+1}(3)$. The ratio $B_r=\varepsilon_{r+1}(57)/\varepsilon_{r+1}(3)$ satisfies $B_{r+18}=(11311/131072)\,B_r$.
+\end{theorem}
+
+\begin{proof}[sketch]
+  Write the nonzero differences as $g^a$ with the primitive element $g=T$. For a power map $x^d$, the difference following $g^a$ is uniform on the exponents $da+s$, $s\in L_d$, where $L_d$ is the set of exponents of $S_1$. So the Markov chain of differences is an affine random walk on $\mathbb Z/127$. The initial difference only shifts the final exponent, so all initial differences give the same distance. An integer recursion for the path counts shows that
+  \[
+    M_d^{18}=(1-c_d)\,\Pi+c_d\,Q,\qquad c_3=2^{-63},\quad c_{57}=11311\cdot2^{-80},
+  \]
+  where $\Pi=\one^{\mathsf T}u$ is the projection onto the stationary distribution and $Q$ is the permutation $a\mapsto4a$ of exponents. For every distribution $\mu$, using $\mu\Pi=u$ and $uQ=u$,
+  \begin{align*}
+    \mu M_d^{18}-u=(1-c_d)u+c_d\,\mu Q-u=c_d\,(\mu-u)Q,
+  \end{align*}
+  and since $Q$ is a permutation,
+  \begin{align*}
+    \varepsilon_{r+19}(d)=c_d\,\varepsilon_{r+1}(d),\qquad
+    B_{r+18}=\frac{c_{57}}{c_3}\,B_r=\frac{11311\cdot2^{-80}}{2^{-63}}\,B_r=\frac{11311}{131072}\,B_r .
+  \end{align*}
+  It remains to compare the first 18 steps. Exact path counts give the ratio $1$ for $r\le1$, at most $1891/1895$ for $r=2,3$, at most $4/5$ for $4\le r\le8$, and at most $9/25$ for $9\le r\le17$. \qed
+\end{proof}
+
+\begin{corollary}[Comparison with all optimal maps]\label{cor:allstar}
+  Let $P$ be any permutation of $\F_2^7$ that satisfies $\st$. For every input pair and every number of rounds $r+1\ge17$, the distance of $x^{57}$ is strictly smaller than that of $P$.
+\end{corollary}
+
+\begin{proof}[sketch]
+  For a vector $v$ with coordinate sum $0$, write $v=v^+-v^-$ with $\|v^+\|_1=\|v^-\|_1=\TV$. Then
+  \begin{align*}
+    \|v\|_2^2=\|v^+\|_2^2+\|v^-\|_2^2\le\|v^+\|_1^2+\|v^-\|_1^2=2\TV^2 .
+  \end{align*}
+  The exact collision law (Corollary~\ref{cor:collision}) then gives, for $P$ and every initial difference,
+  \begin{align*}
+    \TV(\delta_aM^r,u)\ \ge\ \sqrt{\frac{\chisq{\delta_aM^r}}{2({|G|}-1)}}=\sqrt{\frac{126}{2\cdot127}}\,128^{-r/2}=\sqrt{\frac{63}{127}}\,128^{-r/2}.
+  \end{align*}
+  For $r\ge18$, write $r=18j+s$ with $j\ge1$ and $0\le s\le17$, so that $B_r=(11311/131072)^jB_s\le11311/131072$. Combining with the bound of Corollary~\ref{cor:collision} for the cube map,
+  \begin{align*}
+    \frac{\varepsilon_{r+1}(57)}{\TV(\delta_aM_P^r,u)}
+    \le B_r\cdot\frac{\frac12\sqrt{126}\cdot128^{-r/2}}{\sqrt{63/127}\cdot128^{-r/2}}
+    =B_r\sqrt{\frac{127}{2}}
+    \le\sqrt{\frac{127}{2}}\cdot\frac{11311}{131072}<1 .
+  \end{align*}
+  The cases $r=16,17$ follow from two exact path counts. \qed
+\end{proof}
+
+\begin{table}[tb]
+  \caption{Exact pairwise total variation distance on $\F_{128}$. The last column is the normalized $\chi^2$-divergence $Z_r$ of $x^{57}$; the value $Z_r=1$ is the value under condition $\st$.}\label{tab:reversal}
+  \centering\small
+  \begin{tabular}{@{}rrlllc@{}}
+    \toprule
+    rounds $r+1$ & steps $r$ & $\varepsilon_{r+1}(3)$ & $\varepsilon_{r+1}(57)$ & ratio        & $Z_r(57)$   \\
+    \midrule
+    2            & 1         & $63/127$               & $63/127$                & $1$          & $1$         \\
+    3            & 2         & $8995/260096$          & $8547/260096$           & $1221/1285$  & $1$         \\
+    4            & 3         & $13265/4161536$        & $13237/4161536$         & $1891/1895$  & $1$         \\
+    5            & 4         & $75628/266338304$      & $58611/266338304$       & $8373/10804$ & $1415/2304$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{The delay in the $\chi^2$-divergence.}
+For $x^{57}$, put
+\[
+  Z_r=\frac{128^r\,\chisq{\delta_1M^r}}{126}.
+\]
+Then $Z_r=1$ for $r\le3$, $Z_4=1415/2304$, and $Z_{r+9}=(11311/131072)Z_r$. The overlaps explain why the first three steps agree with condition $\st$. Write the signed overlap counts as a polynomial $C(X)$ over $\mathbb Z/127$. Its products over the first three shifts by $57$ have zero constant coefficient, so the deviations cancel. From the fourth step on, they need not cancel.
+
+\paragraph{The optimum among APN power maps.}
+The quantity $|\det(M|_{\mathcal E})|$ is invariant under affine equivalence, and its $({|G|}-2)$-th root bounds $\rho$ from below. Using this invariant, the orbit of $x^{57}$ under the Frobenius automorphism and inversion attains the minimum of $\rho$ over all affine-equivalent copies of the APN power maps at $n=7$. There, $\sqrt{128}\,\rho=(11311/131072)^{1/18}=0.872747\ldots$, while $\sqrt{128}\,\rho=1$ for every map satisfying $\st$ \cite{XPM}.
+
+\subsection{Further separations}
+\paragraph{127 bits.} The map $x^{241}$ of $\F_{2^{127}}$ satisfies $\rho<{|G|}^{-1/2}<\sigma$. Here $2^{127}-1$ is a Mersenne prime and $241$ generates its unit group. So all nontrivial characters form a single orbit under the action of the map, and $\rho$ is the geometric mean of the corresponding weights. The APN property fixes the root mean square of the weights at ${|G|}^{-1/2}$. A computation modulo $32$ shows that the weights are not all equal. So the geometric mean is strictly smaller than the root mean square, and the maximum is strictly larger.
+
+\paragraph{Equal spectra, different distances.}
+At $n=6$, two APN permutations $P_A=L_A\circ H$ and $P_B=L_B\circ H$ arise from the same open butterfly $H$ \cite{PUB16} with different linear output maps $L_A,L_B$. Their transition matrices have the same singular values and the same eigenvalues with multiplicities, and $\rho=1/8$ for both. But the transition matrix of $P_B$ has Jordan blocks of size $2$ at eigenvalues of modulus $1/8$. So $\varepsilon_{r+1}(P_A)=\Theta(8^{-r})$ while $\varepsilon_{r+1}(P_B)=\Theta(r\,8^{-r})$. Even the complete spectra do not determine the distance at a finite number of rounds.
+
+\paragraph{Three inputs.}
+For triples of inputs, the same reduction gives a Markov chain on the difference pairs $(x_2+x_1,x_3+x_1)$, and the minimizers change again. At $n=4$, a permutation that does not minimize the second singular value on triples has a smaller SLEM than every permutation that does. At $n=7$, the orbit of $x^{57}$ minimizes the pairwise rate among APN power maps, but inversion minimizes the three-wise rate. An explicit statistic of three outputs detects the difference; its conditional mean under the ideal distribution, given any two outputs, is zero.
+
+\paragraph{Interpretation.}
+The contraction factor $\sigma^2$ gives a guarantee at every round with a constant independent of $P$, and condition $\st$ makes this guarantee exact. But the distance after many rounds depends on how slowly contracting directions are mapped into quickly contracting ones from step to step, that is, on the non-normality of $M$. The quantity $\sigma$ does not see this. Which permutations minimize $\rho$ is open.
+
+%=====================================================================
+\section{Conclusion and Open Questions}
+%=====================================================================
+The pairwise total variation distance of a key-alternating cipher with a fixed round permutation reduces to the Markov chain of differences. The squared second singular value $\sigma^2$ of its transition matrix is at least $1/{|G|}$. Condition $\st$ characterizes equality and has a simple integer test. Every crooked permutation and every APN Gold permutation satisfies it, and the class is strictly larger. The trace argument behind $\st$ also explains its failure in even dimension and its replacement $\ste$.
+
+Four questions remain open.
+\begin{enumerate}
+  \item In even dimension, does a permutation with ${|G|}\sigma<\sqrt {|G|}+2$ exist? Within $\ste$, Theorem~\ref{thm:inv} restricts the involutions that could achieve this.
+  \item Which APN power maps satisfy $\st$? The conjecture of Section~\ref{sec:gold} names the Gold classes and the Kasami classes with $3k\equiv\pm1\pmod n$.
+  \item Which permutations minimize the SLEM $\rho$?
+  \item Does some fixed exponent have $\rho<{|G|}^{-1/2}$ in infinitely many dimensions?
+\end{enumerate}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\appendix
+%=====================================================================
+\section{Formalization}\label{app:lean}
+%=====================================================================
+The companion project uses Lean~4 and mathlib \cite{KA}. In the Lean statements, \code{Contracts P c} says that one step of the Markov chain of differences multiplies the squared $\ell_2$ norm of every mean-zero vector on the nonzero differences by at most $c$. The smallest such $c$ is $\sigma(P)^2$, so the Lean statements use this contraction factor rather than singular values. The Lean proof of the lower bound uses the test vectors $\delta_a-u$ and $\delta_a-\delta_{a'}$ instead of the trace argument of Theorem~\ref{thm:opt}. Some finite checks use \code{native\_decide}, which adds the native compiler to the trusted computing base.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{@{}p{.42\linewidth}p{.54\linewidth}@{}}
+    \toprule
+    Result                                                             & Lean declarations                                                                                                                  \\
+    \midrule
+    Prop.~\ref{prop:reduce} (pair reduction)                           & \code{tv\_pair\_eq}, \code{law\_randomPerm\_pair}                                                                                  \\
+    Thm.~\ref{thm:reduction}, Cor.~\ref{cor:collision}                 & \code{coll\_step}, \code{excess\_coll\_le}, \code{tv\_pair\_le}, \code{excess\_eq\_of\_star}, \code{almost\_pairwise\_independent} \\
+    Thm.~\ref{thm:opt}, (i)$\Leftrightarrow$(ii)$\Leftrightarrow$(iii) & \code{one\_div\_le\_of\_contracts}, \code{contracts\_iff\_star}, \code{gram\_eq\_of\_star}                                         \\
+    Prop.~\ref{prop:crooked}, Thm.~\ref{thm:gold}                      & \code{Crooked.star}, \code{Gold.crooked}, \code{Gold.pairwise\_galoisField}                                                        \\
+    Prop.~\ref{prop:x11} ($x^{11}$ on $\F_{128}$)                      & \code{ExamplesFast.star\_not\_crooked}, \code{not\_crooked\_pow11}                                                                 \\
+    Thm.~\ref{thm:parity}                                              & \code{three\_dvd\_antidiag\_add}, \code{antidiag\_not\_dvd}, \code{exists\_delta\_antidiag}, \code{not\_star\_of\_even}            \\
+    Thm.~\ref{thm:gap}                                                 & \code{contracts\_iff\_delta}, \code{delta\_test}, \code{gap}, \code{even\_gap}                                                     \\
+    Thm.~\ref{thm:even}                                                & \code{Even.frob\_bound}, \code{Even.inv\_optimal}                                                                                  \\
+    Thm.~\ref{thm:stare}                                               & \code{StarEven.contracts}, \code{StarEven.optimal\_iff}, \code{StarEven.le\_of\_contracts}, \code{Even.inv\_starEven}              \\
+    Ladder and first rung                                              & \code{contracts\_iff\_twist}, \code{ladder}, \code{rung}, \code{rung\_of\_twist}                                                   \\
+    Thm.~\ref{thm:round}                                               & \code{tv\_pair\_ge}                                                                                                                \\
+    Thm.~\ref{thm:alltimes} at 3 and 5 rounds; $\chi^2$ at 5 rounds    & \code{Reversal.pow57\_tv\_lt\_cube}, \code{Reversal.pow57\_excess\_lt\_star}                                                       \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The following results have pen-and-paper proofs only, some with finite certificates: form~(iv) of Theorem~\ref{thm:opt}, Proposition~\ref{prop:sign}, Proposition~\ref{prop:rigid}, Theorem~\ref{thm:inv}, the all-round part of Theorem~\ref{thm:alltimes} (certificate \code{SevenBitCertificate.lean}), Corollary~\ref{cor:allstar}, the delay in the $\chi^2$-divergence, the census at 7 bits, the results at 127 and 6 bits, and the results on three inputs.
+
+\end{document}
+
