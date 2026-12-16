@@ -13,6 +13,72 @@ outputs are within statistical distance `ε` of the outputs of a uniform random 
 The method is the difference chain. The difference of two blocks changes from one round to the
 next as a Markov chain. Its kernel is the difference table of `P`, divided by `N = |G|`.
 
+## The fast mixing theorem
+
+The [paper](docs/main.pdf) and its [source](docs/main.tex) give the construction for
+all sufficiently large widths. The formalization chooses the tag permutation, the extra
+bit in odd dimension, the data map and the offset. The choice at each width is independent
+of the input pair and round count.
+
+| Lean entry point | Result |
+|---|---|
+| [`Fast.odd_tags`](KeyAlternating/FastOdd.lean) | All eleven sign estimates and the excluded gap, with a bound on the number of changed sites |
+| [`Fast.eventually_even`](KeyAlternating/EvenWidths.lean) and [`Fast.eventually_odd`](KeyAlternating/OddWidths.lean) | The permutation formula, a one-step norm of one, a decay rate bound and a bound on statistical distance at every positive step |
+| [`Fast.field_even` and `Fast.field_odd`](KeyAlternating/FieldWidths.lean) | Comparisons on a common field, with minimization quantified over the relevant class of permutations |
+| [`Fast.rounds_even` and `Fast.rounds_odd`](KeyAlternating/RoundComparison.lean) | The worst pair beats the best pair for each minimizing power from round 26 in even dimension, and for each unrestricted minimizer from round 47 in odd dimension |
+
+Here `poweredNorm P k` is the Euclidean operator norm after `k` difference steps,
+`worst P k` is the largest statistical distance over nonzero starts, and `rate P` is the
+decay rate. The [norm comparison](KeyAlternating/NormRate.lean) shows that
+the two sequences have the same limiting root. One difference step corresponds to two
+cipher rounds, and in general step `k` corresponds to round `k + 1`.
+
+## Companion results
+
+The library also covers parts of the companion paper on spectral uniformity.
+
+- [Quadratic APN permutations](KeyAlternating/Quadratic.lean) satisfy (★).
+  [Inverse cubing](KeyAlternating/InverseCube.lean) satisfies (★) without being crooked
+  in every odd dimension at least five. [Exact power laws](KeyAlternating/StarPowers.lean)
+  give the decay rate at every nonzero start.
+- The [subfield test](KeyAlternating/PowerRate.lean) applies to permutations commuting with
+  the half-width Frobenius. The [trace bound](KeyAlternating/TraceBounds.lean) yields a
+  [worst-start comparison](KeyAlternating/EvenWindow.lean) against every one-step minimizer
+  from step 25 through `2^m / 4` at sufficiently large even widths `2m`.
+- [Editing inversion](KeyAlternating/NearInvolution.lean) gives a near-minimizing involution
+  at each width `n ≥ 10`. [`Fast.all_widths`](KeyAlternating/AllWidths.lean) pairs it with
+  the repeated multiplier. At sufficiently large widths the involution wins at step one.
+  From step 109 the repeated multiplier wins by a factor of at least `N · 2^k` in both
+  statistical distance and powered norm.
+- For the separate sparse-edit construction,
+  [`Even.reversal_of_estimates`](KeyAlternating/Comparators.lean) proves the comparison
+  by step `4n²` from a large difference count and an upper bound on every powered norm.
+  The existence of a permutation with both estimates and the prescribed one-step norm
+  remains open in Lean.
+
+### The homogeneous two-word family
+
+[The two-word rule](KeyAlternating/Homogeneous.lean) is a permutation. It commutes with
+scaling up to a power, has one-step norm one, and has a large error after one step.
+For odd word sizes of at least three bits, the
+[inverse-square choice](KeyAlternating/InverseSquare.lean) works.
+For all sufficiently large word sizes [`Homogeneous.word_family`](KeyAlternating/WordParameters.lean)
+chooses an exponent and a nonzero constant giving a unique root. The proof that the degree
+grows more slowly than any positive power of the field size uses a
+[prime divisor of the word size](KeyAlternating/WordIndex.lean). The proof of the
+[singleton fiber](KeyAlternating/SingletonFiber.lean) sums the slopes from one point.
+
+The [direction chain](KeyAlternating/DirectionChain.lean) gives the exact expectation of
+every centered test of direction after any number of steps.
+[Testing one direction](KeyAlternating/DirectionTest.lean)
+gives a lower bound on statistical distance. Lean verifies the
+[first four return terms](KeyAlternating/DirectionReturns.lean), the
+[collision count](KeyAlternating/FiberEnergy.lean),
+and the [curve-count identity and moment bounds](KeyAlternating/ReturnMoments.lean).
+The [coefficient choice](KeyAlternating/ChooseCoefficient.lean) still assumes upper
+bounds on the two- and three-return sums. The character-sum estimates, the long-run
+decay profile, and the crossover asymptotics remain to be formalized.
+
 ## Results in Lean
 
 The library proves these statements. Results 1 to 4 and 8 hold for each finite abelian group,
@@ -74,8 +140,7 @@ about the blocks through a base point (Conjecture 21). They also show that the t
 question about symmetric designs (Proposition 22). These parts are on paper only.
 
 The library has no `sorry`. The main theorems use only the standard axioms. The examples of
-results 7 and 10 also trust the Lean compiler. A full build takes about 4 minutes after
-`lake exe cache get`.
+results 7 and 10 also trust the Lean compiler.
 
 ## Prior work
 

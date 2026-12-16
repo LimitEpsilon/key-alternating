@@ -1,5 +1,6 @@
 import KeyAlternating.Family
 import KeyAlternating.Threshold
+import KeyAlternating.RepeatedTV
 
 /-!
 # The construction from the tag and bit
@@ -54,13 +55,29 @@ lemma select_family {m : ℕ} (main : (Fin m → ℝ) → (Fin m → ℝ))
     (orthogonal_half hK hn e ha hne) hs hsq (by linarith) sel b).trans ?_
   nlinarith
 
+/-- A witness for the displayed permutation formula, including the nonzero multiplier tag. -/
+def IsRepeated (R : Equiv.Perm (K × K × I)) : Prop :=
+  ∃ (U : Equiv.Perm K) (v : K → I) (A : K ≃+ K) (a : K) (ha : a ≠ 0) (c : K)
+    (L : (K × K × I) ≃+ (K × K × I)), R = repeated U v A ha c L
+
+/-- A change in the data word alone gives a large statistical distance after one step. -/
+theorem IsRepeated.worst_one {R : Equiv.Perm (K × K × I)} (h : IsRepeated R) :
+    1 - 1/r ≤ worst R 1 := by
+  obtain ⟨U,v,A,a,ha,c,L,rfl⟩ := h
+  exact repeated_worst_one U v A ha c L
+
+lemma family_repeated (k : K) (B : K ≃+ K) : IsRepeated (P k B).P :=
+  ⟨F,g,transposeMap (traceDual hK hn) B,a,ha,transposeMap (traceDual hK hn) B k,
+    transposeMap (pairDual (traceDual hK hn) (pairDual (traceDual hK hn) d))
+      (masks (traceDual hK hn e) e bit he),rfl⟩
+
 include he
 /-- The even construction needs one Walsh sum close to the square root of the word count. -/
-theorem construct_even (hl : Fintype.card I = 1) (hn' : 2 ≤ n)
+theorem construct_even_repeated (hl : Fintype.card I = 1) (hn' : 2 ≤ n)
     (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D) (large : s+D < r-4)
     (sites : Changes hK d F g s L) (entry : |tagAmplitude hK d F g 0 e e - s| ≤ D) :
     let B := jointConstant 2 I L D
-    ∃ R : Equiv.Perm (K × K × I), (∀ c, Contracts R c → 1 ≤ c) ∧
+    ∃ R : Equiv.Perm (K × K × I), IsRepeated R ∧ (∀ c, Contracts R c → 1 ≤ c) ∧
       Tracks R evenMap (Update.constant B) (16*B) r s 1 := by
   have small : |tagCorrelation ℓ F| < r-4 := by
     rw [← amplitude_zero hK hn d F g e, abs_lt]
@@ -77,15 +94,16 @@ theorem construct_even (hl : Fintype.card I = 1) (hn' : 2 ≤ n)
     even_add hn' hs hsq hc h₁ sel (fun C _ h =>
       components_even hK hn d F g e bit C hl he hs hsq hc sites entry (hA.trans h))
   have ord := family_order hK hn d hd F g e bit he ha h₁ h₂ flip k B
-  exact ⟨_,fun _ => family_factor hK hn d hd F g e bit he ha k B,
+  exact ⟨_,family_repeated hK hn d hd F g e bit he ha k B,
+    fun _ => family_factor hK hn d hd F g e bit he ha k B,
     concrete_even hK d F g ℓ e bit s _ hs hsq hl he ord rfl hb⟩
 
 /-- The bit channel in odd dimension uses the additional sign sums and autocorrelations. -/
-theorem construct_odd (hl : Fintype.card I = 2) (hbit : bit ≠ 0) (hn' : 2 ≤ n)
+theorem construct_odd_repeated (hl : Fintype.card I = 2) (hbit : bit ≠ 0) (hn' : 2 ≤ n)
     (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D) (large : s+D < r-4)
     (sites : Changes hK d F g s L) (t : OddTargets hK d F g e bit s D) :
     let B := jointConstant 6 I L D
-    ∃ R : Equiv.Perm (K × K × I), (∀ c, Contracts R c → 1 ≤ c) ∧
+    ∃ R : Equiv.Perm (K × K × I), IsRepeated R ∧ (∀ c, Contracts R c → 1 ≤ c) ∧
       Tracks R oddMap (Update.constant B) (16*B) r s 2 := by
   have small : |tagCorrelation ℓ F| < r-4 := by
     rw [← amplitude_zero hK hn d F g e, abs_lt]
@@ -100,7 +118,29 @@ theorem construct_odd (hl : Fintype.card I = 2) (hbit : bit ≠ 0) (hn' : 2 ≤ 
     odd_add hn' hs hsq hc h₁ sel (fun C _ h =>
       components_odd hK hn d F g e bit C hl hbit he hs hsq hc sites t ((le_max_left _ _).trans h))
   have ord := family_order hK hn d hd F g e bit he ha h₁ h₂ flip k B
-  exact ⟨_,fun _ => family_factor hK hn d hd F g e bit he ha k B,
+  exact ⟨_,family_repeated hK hn d hd F g e bit he ha k B,
+    fun _ => family_factor hK hn d hd F g e bit he ha k B,
     concrete_odd hK d F g ℓ e bit s _ hs hsq hl he ord rfl hb⟩
+
+/-- The even construction gives estimates along the orbit of every nonzero difference. -/
+theorem construct_even (hl : Fintype.card I = 1) (hn' : 2 ≤ n)
+    (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D) (large : s+D < r-4)
+    (sites : Changes hK d F g s L) (entry : |tagAmplitude hK d F g 0 e e - s| ≤ D) :
+    let B := jointConstant 2 I L D
+    ∃ R : Equiv.Perm (K × K × I), (∀ c, Contracts R c → 1 ≤ c) ∧
+      Tracks R evenMap (Update.constant B) (16*B) r s 1 := by
+  obtain ⟨R,_,rest⟩ := construct_even_repeated hK hn d F g e he hl hn' hs hsq hc large sites entry
+  exact ⟨R,rest⟩
+
+/-- The odd construction gives the corresponding estimates with the extra bit. -/
+theorem construct_odd (hl : Fintype.card I = 2) (hbit : bit ≠ 0) (hn' : 2 ≤ n)
+    (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D) (large : s+D < r-4)
+    (sites : Changes hK d F g s L) (t : OddTargets hK d F g e bit s D) :
+    let B := jointConstant 6 I L D
+    ∃ R : Equiv.Perm (K × K × I), (∀ c, Contracts R c → 1 ≤ c) ∧
+      Tracks R oddMap (Update.constant B) (16*B) r s 2 := by
+  obtain ⟨R,_,rest⟩ :=
+    construct_odd_repeated hK hn d F g e bit he hl hbit hn' hs hsq hc large sites t
+  exact ⟨R,rest⟩
 
 end KeyAlternating.Fast

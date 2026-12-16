@@ -2,7 +2,7 @@ import KeyAlternating.Radius
 import KeyAlternating.InversePair
 
 /-!
-# The decay rate of power permutations in even dimension
+# The decay rate of Frobenius-commuting permutations in even dimension
 
 The subfield determines a test for the statistical distance. Equality in the bound
 on the one-step factor makes the centered test an eigenvector of the kernel.
@@ -44,14 +44,15 @@ lemma saturated_test (P : Equiv.Perm V) {q : ℝ} (hq : 0 < q) (hc : Contracts P
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp
     ((sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).mp zero a (mem_univ _)))
 
-/-- The subfield test has value 1 on the subfield and 0 elsewhere before centering. -/
-theorem test_lower (P : Equiv.Perm V) (S : Finset V) {p q : ℝ} (hq : 0 < q)
+/-- When the centered indicator saturates the contraction bound, the test
+gives a lower bound from every nonzero start, inside or outside the event. -/
+theorem test_lower_all (P : Equiv.Perm V) (S : Finset V) {p q : ℝ} (hq : 0 < q)
     (hc : Contracts P (q ^ 2)) (hN : 1 < (Fintype.card V : ℝ))
     (mean : ∑ b, unifNZ V b * (if b ∈ S then 1 else 0) = p)
     (hrow : ∀ a ∈ S, a ≠ 0 →
       q * (1-p) + p ≤ ∑ b, kernel P a b * (if b ∈ S then 1 else 0))
-    {a : V} (ha : a ≠ 0) (has : a ∈ S) (k : ℕ) :
-    (1-p) * q ^ k ≤ tv (diffLaw P k a) (unifNZ V) := by
+    {a : V} (ha : a ≠ 0) (k : ℕ) :
+    |(if a ∈ S then 1 else 0) - p| * q ^ k ≤ tv (diffLaw P k a) (unifNZ V) := by
   let t (b : V) : ℝ := if b ∈ S then 1 else 0
   let f (b : V) := if b = 0 then 0 else t b - p
   let g (x : V) := ∑ b, kernel P x b * f b
@@ -88,9 +89,9 @@ theorem test_lower (P : Equiv.Perm V) (S : Finset V) {p q : ℝ} (hq : 0 < q)
     rw [center _ (kernel_zero_right P hx0) (sum_law _), le_sub_iff_add_le]
     simpa [f, t, hx0, hxs] using hrow x hxs hx0
   have eig := saturated_test P hq hc f g g0 gs (fun _ => rfl) ht
-  have eval (i : ℕ) : ∑ b, diffLaw P i a b * f b = (1-p) * q ^ i := by
+  have eval (i : ℕ) : ∑ b, diffLaw P i a b * f b = (t a - p) * q ^ i := by
     induction i with
-    | zero => simp [diffLaw, ite_mul]; simp [f, t, ha, has]
+    | zero => simp [diffLaw, ite_mul]; simp [f, ha]
     | succ i ih =>
       simp only [diffLaw, sum_mul, mul_assoc]
       rw [sum_comm]
@@ -101,16 +102,35 @@ theorem test_lower (P : Equiv.Perm V) (S : Finset V) {p q : ℝ} (hq : 0 < q)
   let μ := diffLaw P k a
   have hs : ∑ b, (μ b - unifNZ V b) = 0 := by
     rw [sum_sub_distrib, sum_diffLaw, sum_uniform hN, sub_self]
-  rw [← eval, center _ (diffLaw_zero_of_ne P k ha) (sum_diffLaw P _ a), ← mean]
-  change (∑ b, μ b * t b) - ∑ b, unifNZ V b * t b ≤ _
+  change |t a - p| * q ^ k ≤ _
+  rw [← abs_of_pos (pow_pos hq k), ← abs_mul, ← eval,
+    center _ (diffLaw_zero_of_ne P k ha) (sum_diffLaw P _ a), ← mean]
+  change |(∑ b, μ b * t b) - ∑ b, unifNZ V b * t b| ≤ _
   rw [← sum_sub_distrib, tv]
-  have e := sum_le_sum (s := univ) (fun b _ => show
-      2 * (μ b * t b - unifNZ V b * t b) - (μ b - unifNZ V b) ≤ |μ b - unifNZ V b| by
+  have point (b : V) :
+      |2 * (μ b * t b - unifNZ V b * t b) - (μ b - unifNZ V b)| = |μ b - unifNZ V b| := by
     unfold t
-    split_ifs <;> linarith [le_abs_self (μ b - unifNZ V b), neg_le_abs (μ b - unifNZ V b)])
-  rw [sum_sub_distrib, ← mul_sum, hs] at e
+    split_ifs
+    · simp only [mul_one, two_mul, add_sub_cancel_right]
+    · simp only [mul_zero, sub_self, zero_sub, abs_neg]
+  have e := abs_sum_le_sum_abs
+    (fun b => 2 * (μ b * t b - unifNZ V b * t b) - (μ b - unifNZ V b)) univ
+  rw [sum_sub_distrib, ← mul_sum, hs, sub_zero, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)] at e
+  simp only [point] at e
   change _ ≤ 1 / 2 * ∑ b, |μ b - unifNZ V b|
   linarith
+
+/-- On the event, the centered test takes the value 1−p. -/
+theorem test_lower (P : Equiv.Perm V) (S : Finset V) {p q : ℝ} (hq : 0 < q)
+    (hc : Contracts P (q ^ 2)) (hN : 1 < (Fintype.card V : ℝ))
+    (mean : ∑ b, unifNZ V b * (if b ∈ S then 1 else 0) = p)
+    (hrow : ∀ a ∈ S, a ≠ 0 →
+      q * (1-p) + p ≤ ∑ b, kernel P a b * (if b ∈ S then 1 else 0))
+    {a : V} (ha : a ≠ 0) (has : a ∈ S) (k : ℕ) :
+    (1-p) * q ^ k ≤ tv (diffLaw P k a) (unifNZ V) := by
+  have h := test_lower_all P S hq hc hN mean hrow ha k
+  rw [ite_eq_left has] at h
+  exact (mul_le_mul_of_nonneg_right (le_abs_self _) (pow_nonneg hq.le k)).trans h
 
 /-- A one-step factor bounds the decay rate. -/
 theorem rate_le_of_contracts (P : Equiv.Perm V) {q : ℝ} (hq : 0 ≤ q)
@@ -178,19 +198,18 @@ lemma power_tv (P : Equiv.Perm K) {d : ℕ} (hd : ∀ x, P x = x ^ d)
   rw [← Equiv.sum_comp (Equiv.mulLeft₀ c hc)]
   simp [h, unifNZ, hc]
 
-/-- Every minimizing power has a lower bound on the statistical distance from each start. -/
-theorem power_tv_lower {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
-    (P : Equiv.Perm K) {d : ℕ} (hd : ∀ x, P x = x ^ d)
+/-- The subfield test distinguishes starts inside the subfield from starts outside it. -/
+theorem frob_tv_test {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
+    (P : Equiv.Perm K) (hP : ∀ x, P (x ^ 2 ^ m) = P x ^ 2 ^ m)
     (hc : Contracts P ((((2 : ℝ)^m + 2) / Fintype.card K) ^ 2))
     {a : K} (ha : a ≠ 0) (k : ℕ) :
-    (1 - 1 / ((2 : ℝ)^m + 1)) * (((2 : ℝ)^m + 2) / Fintype.card K) ^ k ≤
+    |(if a ∈ fix m then 1 else 0) - 1 / ((2 : ℝ)^m + 1)| *
+      (((2 : ℝ)^m + 2) / Fintype.card K) ^ k ≤
       tv (diffLaw P k a) (unifNZ K) := by
   have hr : 1 < (2 : ℝ)^m := one_lt_pow₀ (by norm_num) (by omega)
   have hn : (Fintype.card K : ℝ) = ((2 : ℝ)^m)^2 := by rw [hK, pow_mul']; push_cast; rfl
   have hN : 1 < (Fintype.card K : ℝ) := by rw [hn]; nlinarith
-  rw [power_tv P hd ha]
-  refine test_lower P (fix m) (by positivity) hc hN ?_ ?_ one_ne_zero
-    (mem_fix.mpr (by simp)) k
+  refine test_lower_all P (fix m) (by positivity) hc hN ?_ ?_ ha k
   · simp only [mul_ite, mul_one, mul_zero, sum_ite_mem, univ_inter]
     rw [← sum_erase (a := 0) _ (by simp [unifNZ])]
     rw [sum_congr rfl (fun x hx => show unifNZ K x = 1 / ((Fintype.card K : ℝ)-1)
@@ -201,7 +220,7 @@ theorem power_tv_lower {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m
     have : 0 < (2 : ℝ)^m - 1 := by linarith
     field_simp
   · intro x hx hx0
-    have count := count_ge hK P (fun y => by rw [hd, hd]; ring) hx hx0
+    have count := count_ge hK P hP hx hx0
     unfold kernel
     rw [sum_law_mul, sum_boole]
     have lower : (2 : ℝ) * 2^m ≤ #{z | P (z+x) - P z ∈ fix m} := by exact_mod_cast count
@@ -210,9 +229,40 @@ theorem power_tv_lower {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m
     field_simp
     ring
 
-/-- A minimizing power in even dimension has decay rate equal to its one-step norm. -/
-theorem power_rate {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
+/-- Every permutation commuting with the subfield Frobenius and attaining
+its norm bound has a common distance lower bound from all nonzero starts. -/
+theorem frob_tv_lower {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
+    (P : Equiv.Perm K) (hP : ∀ x, P (x ^ 2 ^ m) = P x ^ 2 ^ m)
+    (hc : Contracts P ((((2 : ℝ)^m + 2) / Fintype.card K) ^ 2))
+    {a : K} (ha : a ≠ 0) (k : ℕ) :
+    (((2 : ℝ)^m + 2) / Fintype.card K) ^ k / (2^m + 1) ≤
+      tv (diffLaw P k a) (unifNZ K) := by
+  have hr : 1 < (2 : ℝ)^m := one_lt_pow₀ (by norm_num) (by omega)
+  refine le_trans ?_ (frob_tv_test hK hm P hP hc ha k)
+  rw [← mul_one_div, mul_comm (_ ^ k)]
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  split_ifs
+  · refine le_trans ?_ (le_abs_self _)
+    rw [le_sub_iff_add_le, ← add_div, div_le_iff₀ (by positivity)]
+    linarith
+  · rw [zero_sub, abs_neg, abs_of_pos (by positivity)]
+
+/-- Every minimizing power has a lower bound on the statistical distance from each start. -/
+theorem power_tv_lower {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
     (P : Equiv.Perm K) {d : ℕ} (hd : ∀ x, P x = x ^ d)
+    (hc : Contracts P ((((2 : ℝ)^m + 2) / Fintype.card K) ^ 2))
+    {a : K} (ha : a ≠ 0) (k : ℕ) :
+    (1 - 1 / ((2 : ℝ)^m + 1)) * (((2 : ℝ)^m + 2) / Fintype.card K) ^ k ≤
+      tv (diffLaw P k a) (unifNZ K) := by
+  rw [power_tv P hd ha]
+  have h := frob_tv_test hK hm P (fun y => by rw [hd, hd]; ring) hc one_ne_zero k
+  rw [ite_eq_left (show (1 : K) ∈ fix m from mem_fix.mpr (by simp))] at h
+  exact (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)).trans h
+
+/-- For a commuting permutation saturating the Frobenius bound, the rate
+equals the one-step norm. -/
+theorem frob_rate {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
+    (P : Equiv.Perm K) (hP : ∀ x, P (x ^ 2 ^ m) = P x ^ 2 ^ m)
     (hc : Contracts P ((((2 : ℝ)^m + 2) / Fintype.card K) ^ 2)) :
     rate P = ((2 : ℝ)^m + 2) / Fintype.card K := by
   have hN : (2 : ℝ) < Fintype.card K := by
@@ -220,10 +270,17 @@ theorem power_rate {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
     exact_mod_cast (show 2 < (2:ℕ)^(2*m) from
       lt_of_lt_of_le (by decide : 2 < (2:ℕ)^2) (Nat.pow_le_pow_right (by decide) (by omega)))
   apply le_antisymm (rate_le_of_contracts P (by positivity) hc hN)
-  have hp : (0:ℝ) < 1 - 1 / (2^m + 1) := by
-    rw [sub_pos, div_lt_iff₀ (by positivity)]
-    linarith [show (0:ℝ) < 2^m by positivity]
-  exact le_rate P hp (by positivity) one_ne_zero (power_tv_lower hK hm P hd hc one_ne_zero)
+  apply le_rate P (A := 1 / (2^m + 1)) (by positivity) (by positivity) one_ne_zero
+  intro k
+  rw [div_mul_eq_mul_div, one_mul]
+  exact frob_tv_lower hK hm P hP hc one_ne_zero k
+
+/-- A minimizing power in even dimension has decay rate equal to its one-step norm. -/
+theorem power_rate {m : ℕ} (hK : Fintype.card K = 2 ^ (2*m)) (hm : 1 ≤ m)
+    (P : Equiv.Perm K) {d : ℕ} (hd : ∀ x, P x = x ^ d)
+    (hc : Contracts P ((((2 : ℝ)^m + 2) / Fintype.card K) ^ 2)) :
+    rate P = ((2 : ℝ)^m + 2) / Fintype.card K :=
+  frob_rate hK hm P (fun y => by rw [hd, hd]; ring) hc
 
 end Even
 end KeyAlternating
