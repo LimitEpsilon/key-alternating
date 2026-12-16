@@ -20,6 +20,11 @@ all sufficiently large widths. The formalization chooses the tag permutation, th
 bit in odd dimension, the data map and the offset. The choice at each width is independent
 of the input pair and round count.
 
+Start with [`Fast.fast_mixing`](KeyAlternating/AllWidths.lean). One constant works for
+both parities. At each sufficiently large bit width the same public permutation satisfies
+the decay rate bound in terms of the block count, the statistical distance bound at
+every positive step, and the comparisons below.
+
 | Lean entry point | Result |
 |---|---|
 | [`Fast.odd_tags`](KeyAlternating/FastOdd.lean) | All eleven sign estimates and the excluded gap, with a bound on the number of changed sites |
