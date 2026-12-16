@@ -48,7 +48,7 @@
 Block ciphers are widely used in practice due to their uniform structure, which makes them relatively simple to implement.
 In this paper, we study key-alternating ciphers, the class that includes AES, and ask how statistically secure they are when the round keys are independent.\par\endgroup
 
-Concretely, let $G:=\F_2^n$ with $n\ge2$ and write $+$ for XOR. Write $U_S$ for the uniform distribution on a finite nonempty set $S$.
+Concretely, let $G:=\F_2^n$ with $n\ge2$ and write $U_S$ for the uniform distribution on a finite nonempty set $S$.
 A single round of a key-alternating cipher given a fixed public permutation $P$ can be written as:
 \[
   F(x):=K\leftarrow U_G;P(x+K)
@@ -72,30 +72,28 @@ where $U_{\rm pair}$ is the uniform distribution on the ${|G|}({|G|}-1)$ ordered
 Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r}(P)\le\varepsilon$.
 
 We first reduce the problem into tracking the maximum $\TV$ between distributions on $G^*:=G-\{0\}$, the sample space of \emph{nonzero differences} between the inputs to each round \cite{LMM91,LTV21,BLS26}.
-To see why, undo the last $P$ on both outputs.
-The first of the resulting blocks is uniform and independent of their difference, since the last round key is fresh.
-The difference is precisely the difference between the inputs to the last round.
 For a random permutation, the difference follows the uniform distribution $U^*$ on $G^*$.
 For a key-alternating cipher, the difference evolves as a Markov chain with transition matrix $M=D/|G|$, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
 \[
   D(d,d'):=|\{z\in G\mid P(z)+P(z+d)=d'\}|,\qquad d,d'\in G^*.
 \]
+To see why, undo the last $P$ on both outputs and get $(X+K,X'+K)$, where $X$ and $X'$ are the inputs to the last round.
+The first of the resulting blocks is uniform and independent of their difference $(X-X')$, since $K$ is freshly chosen.
 
 Let $\delta_d$ be the point mass at $d$ and $\one$ the all-ones column on $G^*$. Writing $u=\one^{\mathsf T}/|G^*|$ for the uniform row, the mathematical object we want to analyze boils down to
 \[
-  \varepsilon_{r+1}(P)=\max_{d\neq 0}\TV(\delta_d M^r, U^*)=\frac12\max_{d\neq 0}\|\delta_d M^r - u\|_1=\frac12\max_{d\neq 0}\|(\delta_d-u)M^r\|_1,
+  \varepsilon_{r+1}(P)=\max_{d\neq 0}\TV(\delta_d M^r, U^*)=\frac12\max_{d\neq 0}\|\delta_d M^r - u\|_1=\frac12\max_{d\neq 0}\|\delta_d(M^r-\one u)\|_1.
 \]
-where the last equality comes from the fact that $u$ is a left eigenvector of $M$ with eigenvalue 1.
 Write $\Pi=\one u$ for the matrix with every row equal to $u$, and let $T=M-\Pi$ be the mean-centered transition matrix.
 Since $M\Pi=\Pi M=\Pi$, we have $T^r=M^r-\Pi$ for $r\ge1$.
 Thus $2\varepsilon_{r+1}(P)=\|T^r\|_\infty$, the maximum absolute row sum of $T^r$.
 
-Following Beyne, Leander and Sch\"utt (BLS), we write $\sigma(P)$ for the spectral norm of $M$ on the subspace $u^\perp$ of mean-zero vectors.
-They call $|G|\sigma(P)$ the \emph{spectral uniformity} of $P$ \cite{BLS26}.
-Equivalently, $\sigma(P)=\|T\|_2$.
-Since the spectral norm is submultiplicative, $\varepsilon_{r+1}(P)\le\frac12\sqrt{|G|-2}\,\sigma(P)^r$, so a smaller spectral uniformity gives a better guarantee.
-But how much do we lose by bounding $\|T^r\|_2$ by $\|T\|_2^r$?
-In the second part of the paper we study the spectral radius $\rho(P)$ of $T$, the largest absolute value of its eigenvalues. It determines how fast $\varepsilon_{r+1}(P)$ goes to zero when it does.
+The first part of our paper bounds $\|T^r\|_\infty$ by $\sqrt{|G|-2}\|T\|_2^r$ and explores criteria under which $\|T\|_2$ is minimized.
+Following Beyne, Leander and Sch\"utt (BLS), we write $\sigma(P)$ for $\|T\|_2$ and call $|G|\sigma(P)$ the \emph{spectral uniformity} of $P$ \cite{BLS26}.
+However, minimizing spectral uniformity is not the end of the story.
+The second part of our paper is on the \emph{spectral radius} $\rho(P)$ of $T$, the largest modulus of its eigenvalues.
+By Gelfand's formula, it is exactly the asymptotic convergence rate $\lim_{r\to\infty}\varepsilon_{r+1}(P)^{1/r}$.
+We present a general construction that strictly separates the fastest mixing permutation from those that minimize spectral uniformity.
 
 Our paper makes the following contributions:
 \begin{itemize}
@@ -121,8 +119,10 @@ Our paper makes the following contributions:
     In odd dimension, even the worst pair of inputs for our permutation has a smaller $\TV$ than the best pair for any permutation satisfying $\st$ from round 47 on.
     In even dimension, the same holds from round 26 on for any power permutation minimizing spectral uniformity among power permutations.
   \item \textbf{Lean~4 formalization (Appendix~\ref{app:lean}).}
-    We formalize the reduction, the spectral uniformity results, and the characterization of $\rho$ in terms of $\varepsilon_r$.
-    We also formalize the construction and the comparisons for all rounds from the stated thresholds onward.
+    Our results are completely formalized in Lean 4, available at:
+    \begin{center}
+      \url{https://github.com/LimitEpsilon/key-alternating}
+    \end{center}
 \end{itemize}
 
 \paragraph{Related work.}
@@ -136,7 +136,7 @@ Bending and Fon-Der-Flaass described the geometry of the derivatives of crooked 
 Kyureghyan classified the crooked power maps \cite{Kyu07}. Dillon and Dobbertin constructed the related cyclic difference sets \cite{DD04}.
 
 
-\paperpart{Part I. Spectral uniformity}
+\paperpart{Part I. Spectral Uniformity}
 %=====================================================================
 \section{From Statistical Distance to Spectral Uniformity}\label{sec:reduction}
 %=====================================================================
