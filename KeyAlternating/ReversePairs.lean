@@ -49,8 +49,8 @@ lemma reassign_near (A : Tag K) (x y : K) : A.Near (A.reassign x y) 2 := by
   refine ⟨{A.F.symm x,A.F.symm y},(card_insert_le _ _).trans (by simp),?_⟩
   intro z hz
   simp only [mem_insert,mem_singleton,not_or] at hz
-  have h₁ : A.F z ≠ x := mt A.F.eq_symm_apply.mp hz.1
-  have h₂ : A.F z ≠ y := mt A.F.eq_symm_apply.mp hz.2
+  have h₁ : A.F z ≠ x := mt A.F.eq_symm_apply.mpr hz.1
+  have h₂ : A.F z ≠ y := mt A.F.eq_symm_apply.mpr hz.2
   simp [reassign,Equiv.swap_apply_of_ne_of_ne h₁ h₂]
 
 lemma reassign_sign {x y : K} (h : X x = X y) :
@@ -81,11 +81,14 @@ lemma inverse_patterns (i : Fin 3) (d : ℝ) (hd : |d| = 1) :
         if i=j then 8*d else 0 := by
   fin_cases i
   · refine ⟨-1,d,-d,1,1,-1,by norm_num,hd,by rwa [abs_neg],abs_one,abs_one,by norm_num,?_⟩
-    intro j; fin_cases j <;> norm_num [coord] <;> ring
+    intro j; fin_cases j <;> norm_num [coord]
+    ring
   · refine ⟨1,1,-1,-1,d,-d,abs_one,abs_one,by norm_num,by norm_num,hd,by rwa [abs_neg],?_⟩
-    intro j; fin_cases j <;> norm_num [coord] <;> ring
+    intro j; fin_cases j <;> norm_num [coord]
+    ring
   · refine ⟨-1,1,1,1,d,-d,by norm_num,abs_one,abs_one,abs_one,hd,by rwa [abs_neg],?_⟩
-    intro j; fin_cases j <;> norm_num [coord] <;> ring
+    intro j; fin_cases j <;> norm_num [coord]
+    ring
 
 end Tag
 end KeyAlternating.Fast

@@ -22,6 +22,7 @@ import KeyAlternating.ExamplesFast
 import KeyAlternating.Reversal
 import KeyAlternating.Equality
 import KeyAlternating.Radius
+import KeyAlternating.RadiusBounds
 import KeyAlternating.PowerRate
 import KeyAlternating.Multiplier
 import KeyAlternating.Decay
@@ -80,3 +81,12 @@ import KeyAlternating.TagGap
 import KeyAlternating.Tune
 import KeyAlternating.LocalChanges
 import KeyAlternating.AdjustC
+import KeyAlternating.BitGroups
+import KeyAlternating.AdjustBit
+import KeyAlternating.ReversePairs
+import KeyAlternating.AdjustInverse
+import KeyAlternating.OddSigns
+import KeyAlternating.GroupBounds
+import KeyAlternating.ToTargets
+import KeyAlternating.FastOdd
+import KeyAlternating.FastEven
