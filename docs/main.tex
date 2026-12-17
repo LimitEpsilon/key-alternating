@@ -130,7 +130,7 @@ Our paper makes the following contributions:
     The bound is tight when $n$ is odd. Every crooked permutation, i.e., one for which the possible output differences form an affine hyperplane for each $d\ne0$, satisfies $\st$.
     This includes the Gold permutations $x\mapsto x^{2^k+1}$ on $\F_{2^n}$ for odd $n$ and $\gcd(k,n)=1$. We also exhibit a non-crooked permutation satisfying $\st$.
   \item \textbf{A corresponding condition when $n$ is even (Section~\ref{sec:even}).}
-    The trace argument behind $\st$ shows that equality requires the permutation to be almost perfect nonlinear (APN), meaning that every entry of $D$ is zero or two. Moreover, $D-J$, where $J$ is the all-ones matrix, must act on $\one^\perp$ as $\sqrt{|G|}$ times an orthogonal map.
+    The trace argument behind $\st$ shows that equality requires the permutation to be almost perfect nonlinear (APN), meaning that every entry of $D$ is zero or two. Moreover, $D-J$, where $J$ is the all-ones matrix, must act on the space of mean-zero vectors as $\sqrt{|G|}$ times an orthogonal map.
     In even dimension a counting argument modulo~3 rules out $\st$. We ask whether subtracting two from one entry in each row and each column of $D$ can restore this orthogonality.
     This gives condition $\ste$, which we do not prove optimal but which is satisfied by the inverse map.
     We prove that inversion is optimal among power permutations $x\mapsto x^d$ of $\F_{2^n}$, with $|G|\sigma=\sqrt{|G|}+2$.
@@ -202,74 +202,75 @@ Equality holds for constants. The orthogonal decomposition above therefore gives
   Since $\|\delta_a-u\|_2^2=1-1/(N-1)=(N-2)/(N-1)$, taking the maximum over $a$ gives the stated bound by~\eqref{eq:rowdistance}. \qed
 \end{proof}
 
-For each $a\ne0$ the inputs $z$ and $z+a$ give the same derivative, so every $D(a,b)$ is even. Section~\ref{sec:star} uses this parity constraint to derive a sharp lower bound on $\sigma(P)$.
-
 %=====================================================================
 \section{The Sharp Bound in Odd Dimension}\label{sec:star}
 %=====================================================================
 
-In any dimension, the squared length of row $a$ of $T$ is
-\begin{equation}\label{eq:rowlength}
-  \|\delta_a T\|_2^2=\sum_b\left(\frac{D(a,b)}N-\frac1{N-1}\right)^2
-  =\frac1{N^2}\sum_b D(a,b)^2-\frac1{N-1}.
-\end{equation}
-Each entry of $D$ is a nonnegative even integer, so $D(a,b)^2\ge2D(a,b)$, with equality exactly for zero and two. Thus the squared length of each row is at least $2/N-1/(N-1)$. All rows attain this bound precisely when $P$ is \emph{almost perfect nonlinear} (APN), meaning that every entry of $D$ is zero or two.
+How small can $\|T\|_2$ be? Recall that $\|T\|_2$ is the largest of the $N-2$ singular values of $T$ on $\one^\perp$. Its square is at least the average of their squares, with equality precisely when all these singular values are equal. How small can we make this average?
 
-How much does this tell us about $\|T\|_2$? The sum of the squared row lengths is also the sum of the $N-2$ squared singular values of $T$ on $\one^\perp$. The largest of these is at least their average, with equality only if they are all equal. In that case $TT^{\mathsf T}$ is a multiple of $I-\Pi$, so the inner products between different rows are prescribed as well. The identity
-\begin{equation}\label{eq:gram}
- TT^{\mathsf T}=MM^{\mathsf T}-\Pi=\frac1{N^2}DD^{\mathsf T}-\Pi
-\end{equation}
-lets us express these inner products in terms of the DDT. As we show below, a single condition forces the rows to be as short as possible and the singular values on $\one^\perp$ to be equal.
-
-\begin{definition}[Condition $\st$]
-  The permutation $P$ satisfies condition $\st$ if, for all $a,a'\in G^*$,
-  \begin{equation}\tag{$\star$}\label{eq:star}
-    \sum_{b\in G^*}D(a,b)\,D(a',b)\ \le\ N\bigl(1+[a=a']\bigr).
-  \end{equation}
-  Throughout, $[A]$ is one if the statement $A$ holds and zero otherwise.
-\end{definition}
+Since $T$ vanishes on constants, the sum of these squares is the trace of $TT^{\mathsf T}$, which is also the sum of the squared lengths of the rows of $T$. Can we make each row as short as possible and still have all the singular values on $\one^\perp$ equal?
 
 \subsection{Equality in the norm bound}
-For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the image set of the derivative in direction $a$.
+
+For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the set of possible output differences. The inputs $z$ and $z+a$ give the same output difference, so $D(a,b)/2$ counts the pairs $\{z,z+a\}$ giving $b$. For each $b\in S_a$, count the first such pair separately from any additional pairs. Writing $[A]$ for one if $A$ holds and zero otherwise, we obtain
+\[
+  \boxed{D=J+H+2R},\quad
+  H(a,b)=2[b\in S_a]-1,\quad
+  R(a,b)=\max\{D(a,b)/2-1,0\}.
+\]
+Thus the signs of $H$ tell us which output differences are possible, and $R$ counts the additional pairs. A permutation is \emph{almost perfect nonlinear} (APN) if every entry of $D$ is zero or two, i.e., if $R=0$.
+
+What does an additional pair cost us? Since $N\Pi=J+\Pi$, we have $NT+\Pi=H+2R$. Each row of $T$ has mean zero, so it is orthogonal to the corresponding row of $\Pi$. Taking the squared length of row $a$ gives
+\begin{equation}\label{eq:rowlength}
+  N^2\|\delta_a T\|_2^2+\frac1{N-1}
+  =\sum_{b\in G^*}\bigl(H(a,b)+2R(a,b)\bigr)^2\ge N-1.
+\end{equation}
+Indeed, each entry of $H$ is $\pm1$, and we add pairs only where it is $+1$. Thus each additional pair strictly increases the squared row length.
+
+Summing~\eqref{eq:rowlength} over the $N-1$ rows and bounding each squared singular value by $\|T\|_2^2$ gives
+\begin{equation}\label{eq:tracebound}
+  N(N-2)\le N^2\operatorname{tr}(TT^{\mathsf T})\le (N-2)N^2\|T\|_2^2.
+\end{equation}
+Hence $N\|T\|_2\ge\sqrt N$. Equality on the left requires $R=0$. To attain the bound we also need equality on the right, so every singular value on $\one^\perp$ must be $1/\sqrt N$. Since $I-\Pi$ projects onto $\one^\perp$, this means $TT^{\mathsf T}=(I-\Pi)/N$.
+
+When $R=0$, we have $H=NT+\Pi$. Since $T\Pi=0$, the required identity for $T$ then becomes
+\[
+  HH^{\mathsf T}=N^2TT^{\mathsf T}+\Pi=N(I-\Pi)+\Pi=NI-J.
+\]
+This gives a condition entirely in terms of the DDT.
+
+\begin{definition}[Condition $\st$]
+  A permutation $P$ satisfies condition $\st$ if
+  \[
+    HH^{\mathsf T}=NI-J\qquad\text{and}\qquad R=0.
+  \]
+\end{definition}
 
 \begin{theorem}[Sharp bound and equality]\label{thm:opt}
   Every permutation $P$ of $\F_2^n$, $n\ge2$, satisfies $\sigma(P)\ge N^{-1/2}$, that is, $N\sigma(P)\ge\sqrt N$. Equality has the following equivalent characterizations.
   \begin{enumerate}
     \item[(i)] $P$ satisfies condition~$\st$.
     \item[(ii)] $TT^{\mathsf T}=(I-\Pi)/N$, or equivalently $MM^{\mathsf T}=(I+J)/N$.
-    \item[(iii)] $\sigma(P)=N^{-1/2}$.
+    \item[(iii)] For all $a,a'\in G^*$, $\sum_{b\in G^*}D(a,b)D(a',b)\le N(1+[a=a'])$.
     \item[(iv)] $P$ is APN, and $|S_a\cap S_{a'}|=N/4$ for all distinct $a,a'\in G^*$.
   \end{enumerate}
   Under these conditions, one step multiplies the norm of every vector in $\one^\perp$ by exactly $N^{-1/2}$.
 \end{theorem}
 
 \begin{proof}
-  The trace of $TT^{\mathsf T}$ is the sum of the squared row lengths of $T$. Each is at least $2/N-1/(N-1)$ by~\eqref{eq:rowlength}. On the other hand, $TT^{\mathsf T}$ vanishes on constants and each of its $N-2$ eigenvalues on $\one^\perp$ is at most $\sigma(P)^2$. Thus
+  We have proved the bound in~\eqref{eq:tracebound} and seen that equality implies (i). Conversely, under (i) we have $N^2TT^{\mathsf T}=HH^{\mathsf T}-\Pi=N(I-\Pi)$, giving (ii). For $v\in\one^\perp$ this gives
   \[
-    \frac{N-2}{N}
-      =(N-1)\left(\frac2N-\frac1{N-1}\right)
-      \le\operatorname{tr}(TT^{\mathsf T})\le(N-2)\sigma(P)^2,
+    \|vT\|_2^2=vTT^{\mathsf T}v^{\mathsf T}=\frac1N\|v\|_2^2,
   \]
-  which gives the bound.
+  so $\sigma(P)=N^{-1/2}$.
 
-  If $\sigma(P)=N^{-1/2}$, both inequalities are equalities. In particular all $N-2$ eigenvalues of $TT^{\mathsf T}$ on $\one^\perp$ equal $1/N$. Since $I-\Pi$ is the orthogonal projection onto $\one^\perp$, this gives $TT^{\mathsf T}=(I-\Pi)/N$. Conversely, this identity gives
-  \[
-    \|vT\|_2^2=vTT^{\mathsf T}v^{\mathsf T}=\frac1N\|v\|_2^2
-    \qquad(v\in\one^\perp),
-  \]
-  proving the equivalence of (ii) and (iii) and the last assertion.
+  Since $TT^{\mathsf T}=MM^{\mathsf T}-\Pi$, condition (ii) is equivalent to $DD^{\mathsf T}=N(I+J)$. Condition (iii) gives the corresponding entrywise inequality. Both sides have row sums $N^2$, so a strict inequality in any entry is impossible.
 
-  By~\eqref{eq:gram}, the identity in (ii) is equivalent to
-  \[
-    DD^{\mathsf T}=N(I-\Pi)+N^2\Pi=N(I+J).
-  \]
-  Condition~\eqref{eq:star} gives the corresponding entrywise inequality. Both sides have row sums $N^2$, so a strict inequality in any entry is impossible. This proves the equivalence with (i).
-
-  Finally, the diagonal entries of $N(I+J)$ are $2N$. Since $D(a,b)^2\ge 2D(a,b)$, every diagonal entry of $DD^{\mathsf T}$ equals $2N$ exactly when $P$ is APN. In that case $D(a,b)=2[b\in S_a]$, so
+  Finally, under (i) we have $D(a,b)=2[b\in S_a]$, so
   \[
     (DD^{\mathsf T})(a,a')=4|S_a\cap S_{a'}|.
   \]
-  The required off-diagonal entries are therefore equivalent to the intersection sizes in (iv). \qed
+  Thus (ii) gives the intersection sizes in (iv). Conversely, under (iv) each $S_a$ has size $N/2$ since row $a$ sums to $N$. The same formula then gives $DD^{\mathsf T}=N(I+J)$. \qed
 \end{proof}
 
 The trace argument is the same as the one Høholdt and Janwa use for regular incidence matrices \cite{HJ12}. Here no regularity is assumed. For an arbitrary permutation, equality forces the incidence structure in~(iv).
@@ -337,7 +338,7 @@ The intersection sizes in Theorem~\ref{thm:opt}(iv) determine $TT^{\mathsf T}$. 
 \section{Even Dimension}\label{sec:even}
 %=====================================================================
 
-In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N$. What goes wrong for even $n$? By~\eqref{eq:gram}, this identity forces every pair of distinct rows of $D$ to have inner product $N$. In even dimension we get a contradiction already by considering pairs of rows whose indices differ by a fixed $c$.
+In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N$. What goes wrong for even $n$? By Theorem~\ref{thm:opt}(ii), this identity forces every pair of distinct rows of $D$ to have inner product $N$. In even dimension we get a contradiction already by considering pairs of rows whose indices differ by a fixed $c$.
 
 \subsection{The obstruction to equality}\label{sec:parity}
 
@@ -365,24 +366,13 @@ In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N
 
 When $n$ is odd, $N\equiv2\pmod3$, so the same count is consistent with equality. Carlet gives a related obstruction~\cite[Cor.~3.4]{Car18}.
 
-\subsection{Support and multiplicities of the DDT}\label{sec:stare}
+\subsection{Allowing one additional pair per row and column}\label{sec:stare}
 
-How close can we come to the bound in even dimension? Recall that for each $a\ne0$, the inputs $z$ and $z+a$ give the same output difference. For each $b\in S_a$, we count the first such pair separately from any additional pairs. This gives the decomposition
-\[
-  \boxed{D=J+H+2R},\quad
-  H(a,b)=2[b\in S_a]-1,\quad
-  R(a,b)=\max\{D(a,b)/2-1,0\}.
-\]
-Thus the signs of $H$ tell us which output differences are possible, and $R$ counts the additional pairs. Since $vJ=v\Pi=0$ for $v\in\one^\perp$, we have
+How close can we come to the bound in even dimension? Recall from Section~\ref{sec:star} that $D=J+H+2R$, so for $v\in\one^\perp$ we have
 \[
   NvT=vD=vH+2vR.
 \]
-
-The permutation $P$ is APN precisely when $R=0$. In this case $H=D-J$, so the row and column sums of $D$ give $HH^{\mathsf T}=DD^{\mathsf T}-(N+1)J$. By Theorem~\ref{thm:opt}(ii), condition $\st$ therefore amounts to
-\[
-  HH^{\mathsf T}=NI-J\qquad\text{and}\qquad R=0.
-\]
-In even dimension we cannot have both. Can we retain the same orthogonality on $\one^\perp$ while distributing the additional pairs uniformly?
+We cannot have both $HH^{\mathsf T}=NI-J$ and $R=0$. Can we retain the same orthogonality on $\one^\perp$ while distributing the additional pairs uniformly?
 
 Suppose each row and each column of $R$ sums to $t$. Then each row and each column of $H$ sums to $1-2t$. Since $HH^{\mathsf T}=NI-J$ fixes $\one$, we must have $(1-2t)^2=1$. The case $t=0$ gives $\st$, which we have ruled out. This leaves $t=1$. As the entries of $R$ are nonnegative integers, $R$ must be a permutation matrix.
 
@@ -432,19 +422,19 @@ How much do we lose by using the triangle inequality in~\eqref{eq:evenupper}? Fo
 \end{theorem}
 
 \begin{proof}
-  The fixed field of $z\mapsto z^h$ is $\F_h$. Write $H=\F_h^*$ and fix $a\in H$. We claim that the probability of returning to $H$ in one step from $a$ is at least $2/h$.
+  The fixed field of $z\mapsto z^h$ is $\F_h$. Write $B=\F_h^*$ and fix $a\in B$. We claim that the probability of returning to $B$ in one step from $a$ is at least $2/h$.
 
-  Indeed, for each of the $h$ inputs $z\in\F_h$, both $P(z)$ and $P(z+a)$ are fixed by Frobenius, so $D_aP(z)\in H$. We get another $h$ inputs by solving $z+z^h=a$. Indeed, $(z+z^h)^h=z^h+z$, so the sum lies in $\F_h$. Two inputs give the same sum exactly when their difference lies in $\F_h$. Each value attained therefore occurs $h$ times, so all $h$ values occur. Since $a\ne0$, its $h$ preimages lie outside $\F_h$. For each such $z$,
+  Indeed, for each of the $h$ inputs $z\in\F_h$, both $P(z)$ and $P(z+a)$ are fixed by Frobenius, so $D_aP(z)\in B$. We get another $h$ inputs by solving $z+z^h=a$. Indeed, $(z+z^h)^h=z^h+z$, so the sum lies in $\F_h$. Two inputs give the same sum exactly when their difference lies in $\F_h$. Each value attained therefore occurs $h$ times, so all $h$ values occur. Since $a\ne0$, its $h$ preimages lie outside $\F_h$. For each such $z$,
   \[
-    D_aP(z)=P(z^h)+P(z)=P(z)^h+P(z)\in H,
+    D_aP(z)=P(z^h)+P(z)=P(z)^h+P(z)\in B,
   \]
   where injectivity excludes zero. This proves the claim since $2h/N=2/h$.
 
-  Under the uniform distribution the probability of $H$ is $p=(h-1)/(N-1)=1/(h+1)$. Write $\one_S$ for the indicator column of a set $S$. Subtracting the mean from $\one_H$ gives $f=\one_H-p\one\in\one^\perp$. Since $T\one=0$,
+  Under the uniform distribution the probability of $B$ is $p=(h-1)/(N-1)=1/(h+1)$. Write $\one_S$ for the indicator column of a set $S$. Subtracting the mean from $\one_B$ gives $f=\one_B-p\one\in\one^\perp$. Since $T\one=0$,
   \[
-    (Tf)(a)=\sum_{b\in H}M(a,b)-p\ge\frac2h-p\qquad(a\in H).
+    (Tf)(a)=\sum_{b\in B}M(a,b)-p\ge\frac2h-p\qquad(a\in B).
   \]
-  Also $\one^{\mathsf T}T=0$, so $f^{\mathsf T}Tf=\one_H^{\mathsf T}Tf$. Using $\|f\|_2^2=(h-1)(1-p)$ we obtain
+  Also $\one^{\mathsf T}T=0$, so $f^{\mathsf T}Tf=\one_B^{\mathsf T}Tf$. Using $\|f\|_2^2=(h-1)(1-p)$ we obtain
   \[
     \|T\|_2\ge\frac{f^{\mathsf T}Tf}{\|f\|_2^2}
     \ge\frac{2/h-p}{1-p}=\frac{h+2}{N}.
