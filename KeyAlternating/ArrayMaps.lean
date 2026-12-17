@@ -92,7 +92,8 @@ theorem select_system [DecidableEq W] (hn : 2 ≤ n)
     (means : ∀ b, ‖(U).Y (insertWord false b (fun z => if z = 0 then 0 else 1))‖ ≤ A^2)
     (hd : returnConstant W (TestIndex I) I ((A^2)^2) ≤ D)
     (large : ∀ k B, (system hK d F g ℓ e bit s (P k B) main decode encode).Components D (1/s)) :
-    ∃ k B, (system hK d F g ℓ e bit s (P k B) main decode encode).Bounds D (1/s) := by
+    ∃ k B, UsesDataMap B ∧
+      (system hK d F g ℓ e bit s (P k B) main decode encode).Bounds D (1/s) := by
   have ha := base.large
   have hA : A ≤ A^2 := by nlinarith
   let H : Bool → ((W → ℝ) × (TestIndex I → ℝ) →+ DataSpace K I) := fun t =>
@@ -109,9 +110,9 @@ theorem select_system [DecidableEq W] (hn : 2 ≤ n)
     · exact (base.data w).trans (mul_le_mul_of_nonneg_right hA (norm_nonneg _))
     · exact (base.transfer _).trans ((mul_le_mul_of_nonneg_left (base.column w)
         (by positivity : 0 ≤ A)).trans (le_of_eq (by ring)))
-  obtain ⟨k₀,B₀,p⟩ := choose_linear hK (U).Y H hn hs hsq Yb Hb means
+  obtain ⟨k₀,B₀,hB,p⟩ := choose_linear hK (U).Y H hn hs hsq Yb Hb means
   have m := rel k₀ B₀
-  refine ⟨k₀,B₀,large k₀ B₀,fun w => ?_,fun w => ?_⟩
+  refine ⟨k₀,B₀,hB,large k₀ B₀,fun w => ?_,fun w => ?_⟩
   · simp only [system, m.same₁, dataPart_move hK ℓ s C m]
     exact (p false w).trans (mul_le_mul_of_nonneg_right hd (by positivity))
   · simp only [system, m.same₁, transfer_move hK ℓ e bit C m]

@@ -116,10 +116,11 @@ Our paper makes the following contributions:
         O(|G|^{-1/2-1/36}) & \text{when $n$ is odd}.
       \end{cases}
     \]
+    The permutation and its inverse can be specified with $O(n)$ bits. The worst pair has error tending to zero after three rounds for even $n$ and four rounds for odd $n$ (Corollary~\ref{cor:rounds}).
     In odd dimension, even the worst pair of inputs for our permutation has a smaller $\TV$ than the best pair for any permutation satisfying $\st$ from round 47 on.
     In even dimension, the same holds from round 26 on for any power permutation minimizing spectral uniformity among power permutations.
   \item \textbf{Lean~4 formalization (Appendix~\ref{app:lean}).}
-    Our results are completely formalized in Lean 4, available at:
+    Lean~4 verifies the main results, including the elementary construction in Section~\ref{sec:signs}. The formalization is available at
     \begin{center}
       \url{https://github.com/LimitEpsilon/key-alternating}
     \end{center}
@@ -587,13 +588,30 @@ Choose a tag permutation $F$ of $X$, a function $g:X\to I$, invertible $\F_2$-li
 Given the output, undo $L$ and recover $v$ from $F(v)$. Since $d_v\ne0$, we can then recover both $x$ and $b$. The only two tags with the same multiplier are $0$ and $a$.
 
 \begin{theorem}[Fast mixing]\label{thm:fast}
-Every permutation in~\eqref{eq:construction} has $\sigma(P_L)=1$. For every sufficiently large $n$ we can choose the parameters so that, simultaneously for all $k\ge1$,
+Every permutation in~\eqref{eq:construction} has $\sigma(P_L)=1$. For every sufficiently large $n$ we can choose the parameters using $O(n)$ bits of storage so that, simultaneously for all $k\ge1$,
 \begin{equation}\label{eq:fast}
  \varepsilon_{k+1}(P_L)\le C r^{(l+3)/2}\bigl(Cr^{-1-1/(2d)}\bigr)^k,
  \qquad d=\begin{cases}6&n\text{ even},\\9&n\text{ odd}.\end{cases}
 \end{equation}
 Here $C$ is an absolute constant. In particular $\rho(P_L)=O(N^{-1/2-1/(4d)})$.
 \end{theorem}
+
+\begin{corollary}[Finite-round mixing]\label{cor:rounds}
+For the choices giving~\eqref{eq:fast}, the worst pair has error tending to zero first at round three for even $n$ and at round four for odd $n$. We have
+\[
+ \begin{array}{c@{\qquad}c}
+  n\text{ even} & n\text{ odd} \\[2pt]
+  \varepsilon_3=O(N^{-1/12}) & \varepsilon_3\ge 1-\dfrac{r^2/2}{2r^2-1}\\[4pt]
+  \varepsilon_4=O(N^{-5/8}) & \varepsilon_4=O(N^{-1/3}).
+ \end{array}
+\]
+\end{corollary}
+
+\begin{proof}
+Substitute $k=2,3$ in~\eqref{eq:fast} using $N=lr^2$. For the lower bounds, a difference in the data word alone has at most $r-1$ possible outputs after one step, so $\varepsilon_2\ge1-(r-1)/(N-1)$.
+
+In odd dimension take two inputs differing only in the extra bit. Their difference after one step is always $L(0,0,1)$. Write its tag difference as $i$. At the next step, before $L$, the tag and bit differences have at most $r/2$ possible joint values. For $i=0$ they are fixed. Otherwise the starting tags $v$ and $v+i$ give the same value. There are at most $r$ choices for the data difference, so the support has size at most $r^2/2$ out of $2r^2-1$. Proposition~\ref{prop:reduce} gives the stated lower bound. \qed
+\end{proof}
 
 \begin{proof}[one-step norm in Theorem~\ref{thm:fast}]
 Let $U$ consist of the nonzero input differences whose tag difference is zero, and let $V=L(\{0\}\times X\times I)\setminus\{0\}$. The output difference lies in $V$ exactly when the input difference lies in $U$. Thus $M\one_V=\one_U$. The sets have the same size, so for $p=|U|/(N-1)$,
@@ -609,7 +627,7 @@ Consider an input difference $(w,i,b)$ before the application of~\eqref{eq:const
 \[
  (t,Aw+c,b+\eta),\qquad t=F(0)+F(a),\qquad \eta=g(0)+g(a).
 \]
-Thus we know exactly where the dependence on the data word can persist. We use $L$ to make most of this dependence cancel after a bounded number of steps.
+The same argument applies if we replace $d_v$ by $(a/v)^2$ for $v\ne0$. This gives exactly the same difference kernel, since it leaves the multiset of multipliers and the repeated pair unchanged. Thus we know exactly where the dependence on the data word can persist. We use $L$ to make most of this dependence cancel after a bounded number of steps.
 
 To prove the decay bound we first choose the tag permutation and the extra bit. We then compute the action of $rT^{\mathsf T}$ in Walsh coordinates. After one application, a vector with $lr^2$ coordinates can be described by a scalar and three lists of $lr$ entries each. The choice of $L$ leaves only two or six scalar coordinates in the leading recurrence. The corresponding matrices vanish after two or five applications. Two steps before and two steps after this cancellation account for $d=6,9$ in~\eqref{eq:fast}.
 
@@ -623,67 +641,72 @@ Let $\Tr:X\to\F_2$ be the absolute trace on the word field. Put $s=\sqrt r$ and 
 \]
 Thus $\chi$ and $C$ each take both signs equally often, and $\tau\equiv1$ for even $n$. To compare signs at inputs differing by $e$, write $\mathcal A(f)=\sum_x f(x)f(x+e)$. For a tuple of functions we apply $\mathcal A$ to each separately.
 
-For odd $n$ we require $F(x)+F(x+e)\ne e$ for all $x$ and
+For odd $n$ we require at most four $x$ with $F(x)+F(x+e)=e$, with $\tau(x+e)=-\tau(x)$ at each such $x$. We also require
 \begin{align}
  \sum_x(\chi C,\tau,\chi\tau,C\tau,\chi C\tau)(x)
        &= s(1,1,1,1,1)+O(1),\notag\\
  \mathcal A(C,\tau,C\tau)&= s(1,1,1)+O(1),\label{eq:targets}\\
  \mathcal A\bigl((\chi,\tau,\chi\tau)\circ F^{-1}\bigr)
-       &= s(0,-1/2,-1/2)+O(1).\notag
+       &= s(1,1/2,-1/2)+O(1).\notag
 \end{align}
 Here the error is bounded in each entry. For even $n$ we need only $\sum_x\chi(x)C(x)=s+O(1)$. We will see in Lemma~\ref{lem:leading} how the first line determines a few entries of the transition matrix in Walsh coordinates. The other two lines determine how the extra bit affects the corresponding rows and columns.
 
-In both cases we start with a multiple of inversion and change $O(s)$ images. We will use this bound on the number of changes to control the rest of the Walsh matrix.
-
-For even $n$ we start with $F(x)=x^{-1}$, with $F(0)=0$, and choose $e$ by averaging. Put
+\paragraph{Two partners of a tag.}
+Use $z^{-1}=0$ at $z=0$. Write the rule in units of $e$, allowing a permutation $S$ of the words that fixes zero and commutes with $Mz=z+1$. Set
 \[
- S(e)=\sum_j\psi(j^{-1}+e^2j).
+ v=eS(z),\qquad F(v)=eS(z^{-1}),\qquad
+ U(z)=\chi(v),\quad V(z)=U(z^{-1}).
 \]
-Expanding $\sum_e S(e)^2$, the terms indexed by $j,j'$ contain the sum $\sum_e\psi(e^2(j+j'))$. Since squaring permutes $X$, this sum is zero for $j\ne j'$ and $r$ for $j=j'$. Thus $\sum_e S(e)^2=r^2$. Among the $r/2$ choices with trace one, some $e$ satisfies $|S(e)|\le 2s$. Substituting $j=(ex)^{-1}$ gives $S(e)=\sum_x\chi(x)C(x)$.
-
-As long as the current correlation has magnitude less than $r$, all four sign pairs $(\chi,C)$ occur, since each sign occurs $r/2$ times in each coordinate. Swapping two images with opposite signs in both coordinates changes the correlation by $4$ or $-4$, as desired. At most $\lceil s\rceil$ swaps bring it within four of $s$. The correlation stays strictly between $-r$ and $r$ for large $r$. This completes the even case.
-
-For odd $n$ fix any $e$ of trace one. We start with $F(x)=\lambda x^{-1}$ and $\tau(x)=\psi(\gamma x^3)$. We choose $\lambda,\gamma\ne0$ so that every pattern of the five signs
-\begin{equation}\label{eq:patterns}
-  \chi(x),\quad C(x),\quad C(x+e),\quad\tau(x),\quad\tau(x+e)
-\end{equation}
-occurs $r/32+O(s)$ times. We require the same counts with $F^{-1}$ and $\tau\circ F^{-1}$ in place of $F$ and $\tau$.
-
-We choose the two coefficients by averaging, first over $\lambda$ and then over $\gamma$. Both choices use the following observation. Let $S\subseteq X$ and let $p,q:X\to X$ be such that each of $p,q,p+q$ takes each value at most 16 times. By orthogonality,
+Thus $F$ is an involution. The partners of $z$ at input and output gap $e$ are $Mz$ and $Jz=(z^{-1}+1)^{-1}$, respectively. Write $U_M=U\circ M$, and similarly for the other signs. Then $U_M=-U$ and $V_J=-V$. Off $0,1$ we have $Jz=1+(z+1)^{-1}$, so $U_J=-V_M$. Reindexing by $J$ and then by inversion gives
 \[
- \sum_z\left(\sum_{x\in S}\psi(zp(x))\right)^2
- =r\sum_y|\{x\in S:p(x)=y\}|^2\le16r^2.
+ W=\sum UV,\qquad \sum VV_M=W-4=\sum UU_J .
 \]
-We have the same bound for $q$ and $p+q$. For any fixed number of triples $(S,p,q)$, the sum of all these bounds is $O(r^2)$. Averaging over the $r-1$ nonzero values of $z$ gives a single $z$ for which all the inner sums are $O(s)$. Expanding the indicator of a prescribed pair of signs shows that $\psi(zp),\psi(zq)$ split each $S$ into four classes of size $|S|/4+O(s)$.
+Indeed the summands at $0,1$ change from $+1$ to $-1$ each. Thus choosing $W$ within four of $s$ sets all three sums that do not involve the extra bit.
 
-To choose $\lambda$, we apply this observation to the two sets $\chi(x)=\pm1$ with $p(x)=x^{-1}$ and $q(x)=(x+e)^{-1}$. Their sum takes each value at most four times by the quadratic equation away from the two poles. Taking $\lambda=z/e$, we obtain the signs $C(x),C(x+e)$. Since $F$ is an involution, the same eight classes work in reverse.
+\paragraph{Choosing one correlation.}
+There is a short way to do this with $S$ the identity. By the binary Kloosterman sum theorem~\cite[Lemmas~1--2]{CHZ07}, we can choose $e\ne0$ so that $\sum_x\psi(x+ex^{-1})$ is a nearest integer to $s$ of the form $8k+4$, and any such $e$ has trace one. Substituting $x=e^2z$ in $W$ gives the same sum with $e^4$ in place of $e$. Squaring the variable twice preserves the sum. This gives $F(v)=e^2v^{-1}$.
 
-To choose $\gamma$, we split each of these eight classes once more. We use $p(x)=x^3$, $q(x)=(x+e)^3$ in the forward direction and $p(x)=F(x)^3$, $q(x)=F(x+e)^3$ in reverse. The forward sum is quadratic. For the reverse sum put $u=F(x)$, $v=F(x+e)$ and $w=u+v$. Away from the poles $uv=(\lambda/e)w$, so
+An elementary alternative uses one additional signed cutoff. Start with $S$ the identity and write $U_0(z)=\psi(e^2z)$, $p(z)=U_0(z)U_0(z^{-1})$, $W_0=\sum p$. We can choose $e$ of trace one with $|W_0|\le2s$. Indeed, on expanding $\sum_e W_0^2$, only equal values of $z+z^{-1}$ survive by orthogonality. Each value occurs at most twice, so this sum is at most $2r^2$.
+
+Except at $0,1$ and the roots of $z^2+z+1=0$, inversion and $M$ partition the words into sets of six,
 \[
- u^3+v^3=w^3+(\lambda/e)w^2.
+ z,\quad z+1,\quad 1/(z+1),\quad 1+1/(z+1),\quad 1+1/z,\quad 1/z .
 \]
-Each value has at most $3\cdot4+2$ preimages. We can therefore choose the same $\gamma$ for all eight classes and both directions. This gives the claimed pattern counts.
+On a chosen set interchange one pair $z,Mz$ with $p(z)=p(Mz)=\beta$. This negates $U$ at both ends. The two incident inversion pairs contribute twice each to $W$, so the change is $-8\beta$. For either $\beta=\pm1$ the number of eligible words before the exclusions is
+\[
+ \tfrac14\sum_z(1+\beta p(z))(1+\beta p(Mz))=(r+2\beta W_0+4-W_0)/4.
+\]
+This follows from $p\,p_M=-VV_M$ for the original signs. Thus there are enough distinct sets for the $O(s)$ interchanges needed to bring $W$ within four of $s$. In each set take the first eligible word in a fixed binary order. Select the required number of these words in that order, storing just $\beta$ and a cutoff. The resulting $S$ commutes with $M$ and can be evaluated by inspecting at most six words. In either construction $F$ agrees with $e^2v^{-1}$ except at $O(s)$ inputs.
 
-Each sum in~\eqref{eq:targets} has mean zero under the uniform distribution on the corresponding 32 patterns. Hence it starts within $O(s)$ of its target. Changing an image or a bit affects only a bounded number of terms in the counts. Throughout $O(s)$ changes, each pattern still occurs $r/32+O(s)$ times and every error remains $O(s)$.
+\paragraph{Choosing the extra bit.}
+For odd $n$, put $R=UVV_M$. This product changes sign under $M$, which negates $U$ and interchanges $V,V_M$. It also changes sign under $J$, which negates $V$ and interchanges $U,-V_M$ off $0,1$. At $0,1$ the two partners agree. The single sums of $U,V,V_M$ vanish, the pair sums are $W,-W,W-4$, and $\sum R=0$. Expanding the sign indicators shows that each triple occurs $r/8+O(s)$ times.
 
-Before adjusting the sums in~\eqref{eq:targets}, we ensure that $F(x)+F(x+e)\ne e$ for every $x$. Only a bounded number of pairs $\{x,x+e\}$ violate this condition, since $\lambda(x^{-1}+(x+e)^{-1})=e$ has at most two solutions away from $0,e$. For each such pair we swap one image with the image of another input. We exclude the original pair and at most two other inputs, one for each way the swap could introduce a new violation. We make the same exclusions in all subsequent swaps.
+Start with $H(z)=U(z)\psi(\gamma z^3)$. One nonzero $\gamma$ of trace zero makes every pattern of $U,V,V_M,H,H_M,H_J$ occur $r/64+O(s)$ times. To see this, any nonempty sum $f$ of $z^3,(z+1)^3,(Jz)^3$ takes each value a bounded number of times. The first two cubes add to a quadratic, and any sum involving $(Jz)^3$ has a pole at one. For any fixed weights $|w_z|\le1$, orthogonality gives
+\[
+ \sum_\gamma\left|\sum_z w_z\psi(\gamma f(z))\right|^2
+ \le r\#\{(z,z'):f(z)=f(z')\}=O(r^2).
+\]
+Expand the indicators of the last three signs on each triple class. Sum the bounds for the finitely many nonconstant terms, taking their fixed signs and class restrictions as weights. Averaging over the $r/2-1$ allowed coefficients gives the claim.
 
-The two sums that depend only on $C$ can be adjusted together. Suppose we swap the images at two inputs with opposite values of $C$ whose difference is not $e$. At both inputs we prescribe $\chi(x)C(x)=\alpha$ and $C(x)C(x+e)=\beta$. The swap negates $C$ at the two inputs, so $\sum_x\chi(x)C(x)$ changes by $-4\alpha$ and $\mathcal A(C)$ by $-8\beta$. Since all the patterns in~\eqref{eq:patterns} occur, we can choose $\alpha,\beta$ independently to move both sums towards $s$. Once either error is at most eight it stays within eight, so $O(s)$ swaps suffice.
-
-With $C$ fixed, we turn to the six sums involving $\tau$ in the first two lines of~\eqref{eq:targets}. In the first line, group the inputs by the values of $\chi(x)$ and $C(x)$. Within each group the four sums use the same $\tau(x)$, with signs $1,\chi(x),C(x),\chi(x)C(x)$. If the group with both signs positive contributes $s+O(1)$ and the other groups contribute $O(1)$ each, all four sums have the desired value. The same reasoning applies to the two sums in the second line, grouping by $C(x)C(x+e)$. Thus it suffices to arrange
+It remains to flip some signs of $H$. For $i,j=\pm1$ we want, up to $O(1)$,
 \begin{align*}
- \sum_{\chi(x)=a,\,C(x)=b}\tau(x)&=s[a=b=1]+O(1),\\
- \sum_{C(x)C(x+e)=c}\tau(x)\tau(x+e)&=s[c=1]+O(1).
+ D_{ij}=\sum_{U=i,V=j}H &\ \longrightarrow\ s[i=j=1],\\
+ P_i=\sum_{VV_M=i}HH_M &\ \longrightarrow\ s[i=1],&
+ Q_j=\sum_{UU_J=-j}HH_J &\ \longrightarrow\ (s/2)[j=1].
 \end{align*}
-Flipping $\tau(x)$ changes exactly one sum in each line. The changes are $-2\tau(x)$ and $-4\tau(x)\tau(x+e)$, respectively. The patterns in~\eqref{eq:patterns} let us prescribe the two affected sums and both signs independently. As before, we reduce each error in turn, always moving the other affected sum towards its target. This takes $O(s)$ flips.
+Adding and subtracting the groups gives exactly the remaining entries of~\eqref{eq:targets}. All eight sums start at $O(s)$ by the pattern counts and $U_J=-V_M$ off $0,1$.
 
-It remains to adjust the three inverse correlations while preserving all the sums we have just fixed. Since exactly one of $y,y+e$ lies in $\ker\ell$, we can order the inverse pairs as $(F^{-1}(y),F^{-1}(y+e))$ with $\ell(y)=0$. At each endpoint we record the triple $(\chi,\tau,\chi\tau)$. Swapping the left endpoints of two pairs preserves $C$, since both left images have $\ell=0$. If the left triples are $u,u'$ and the right triples are $v,v'$, the change in coordinate $j$ is
+Flip only where $R=1$ and $Mz\ne Jz$. No pair of either kind has both ends flipped. At a word with $U=i,V=j$ we have $VV_M=i$ and $UU_J=-j$, so a flip subtracts
 \[
- -2(u_j-u'_j)(v_j-v'_j).
+ H(z)\bigl(2,4H_M(z),4H_J(z)\bigr)
+ \qquad\text{from }(D_{ij},P_i,Q_j).
 \]
-Any two distinct triples differ in exactly two coordinates. For a given $j$, we choose the left triples to differ at $j$ and one other coordinate, and the right triples to differ at $j$ and the remaining coordinate. The swap then changes only the $j$-th sum, by $\pm8$. Reversing the initial pairing gives the other sign. Each pattern still occurs $r/32+O(s)$ times, so we can avoid the bounded number of forbidden partners at each swap. This proves~\eqref{eq:targets}.
+The factors four arise because each pair is counted twice. Use $(H_M,H_J)=(-1,-1)$ in every cell $(i,j)$. Allow one more choice per cell, $(1,-1)$ for $i=j$ and $(-1,1)$ otherwise. These eight vectors span the eight sums. Subtracting the two choices in each cell isolates the four edge sums, leaving the four cell sums.
 
-For either parity we can now choose the tag $a\ne0$ that shares its multiplier with zero so that $\ell(a)=\ell(t)=0$, where $t=F(0)+F(a)$. Indeed $\sum_x\chi(x)=\sum_x C(x)=0$, so the number of $x$ with $\chi(x)=1$ and $C(x)=C(0)$ is $(r+C(0)\sum_x\chi(x)C(x))/4$. This exceeds one for large $r$.
+Solve this fixed linear system for the desired subtractions and round each coefficient to the nearest integer. Each signed count is $O(s)$, so the pattern counts supply enough sites of either sign $H$. Take the first sites of the requested sign and store a signed cutoff for each of the eight choices. The rounding errors are bounded. Set $\tau(eS(z))$ equal to the resulting sign. At $Mz=Jz$ we have $z=0$ or $z^3=1$, so $H=U$ at both ends and the bits differ. These are the only common gaps. Away from $O(s)$ sites, $\tau(v)=\chi(v)\psi((\gamma/e^3)v^3)$.
+
+For either parity, choose $a\ne0$ with $\ell(a)=\ell(t)=0$, where $t=F(0)+F(a)=F(a)$. This is possible since $\#\{U=V=1\}=(r+W)/4$.
+
 
 \subsection{The mean-centered matrix in Walsh coordinates}
 
@@ -715,7 +738,7 @@ We use $b=1$ only for $l=2$. Orthogonality gives row and column sums one. We ext
 \end{equation}
 
 \begin{proof}
-We first treat the initial choices of $F,g$. Scaling the output word by $\lambda$ only permutes the columns in difference coordinates, so we may take $\lambda=1$. Transforming just the bit difference by the Walsh matrix separates the constant character ($b=0$) and, when $l=2$, the character $z\mapsto(-1)^z$ ($b=1$). In each block the zero word difference is fixed. On nonzero word differences the resulting transition operator has matrix $D_b/r$, where
+We first treat $F(x)=\lambda x^{-1}$ and, in odd dimension, $\tau(x)=\chi(x)\psi(\gamma' x^3)$ with $\gamma'=\gamma/e^3\ne0$. Scaling the output word by $\lambda$ only permutes the columns in difference coordinates. The factor $\chi(x)$ in $\tau$ multiplies the signed row at difference $i$ by $\chi(i)$. Thus we may take $\lambda=1$ and use just the cubic sign, writing $\gamma$ for its coefficient. Transforming just the bit difference by the Walsh matrix separates the constant character ($b=0$) and, when $l=2$, the character $z\mapsto(-1)^z$ ($b=1$). In each block the zero word difference is fixed. On nonzero word differences the resulting transition operator has matrix $D_b/r$, where
 \[
  D_b(i,j)=\sum_{x:\,F(x+i)+F(x)=j}(\tau(x)\tau(x+i))^b,\qquad i,j\in X^*.
 \]
@@ -869,7 +892,7 @@ In the indicated orders the two leading matrices are
  1&0&1&1&0&-1\\
  1&0&1&1&0&-1\\
  1&1&0&0&0&1\\
- 0&0&1/4&1/4&0&-1/2\\
+ 0&1/2&-1/4&1/4&0&-1/2\\
  0&0&0&0&1&0
  \end{pmatrix}.
 \]
@@ -896,15 +919,15 @@ Indeed, on expanding the square, summation over the input mask $j$ gives $r$ if 
 \]
 For even $n$ the single update is $h'_{e0}=P_*+h_{e0}$ to the same accuracy.
 
-The update for $A_*$ in odd dimension involves the columns of $U_b$. Transposing~\eqref{eq:autocorrelation} replaces the forward sign by $(\tau^b\psi(j\,\cdot))\circ F^{-1}$. The last line of~\eqref{eq:targets} gives the three coefficients $0,1/4,1/4$ on $h_{e1},h_{01},h_{e0}$, respectively. The coefficient on $E$ is
+The update for $A_*$ in odd dimension involves the columns of $U_b$. Transposing~\eqref{eq:autocorrelation} replaces the forward sign by $(\tau^b\psi(j\,\cdot))\circ F^{-1}$. The last line of~\eqref{eq:targets} gives the three coefficients $1/2,-1/4,1/4$ on $h_{e1},h_{01},h_{e0}$, respectively. The coefficient on $E$ is
 \[
  \tfrac12\chi^{\mathsf T}(U_0+U_1)J_e=-\tfrac12+O(\delta).
 \]
-To see this, temporarily restore the zero mask in $U_0$. Expanding $\chi^{\mathsf T}U_b\chi$ counts inputs $x$ with $F(x)+F(x+e)=e$, with weight $\tau(x)^b\tau(x+e)^b$. There are none. Deleting the isolated zero mask subtracts one for $b=0$. Deleting the remaining special entries on the right costs $O(\delta)$ by the inverse correlations. The final row is $E'=A_*$.
+To see this, temporarily restore the zero mask in $U_0$. Expanding $\chi^{\mathsf T}U_b\chi$ counts inputs $x$ with $F(x)+F(x+e)=e$, with weight $\tau(x)^b\tau(x+e)^b$. There are at most four such inputs. At each, the weights for $b=0,1$ sum to zero. Deleting the isolated zero mask subtracts one for $b=0$. Deleting the remaining special entries on the right costs $O(\delta)$ by the inverse correlations. The final row is $E'=A_*$.
 
 It remains to check the powers of the two matrices. The even matrix squares to zero, and direct multiplication in the odd case gives
 \[
- M_{\rm odd}^4Z=\frac{2P_*+h_{01}+h_{e0}}8\,(-1,0,0,2,0,1)^{\mathsf T}.
+ M_{\rm odd}^4Z=\frac{2P_*-2h_{e1}+3h_{01}+h_{e0}}8\,(-1,0,0,2,0,1)^{\mathsf T}.
 \]
 The displayed vector lies in the kernel of $M_{\rm odd}$. \qed
 \end{proof}
@@ -995,6 +1018,9 @@ The orthogonal changes of coordinates preserve this norm. After $k$ steps we div
 Since $\lfloor(k-1)/d\rfloor\ge k/d-1$ and $C_0\delta<1$ for large $r$, this proves~\eqref{eq:fast}. For fixed $n$, take $k$-th roots and use~\eqref{eq:radius}. Substituting $N=lr^2$ gives the stated bound on $\rho$. \qed
 \end{proof}
 
+\paragraph{Storage and evaluation.}
+In a polynomial basis, store the field polynomial, $e,a,\gamma$, the three coefficients of $B$, $k_0$ and at most nine signed cutoffs. This takes $O(n)$ bits. Each cutoff uses the binary order of the coordinates. Its test takes a bounded number of field operations, trace evaluations and comparisons. The coefficients of $B$ determine $A=B^*$ and its inverse by binary linear algebra. Both directions therefore take polynomial time once the parameters are chosen. Finding the parameters may take exponential time.
+
 \section{Comparison with the One-Step Minimizers}\label{sec:compare}
 
 \begin{corollary}\label{cor:compare}
@@ -1048,29 +1074,26 @@ One-step norm &
 Walsh step and recurrence &
 \code{Fast.transform\_step}, \code{Fast.advance\_repeated}, \code{Fast.choose\_order}, \code{Fast.Channels.recurrence}\\
 Entry and exit &
-\code{Fast.Channels.tracks\_even}, \code{Fast.Channels.tracks\_odd}\\
+\code{Fast.Channels.tracks\_even}, \code{CompactOdd.fast\_of\_targets}\\
 Tag block and remainder &
 \code{Fast.tag\_norm}, \code{Fast.remainder\_bound}\\
 Selected coefficients &
-\code{Fast.tag\_gap\_erase}, \code{Fast.forward\_coefficient}, \code{Fast.fifth\_coefficient}\\
+\code{CompactOdd.conjugate\_targets}, \code{CompactOdd.toRows}\\
 Choice of the data map &
-\code{Fast.second\_moment}, \code{Fast.many\_maps}, \code{Fast.small\_pairings}, \code{Fast.choose\_bounds}\\
+\code{Fast.second\_moment}, \code{Fast.many\_maps}, \code{Fast.small\_pairings}, \code{Fast.select\_family\_polynomial}\\
 Cancellation and decay &
-\code{Fast.even\_cancel}, \code{Fast.odd\_cancel}, \code{Fast.Update.estimates}, \code{Fast.Estimates.block}, \code{Fast.fast\_bounds}\\
+\code{Fast.even\_cancel}, \code{CompactOdd.cancel}, \code{Fast.Update.estimates}, \code{Fast.Estimates.block}, \code{Fast.fast\_bounds}\\
 Recurrence estimates &
-\code{Fast.system\_orbit}, \code{Fast.components\_even}, \code{Fast.components\_odd}, \code{Fast.select\_family}\\
+\code{Fast.system\_orbit}, \code{Fast.components\_even}, \code{CompactOdd.components}, \code{Fast.select\_family}\\
 Tag and bit selection &
-\code{Fast.initial\_even}, \code{Fast.adjust\_correlation}, \code{Fast.initial\_odd}, \code{Fast.Tag.odd\_signs}, \code{Fast.odd\_tags}\\
+\code{CompactOdd.choose\_orbit}, \code{CompactOdd.choose\_rule}, \code{CompactOdd.correct\_profiles}\\
 Construction and comparison &
-\code{Fast.fast\_even\_compare}, \code{Fast.fast\_odd}\\
+\code{CompactWidths.eventually\_both}, \code{Fast.fast\_mixing}\\
+Finite rounds & \code{Fast.FastMixing.pair\_bound}, \code{CompactWidths.finite\_rounds}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The strict containment proof uses \code{native\_decide} and trusts the native compiler.
-
-Lean derives~\eqref{eq:update} from the difference law, scaling the Walsh coordinates by $\sqrt l$. It proves~\eqref{eq:system}, chooses the linear map $A$ and offset $c$, and gives explicit thresholds for the decay and comparison bounds.
-
-In odd dimension, \code{Fast.odd\_tags} gives~\eqref{eq:targets} with error at most 32 in each entry. In even dimension, the single Walsh sum has error at most four. The two comparison theorems count steps of the difference chain. Proposition~\ref{prop:reduce} adds one round.
+Proposition~\ref{prop:x11} trusts the native compiler. The elementary construction is unconditional. Keeping inversion unchanged uses one value from~\cite[Lemma~1]{CHZ07}. Lean verifies the trace congruence, cutoffs and coefficients. The cost estimates are outside Lean.
 
 \end{document}

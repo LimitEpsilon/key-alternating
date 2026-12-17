@@ -137,3 +137,4 @@ import KeyAlternating.DirectionStep
 import KeyAlternating.DirectionChain
 import KeyAlternating.DirectionReturns
 import KeyAlternating.DirectionTest
+import KeyAlternating.Compact

@@ -50,14 +50,14 @@ theorem choose_returns (hn : 2 ≤ n) (hs : 0 < s) (hsq : s^2 = r) (hc : 0 ≤ C
     (hy : ∀ j q b, ∑ z ∈ E, y j q b z ^ 2 ≤ r*C)
     (hf : ∀ t i, ∑ z, f t i z ^ 2 ≤ r*C)
     (hm : ∀ j b, (∑ z ∈ E, y j false b z)^2 ≤ r*C) :
-    ∃ (k : K) (B : K ≃+ K), ∀ t w,
+    ∃ (k : K) (B : K ≃+ K), UsesDataMap B ∧ ∀ t w,
       ‖returnSum hK y f k B t w‖ ≤ returnConstant W J I C * (1/s * ‖w‖) := by
-  obtain ⟨k,B,p⟩ := small_pairings hK hn (fun i : (Bool × J × (Bool × I × (W ⊕ J))) => i.2.2.1)
+  obtain ⟨k,B,hB,p⟩ := small_pairings hK hn (fun i : (Bool × J × (Bool × I × (W ⊕ J))) => i.2.2.1)
     (fun i => y i.2.1 i.2.2.1 i.2.2.2.1) (fun i => f i.1 i.2.2) hc
     (fun _ => hy _ _ _) (fun _ => hf _ _) (fun i h => by rw [h]; exact hm _ _)
   let A : ℝ := Real.sqrt (8 * Fintype.card (Bool × J × (Bool × I × (W ⊕ J))) * C^2)
   have hA : 0 ≤ A := by unfold A; positivity
-  refine ⟨k,B,fun t w => (pi_norm_le_iff_of_nonneg (by unfold returnConstant; positivity)).mpr ?_⟩
+  refine ⟨k,B,hB,fun t w => (pi_norm_le_iff_of_nonneg (by unfold returnConstant; positivity)).mpr ?_⟩
   intro j
   have one (i : (Bool × I × (W ⊕ J))) :
       |((∑ z ∈ E, y j i.1 i.2.1 z * column hK i.1 (f t i) k (B z)) / r) *
@@ -85,7 +85,7 @@ theorem choose_bounds (hn : 2 ≤ n) (hs : 0 < s) (hsq : s^2 = r) (hc : 0 ≤ C)
     (h₁ : ∀ k B w, (F k B).Y ((F k B).Φ w) = returnSum hK y f k B false w)
     (h₂ : ∀ k B w, (F k B).Y ((F k B).L ((F k B).Γ w)) = returnSum hK y f k B true w) :
     ∃ k B, (F k B).Bounds D (1/s) := by
-  obtain ⟨k,B,p⟩ := choose_returns hK y f hn hs hsq hc hy hf hm
+  obtain ⟨k,B,_,p⟩ := choose_returns hK y f hn hs hsq hc hy hf hm
   refine ⟨k,B,h k B,fun w => ?_,fun w => ?_⟩
   · rw [h₁]
     exact (p false w).trans (mul_le_mul_of_nonneg_right hd (by positivity))

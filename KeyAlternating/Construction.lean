@@ -34,14 +34,15 @@ local notation "r" => (Fintype.card K : ℝ)
 local notation "ℓ" => (traceDual hK hn e)
 local notation "P" => family hK hn d hd F g e bit he ha
 
-lemma select_family {m : ℕ} (main : (Fin m → ℝ) → (Fin m → ℝ))
+/-- Select the common data parameters, retaining the polynomial witness. -/
+lemma select_family_polynomial {m : ℕ} (main : (Fin m → ℝ) → (Fin m → ℝ))
     (read : (Fin m → ℝ) → Input I) (write : Output I → Fin m → ℝ)
     (hread : ReadsAdd read)
     (hn' : 2 ≤ n) (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D)
     (h₁ : ℓ a = 0) (sel : Selected hK d F g e bit s (4*tolerance D))
     (components : ∀ (C : Channels K I) B, arrayConstant L D ≤ B →
       (system hK d F g ℓ e bit s C main read write).Components B (1/s)) :
-    ∃ k B, (system hK d F g ℓ e bit s (P k B) main read write).Bounds
+    ∃ k B, UsesDataMap B ∧ (system hK d F g ℓ e bit s (P k B) main read write).Bounds
       (jointConstant m I L D) (1/s) := by
   have ht : 1 ≤ tolerance D := by unfold tolerance; nlinarith
   have hA : 20*tolerance D ≤ arrayConstant L D := le_max_right _ _
@@ -54,6 +55,19 @@ lemma select_family {m : ℕ} (main : (Fin m → ℝ) → (Fin m → ℝ))
   refine (tests_flat hK hn d F g ℓ e bit he (bitSign_trace hK hn e) _
     (orthogonal_half hK hn e ha hne) hs hsq (by linarith) sel b).trans ?_
   nlinarith
+
+lemma select_family {m : ℕ} (main : (Fin m → ℝ) → (Fin m → ℝ))
+    (read : (Fin m → ℝ) → Input I) (write : Output I → Fin m → ℝ)
+    (hread : ReadsAdd read)
+    (hn' : 2 ≤ n) (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D)
+    (h₁ : ℓ a = 0) (sel : Selected hK d F g e bit s (4*tolerance D))
+    (components : ∀ (C : Channels K I) B, arrayConstant L D ≤ B →
+      (system hK d F g ℓ e bit s C main read write).Components B (1/s)) :
+    ∃ k B, (system hK d F g ℓ e bit s (P k B) main read write).Bounds
+      (jointConstant m I L D) (1/s) := by
+  obtain ⟨k,B,_,h⟩ := select_family_polynomial hK hn d hd F g e bit he ha main read write
+    hread hn' hs hsq hc h₁ sel components
+  exact ⟨k,B,h⟩
 
 /-- A witness for the displayed permutation formula, including the nonzero multiplier tag. -/
 def IsRepeated (R : Equiv.Perm (K × K × I)) : Prop :=

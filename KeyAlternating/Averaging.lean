@@ -20,6 +20,9 @@ local notation "E" => (univ.erase (0 : K))
 /-- A polynomial with 3 coefficients gives a binary linear map in characteristic 2. -/
 def dataMap (b : K × K × K) (z : K) := b.1*z + b.2.1*z^2 + b.2.2*z^4
 
+/-- The selected mask map can be stored as three field elements. -/
+def UsesDataMap (B : K ≃+ K) : Prop := ∃ b : K × K × K, ∀ z, B z = dataMap b z
+
 /-- Each nonzero word has uniform image. -/
 lemma uniform_one {z : K} (hz : z ≠ 0) (f : K → ℝ) :
     ∑ b, f (dataMap b z) = r^2 * ∑ t, f t := by
@@ -206,7 +209,7 @@ theorem choose_data (hK : 4 ≤ Fintype.card K) (y : J → K → ℝ) (f : J →
     {A : ℝ} (hA : 0 ≤ A)
     (h : ∀ j, (∑ z ∈ E, y j z)^2 * (∑ k, (∑ t, f j k t)^2) +
       (∑ z ∈ E, y j z ^ 2) * (r * ∑ k, ∑ t, f j k t ^ 2) ≤ A) :
-    ∃ (k : K) (B : K ≃+ K), r^3 * score y f k B ≤ 4 * Fintype.card J * A := by
+    ∃ (k : K) (B : K ≃+ K), UsesDataMap B ∧ r^3 * score y f k B ≤ 4 * Fintype.card J * A := by
   let good : Finset (K × K × K) := {b | roots b = 0}
   have upper (j : J) : ∑ k, ∑ b, (∑ z ∈ E, y j z * f j k (dataMap b z))^2 ≤ r * A := by
     simp only [second_moment, ← mul_sum, sum_add_distrib, sum_sub_distrib]
@@ -233,7 +236,8 @@ theorem choose_data (hK : 4 ≤ Fintype.card K) (y : J → K → ℝ) (f : J →
   have low : ∑ _ : K, ∑ _ ∈ good, 4 * (Fintype.card J : ℝ) * A <
       ∑ k, ∑ b ∈ good, r^3 * score y f k (dataMap b) := by
     exact sum_lt_sum_of_nonempty univ_nonempty fun k _ =>
-      sum_lt_sum_of_nonempty ne fun b hb => bad k (dataEquiv b (mem_filter.mp hb).2)
+      sum_lt_sum_of_nonempty ne fun b hb =>
+        bad k (dataEquiv b (mem_filter.mp hb).2) ⟨b,fun _ => rfl⟩
   simp only [sum_const, card_univ, nsmul_eq_mul, ← mul_sum] at low
   have e := mul_le_mul_of_nonneg_left total (pow_nonneg hr.le 3)
   have t := mul_le_mul_of_nonneg_right hg
@@ -252,7 +256,7 @@ theorem small_pairings [Module (ZMod 2) K] {n : ℕ} (hK : Fintype.card K = 2^n)
     (hy : ∀ j, ∑ z ∈ E, y j z ^ 2 ≤ r*C)
     (hf : ∀ j, ∑ t, f j t ^ 2 ≤ r*C)
     (hm : ∀ j, q j = false → (∑ z ∈ E, y j z)^2 ≤ r*C) :
-    ∃ (k : K) (B : K ≃+ K), ∀ j,
+    ∃ (k : K) (B : K ≃+ K), UsesDataMap B ∧ ∀ j,
       ((∑ z ∈ E, y j z * column hK (q j) (f j) k (B z)) / r)^2 ≤
         8 * Fintype.card J * C^2 / r := by
   have hr : 0 < r := by positivity
@@ -291,8 +295,8 @@ theorem small_pairings [Module (ZMod 2) K] {n : ℕ} (hK : Fintype.card K = 2^n)
     refine (add_le_add (means j) (mul_le_mul (hy j)
       (mul_le_mul_of_nonneg_left (avg j) hr.le) (by positivity) (by positivity))).trans ?_
     exact le_of_eq (by ring)
-  obtain ⟨k,B,h⟩ := choose_data h4 y F (by positivity) budget
-  refine ⟨k,B,fun j => ?_⟩
+  obtain ⟨k,B,hB,h⟩ := choose_data h4 y F (by positivity) budget
+  refine ⟨k,B,hB,fun j => ?_⟩
   have one := single_le_sum (s := univ) (f := fun j =>
     (∑ z ∈ E, y j z * F j k (B z))^2) (fun _ _ => sq_nonneg _) (mem_univ j)
   have e := (mul_le_mul_of_nonneg_left one (pow_nonneg hr.le 3)).trans h

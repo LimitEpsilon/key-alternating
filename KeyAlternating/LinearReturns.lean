@@ -98,7 +98,7 @@ The means only require tests on arrays that are constant away from the origin. -
 theorem choose_linear (hn : 2 ≤ n) (hs : 0 < s) (hsq : s^2 = r)
     (hy : ∀ x, ‖Y x‖ ≤ D*‖x‖) (hh : ∀ t x, ‖H t x‖ ≤ D*‖x‖)
     (hm : ∀ b, ‖Y (insertWord false b (fun z => if z = 0 then 0 else 1))‖ ≤ D) :
-    ∃ (k : K) (B : K ≃+ K), ∀ t w, ‖Y (move hK k B (H t w))‖ ≤
+    ∃ (k : K) (B : K ≃+ K), UsesDataMap B ∧ ∀ t w, ‖Y (move hK k B (H t w))‖ ≤
       returnConstant W J I (D^2) * (1/s * ‖w‖) := by
   have cy := AddMonoidHomClass.continuous_of_bound Y D hy
   have ch (t : Bool) := AddMonoidHomClass.continuous_of_bound (H t) D (hh t)
@@ -117,8 +117,8 @@ theorem choose_linear (hn : 2 ≤ n) (hs : 0 < s) (hsq : s^2 = r)
     rw [← mul_sum, mul_pow, hsq, testRow_sum Y cy]
     refine mul_le_mul_of_nonneg_left (sq_le_sq.mpr ?_) (by positivity)
     exact (norm_le_pi_norm _ j).trans ((hm b).trans (le_abs_self D))
-  obtain ⟨a,B',u⟩ := choose_returns hK _ _ hn hs hsq (sq_nonneg D) row col mean
-  refine ⟨a,B',fun t w => ?_⟩
+  obtain ⟨a,B',hB,u⟩ := choose_returns hK _ _ hn hs hsq (sq_nonneg D) row col mean
+  refine ⟨a,B',hB,fun t w => ?_⟩
   rw [apply_return hK Y H a B' hsq cy t (ch t)]
   exact u t w
 
