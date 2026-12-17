@@ -1,4 +1,4 @@
-import KeyAlternating.Compact.Widths
+import KeyAlternating.Widths
 import KeyAlternating.SixBlocks
 import KeyAlternating.Relabel
 import KeyAlternating.Minimizers
@@ -42,8 +42,6 @@ lemma beatsFrom_of_comparison (P Q : Equiv.Perm V) {j : ℕ}
 namespace Fast
 
 attribute [local instance] Fintype.ofFinite Classical.decEq
-
-open CompactWidths
 
 local notation "K" => GaloisField 2
 

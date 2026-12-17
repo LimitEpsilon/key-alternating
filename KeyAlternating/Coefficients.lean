@@ -25,10 +25,6 @@ variable (e : K) {s C : ℝ}
 noncomputable def restrictedRow (i : K) :=
   ∑ j, tagKernel d hK F g b i j * (if j = 0 ∨ j = e then 0 else (Even.psi hK (e*j) : ℝ))
 
-/-- The forward autocorrelation at the chosen difference. -/
-noncomputable def forward (i : K) :=
-  ∑ x, tagCharacter d hK F g b i x * tagCharacter d hK F g b i (x+e)
-
 /-- The reverse autocorrelation at the chosen difference. -/
 noncomputable def backward (j : K) :=
   forward d hK F.symm (g ∘ F.symm) b e j

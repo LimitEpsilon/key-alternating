@@ -19,10 +19,6 @@ variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] [CharP K 2] [Module (
     (e : K) (bit : I) {s D : ℝ}
 local notation "r" => (Fintype.card K : ℝ)
 
-/-- The unnormalized Walsh coefficient of one channel of the tag permutation. -/
-noncomputable def tagAmplitude (b : I) (i j : K) :=
-  ∑ v, (chi (d b (g v)) : ℝ) * Even.psi hK (i * F v + j*v)
-
 def tolerance (D : ℝ) := 1+D*(2+D)
 
 lemma kernel_entry (hs : 1 ≤ s) (hsq : s^2 = r) (hd : 1 ≤ D) {b : I} {i j : K}

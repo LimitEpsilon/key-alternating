@@ -1,6 +1,6 @@
-import KeyAlternating.Compact.Exchange
-import KeyAlternating.Direct.Bounds
-import KeyAlternating.Direct.Leading
+import KeyAlternating.BitExchange
+import KeyAlternating.DifferenceBounds
+import KeyAlternating.DifferenceLeading
 import KeyAlternating.ErrorRatio
 import KeyAlternating.ExamplesFast
 import KeyAlternating.RoundComparison

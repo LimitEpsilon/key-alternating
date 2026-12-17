@@ -1,10 +1,9 @@
-import KeyAlternating.Pairing
+import KeyAlternating.TagCharacters
 
 /-!
-# The Walsh channels of the permutation with a repeated multiplier
+# Testing the difference update on characters
 
-Summing over the last coordinate separates the optional bit channels.
-The data sum selects a row. The tag sum gives a single cross term at each nonzero data mask.
+A zero data mask tests the tag mean. Every other mask tests only the two exceptional differences.
 -/
 
 open Finset Module
@@ -35,116 +34,112 @@ local notation "l" => (Fintype.card I : ℝ)
 local notation "D" => pairDual (traceDual hK hn) (pairDual (traceDual hK hn) d)
 local notation "P" => repeated F g A ha c (transposeMap D S)
 
-/-- The contribution from one tag before the sum over data words. -/
-noncomputable def tagSign (α z j : K) (b : I) (v : K) : ℝ :=
-  chi (d b (g v)) * (Even.psi hK (α * F v + j*v + z*(if v = 0 then c else 0)) : ℝ)
-
-lemma tagSign_sq (α z j : K) (b : I) (v : K) : tagSign d hK F g c α z j b v ^ 2 = 1 := by
-  unfold tagSign Even.psi chi
-  split_ifs <;> norm_num
-
-include ha in
-lemma tagSign_cross (α z j : K) (b : I) :
-    tagSign d hK F g c α z j b 0 * tagSign d hK F g c α z j b a =
-      (chi (d b (g 0 + g a)) : ℝ) * Even.psi hK (z*c) *
-      Even.psi hK (α*(F 0 + F a)) * Even.psi hK (a*j) := by
-  simp only [tagSign, ite_true, ite_eq_right ha, mul_zero, add_zero, map_add, chi_add,
-    mul_add, Even.psi_add, Int.cast_mul, mul_comm a j]
-  ring
-
 lemma pair_symmetric (hd : ∀ i x, d i x = d x i) (i x : K × K × I) :
     D i x = D x i := by
   simp only [pairDual_apply]
   rw [traceDual_symm hK hn i.1, traceDual_symm hK hn i.2.1, hd i.2.2]
 
-lemma walsh_term (hd : ∀ i x, d i x = d x i) (i j : K) (u : I)
-    (α z : K) (b : I) (x v : K) (w : I) :
-    (chi (D (i,j,u) (x,v,w) + D (S.symm (α,z,b)) (P (x,v,w))) : ℝ) =
-      tagSign d hK F g c α z j b v * Even.psi hK (z * (multiplier a v * A x) + i*x) *
-      chi (d u w + d b w) := by
-  change (chi (D (i,j,u) (x,v,w) + D (S.symm (α,z,b)) (transposeMap D S
-    (F v, multiplier a v * A x + (if v = 0 then c else 0), w + g v))) : ℝ) = _
-  rw [transpose_apply D (pair_symmetric d hK hn hd), S.apply_symm_apply]
-  simp only [pairDual_apply, traceDual_apply, tagSign, Even.psi, map_add,
-    chi_add, Int.cast_mul]
-  ring
-
-/-- The actual Walsh coefficient of the construction has only one bit channel. -/
-theorem walsh_repeated (hd : ∀ i x, d i x = d x i) (i j : K) (u : I)
-    (α z : K) (b : I) :
-    (walsh P (D (i,j,u)) (D (S.symm (α,z,b))) : ℝ) / (Fintype.card (K × K × I) : ℝ) =
-      if u = b then amplitude hK A a z i (tagSign d hK F g c α z j b) else 0 := by
-  simp only [walsh, Fintype.sum_prod_type, Int.cast_sum, walsh_term d hK hn F g A ha c S hd,
-    ← mul_sum, bit_sum, Fintype.card_prod, Nat.cast_mul]
-  by_cases hu : u = b
-  · simp only [hu, ite_true, ← sum_mul, amplitude]
-    rw [sum_comm]
-    field_simp
-  · simp [hu]
-
-/-- Walsh squares for the tag permutation in one channel. -/
-noncomputable def tagKernel (b : I) (α j : K) : ℝ :=
-  ((∑ v, (chi (d b (g v)) : ℝ) * Even.psi hK (α * F v + j*v)) / r)^2
-
 /-- The part of the cross term that depends on the data mask and the channel. -/
 noncomputable def tagPhase (a z : K) (b : I) : ℝ :=
   (chi (d b (g 0 + g a)) : ℝ) * Even.psi hK (z*c)
 
-/-- In the order given by `S`, the scaled Walsh step is the formula for entry into the state. -/
-theorem advance_repeated (hd : ∀ i x, d i x = d x i) (B : K ≃+ K)
-    (adj : ∀ t x, Even.psi hK (t * A x) = Even.psi hK (B t * x))
-    (f : K × K × I → ℝ) (α z : K) (b : I) :
-    advance (D).toEquiv P r f (S.symm (α,z,b)) =
-      maskStep B (fun j => Even.psi hK (a*j)) (tagPhase d hK g c a) (tagKernel d hK F g)
-        (fun x => Even.psi hK (x*(F 0 + F a))) (fun i j u => f (i,j,u)) α z b := by
-  have hr : 0 < r := by positivity
-  have reduce (i j : K) :
-      ∑ u, f (i,j,u) * ((walsh P (D (i,j,u)) (D (S.symm (α,z,b))) : ℝ) /
-        (Fintype.card (K × K × I) : ℝ))^2 =
-        amplitude hK A a z i (tagSign d hK F g c α z j b)^2 * f (i,j,b) := by
-    rw [sum_eq_single b]
-    · rw [walsh_repeated d hK hn F g A ha c S hd, ite_eq_left rfl, mul_comm]
-    · intro u _ hu
-      rw [walsh_repeated d hK hn F g A ha c S hd, ite_eq_right hu]
-      ring
-    · simp
-  have coe (i : K × K × I) : (D).toEquiv i = D i := rfl
-  simp only [advance, Fintype.sum_prod_type, coe, reduce, maskStep]
-  rw [sum_comm]
-  split_ifs with hz
-  · subst z
-    congr 1
-    apply sum_congr rfl
-    intro j _
-    rw [zero_row hK hn A B adj a _ (fun i => f (i,j,b))]
-    simp [tagSign, tagKernel]
-  rw [eq_div_iff hr.ne', mul_right_comm, ← sq, mul_sum]
-  have point (j : K) := nonzero_row hK hn A B adj ha hz (tagSign d hK F g c α z j b)
-    (fun i => f (i,j,b)) (tagSign_sq d hK F g c α z j b)
-  simp only [point, row, signedRow, sum_add_distrib]
-  rw [sum_comm]
-  rw [add_assoc (∑ i ∈ univ.erase (0 : K), ∑ x, f (i,x,b))]
-  congr 1
-  simp only [mul_sum, ← sum_add_distrib, tagPhase]
-  apply sum_congr rfl
-  intro j _
-  have cross := tagSign_cross d hK F g ha c α z j b
-  linear_combination 2 * f (B z,j,b) * cross
+local notation "ψ" => Even.psi hK
+local notation "L" => transposeMap D S
+
+private lemma probe (w i : K) (t : I) (α z : K) (b : I) :
+    (chi (D (α,z,b) (w,i,t)) : ℝ) =
+      (ψ (α*w) : ℝ) * ψ (i*z) * chi (d b t) := by
+  simp only [pairDual_apply,traceDual_apply,chi_add,Int.cast_mul,Even.psi,mul_comm i z,mul_assoc]
 
 include hn in
-/-- Each row of the tag kernel is a probability distribution. -/
-theorem tagKernel_row (b : I) (α : K) : ∑ j, tagKernel d hK F g b α j = 1 := by
-  have hr : 0 < r := by positivity
-  let f := fun v => (chi (d b (g v)) : ℝ) * Even.psi hK (α * F v)
-  have h := autocorrelation hK hn 0 f
-  have hf (v : K) : f v * f v = 1 := by
-    unfold f Even.psi chi
-    split_ifs <;> norm_num
-  have h0 : Even.psi hK 0 = 1 := by simp [Even.psi, chi]
-  simp only [zero_mul, add_zero, h0, Int.cast_one, mul_one, hf, sum_const, card_univ,
-    nsmul_eq_mul] at h
-  simp only [tagKernel, div_pow, ← sum_div, Even.psi_add, Int.cast_mul, ← mul_assoc]
-  rw [div_eq_iff (by positivity), one_mul, sq]
-  simpa only [f, mul_comm] using h
+private lemma total_sign (w : K) :
+    ∑ j, (ψ (w*j) : ℝ) = if w = 0 then r else 0 := by
+  rw [← Int.cast_sum,Even.sum_psi_mul hK hn]
+  split <;> simp
+
+private lemma probe_row (w i : K) (t : I) (b : I) (x : K) :
+    row (fun u j v => (chi (D (u,j,v) (w,i,t)) : ℝ)) x b =
+      (ψ (x*w) : ℝ) * (if i = 0 then r else 0) * chi (d b t) := by
+  simp only [row,probe,← sum_mul,← mul_sum,total_sign hK hn]
+
+private lemma probe_signed (w i : K) (t : I) (b : I) (x a : K) :
+    signedRow (fun u j v => (chi (D (u,j,v) (w,i,t)) : ℝ)) (fun j => ψ (a*j)) x b =
+      (ψ (x*w) : ℝ) * (if i = a then r else 0) * chi (d b t) := by
+  have pt (j : K) : (ψ (a*j) : ℝ) * chi (D (x,j,b) (w,i,t)) =
+      (ψ (x*w) : ℝ) * ψ ((i+a)*j) * chi (d b t) := by
+    rw [probe,add_mul,Even.psi_add,Int.cast_mul]
+    ring
+  simp only [signedRow,pt,← sum_mul,← mul_sum,total_sign hK hn,Even.add_eq_zero_iff_eq']
+
+variable (hd : ∀ i x, d i x = d x i)
+
+include hd in
+private lemma test_value (α z : K) (b : I) (j y : K) (v : I) :
+    (chi (D (S.symm (α,z,b)) (L (j,y,v))) : ℝ) =
+      (ψ (z*y) : ℝ) * Difference.sign hK d b α j v := by
+  rw [transpose_apply D (pair_symmetric d hK hn hd), S.apply_symm_apply,probe]
+  unfold Difference.sign
+  rw [mul_comm y z]
+  ring
+
+include hd in
+private lemma test_mean (α z : K) (b : I) :
+    Difference.mean L (fun y => (chi (D (S.symm (α,z,b)) y) : ℝ)) =
+      if z = 0 then Difference.sign hK d b α else fun _ _ => 0 := by
+  have hr : r ≠ 0 := by positivity
+  funext j v
+  simp only [Difference.mean,test_value d hK hn S hd,← sum_mul,total_sign hK hn]
+  split <;> simp [hr]
+
+private lemma test_tag (w i : K) (t : I) (α : K) (b : I) :
+    Difference.tag F g (Difference.sign hK d b α) i t =
+      ∑ j, tagKernel d hK F g b α j * (chi (D (0,j,b) (w,i,t)) : ℝ) := by
+  have h0 : ψ 0 = 1 := by simp [Even.psi,chi]
+  simp only [probe,zero_mul,h0,Int.cast_one,one_mul,← mul_assoc,← sum_mul,
+    tag_row_signed d hK hn,Difference.row,forward]
+  ring
+
+include hn in
+private lemma erase_sign (w : K) :
+    ∑ u ∈ univ.erase 0, (ψ (u*w) : ℝ) = (if w = 0 then r else 0) - 1 := by
+  have h0 : ψ 0 = 1 := by simp [Even.psi,chi]
+  rw [sum_erase_eq_sub (mem_univ _)]
+  simp only [mul_comm _ w,total_sign hK hn,mul_zero,h0,Int.cast_one]
+
+include hd in
+/-- A character tests either the tag mean or the two exceptional tag differences. -/
+theorem test_step (B : K ≃+ K)
+    (adj : ∀ z w, ψ (z * A w) = ψ (B z * w))
+    (x : K × K × I) (α z : K) (b : I) :
+    r * ∑ y, kernel P x y * (chi (D (S.symm (α,z,b)) y) : ℝ) =
+      maskStep B (fun j => ψ (a*j)) (tagPhase d hK g c a) (tagKernel d hK F g)
+        (fun u => ψ (u*(F 0 + F a))) (fun u j v => chi (D (u,j,v) x)) α z b := by
+  obtain ⟨w,i,t⟩ := x
+  have hr : r ≠ 0 := by positivity
+  have h0 : ψ 0 = 1 := by simp [Even.psi,chi]
+  rw [Difference.step F g A c L _ ha]
+  simp only [Difference.State.read,Difference.update,test_value d hK hn S hd,
+    test_mean d hK hn S hd,maskStep]
+  by_cases hz : z = 0
+  · subst z
+    simp only [ite_true,zero_mul,h0,Int.cast_one,one_mul,sub_self,mul_zero,ite_self,
+      add_zero,← test_tag d hK hn F g w i t]
+    by_cases hi : i = 0
+    · subst i
+      simp only [ite_true,Difference.tag_zero]
+      split <;> ring
+    · simp [hi]
+  have tag0 (j : K) : Difference.tag F g (fun _ _ => 0) j t = 0 := by simp [Difference.tag]
+  simp only [hz,ite_false,tag0,mul_zero,zero_sub,sub_zero,mul_zero,h0,Int.cast_one,
+    one_mul,probe_row,probe_signed,← sum_mul,erase_sign hK hn]
+  simp only [Difference.sign,mul_add z,adj,Even.psi_add,tagPhase,two_sub_eq_add,map_add,chi_add,Int.cast_mul]
+  by_cases hi : i = 0
+  · subst i
+    simp only [Ne.symm ha,ite_true,ite_false]
+    by_cases hw : w = 0
+    · simp [hw,h0]; field_simp; ring
+    · simp only [hw,ite_false,mul_zero,h0,Int.cast_one]; field_simp; ring
+  · simp only [hi,ite_false]
+    split <;> field_simp <;> ring
 
 end KeyAlternating.Fast

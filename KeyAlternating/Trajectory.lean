@@ -19,7 +19,7 @@ variable {K I : Type*} [AddCommGroup K] [Module 𝔽 K] [Fintype K] [DecidableEq
 local notation "r" => (Fintype.card K : ℝ)
 local notation "l" => (Fintype.card I : ℝ)
 
-/-- The data of a Walsh step in the order of the output masks. -/
+/-- The character tests of the difference kernel in the order of the output masks. -/
 structure Channels (K I : Type*) [AddCommGroup K] [Module 𝔽 K] [Fintype K] [DecidableEq K]
     [AddCommGroup I] [Module 𝔽 I] [Fintype I] [DecidableEq I] where
   P : Equiv.Perm (K × K × I)
@@ -33,8 +33,9 @@ structure Channels (K I : Type*) [AddCommGroup K] [Module 𝔽 K] [Fintype K] [D
   signs : ∀ i b, |χ i| ≤ 1 ∧ ξ i ^ 2 = 1 ∧ |phase i b| ≤ 1
   pos : ∀ b i j, 0 ≤ U b i j
   rows : ∀ b i, ∑ j, U b i j = 1
-  step : ∀ (f : (K × K × I) → ℝ) i j b, advance d.toEquiv P (Fintype.card K : ℝ) f (S.symm (i,j,b)) =
-    maskStep B χ phase U ξ (fun x y u => f (x,y,u)) i j b
+  step : ∀ x i j b,
+    (Fintype.card K : ℝ) * ∑ y, kernel P x y * (chi (d (S.symm (i,j,b)) y) : ℝ) =
+      maskStep B χ phase U ξ (fun u v w => chi (d (u,v,w) x)) i j b
 
 section Field
 variable {X : Type*} [Field X] [Fintype X] [DecidableEq X] [CharP X 2] [Module 𝔽 X]
@@ -61,7 +62,7 @@ noncomputable def repeatedChannels : Channels X I where
     norm_num
   pos := fun _ _ _ => sq_nonneg _
   rows := tagKernel_row d hX hn F g
-  step := advance_repeated d hX hn F g _ ha c S hd B (adjoint_psi hX hn B)
+  step := test_step d hX hn F g _ ha c S hd B (adjoint_psi hX hn B)
 end Field
 
 namespace Channels
@@ -81,18 +82,49 @@ lemma centered (ha : a ≠ 0) (k : ℕ) :
   simp only [error, ← sum_div, ← mul_sum, unifNZ]
   rw [h, mul_zero, zero_div]
 
+/-- Each test commutes with a weighted sum over input differences. -/
+private lemma combine (p : K × K × I → ℝ) (f : K × K × I → K → K → I → ℝ)
+    (i j : K) (b : I) :
+    maskStep C.B C.χ C.phase C.U C.ξ (fun u v w => ∑ x, p x * f x u v w) i j b =
+      ∑ x, p x * maskStep C.B C.χ C.phase C.U C.ξ (f x) i j b := by
+  simp only [maskStep,row,signedRow]
+  split
+  · simp only [mul_sum]
+    rw [sum_comm]
+    exact sum_congr rfl fun x _ => sum_congr rfl fun v _ => by ring
+  · simp only [mul_sum,← mul_div_assoc,mul_add,sum_add_distrib,← sum_div]
+    congr 2
+    · congr 1
+      · simp_rw [sum_comm (s := (univ : Finset K)) (t := (univ : Finset (K × K × I)))]
+        rw [sum_comm]
+      · rw [sum_comm]
+    · rw [sum_comm]
+      exact sum_congr rfl fun x _ => sum_congr rfl fun v _ => by ring
+
 /-- Reading the state gives the scaled error at every mask. -/
 theorem read_state (hs : 0 < s) (k : ℕ) (i j : K) (b : I) :
     (C.state s a k).read C.ξ s i j b =
       error C.d.toEquiv C.P r a (k+1) (C.S.symm (i,j,b)) / r := by
-  let f := error C.d.toEquiv C.P r a k
-  have h : advance C.d.toEquiv C.P r (fun x => f x / r) =
-      fun y => advance C.d.toEquiv C.P r f y / r := by
-    funext y
-    simp only [advance, div_mul_eq_mul_div, ← sum_div]
-    rw [mul_div_assoc]
-  rw [state, read_enter _ _ _ _ hs, error_step]
-  exact (C.step (fun x => f x / r) i j b).symm.trans (congrFun h _)
+  let p := fun x => diffLaw C.P k a x - unifNZ (K × K × I) x
+  let q := fun x => r^k * p x / r
+  have hr : r ≠ 0 := by positivity
+  have coe (v : K × K × I) : C.d.toEquiv v = C.d v := rfl
+  have test (u v : K) (w : I) :
+      error C.d.toEquiv C.P r a k (u,v,w) / r = ∑ x, q x * (chi (C.d (u,v,w) x) : ℝ) := by
+    simp only [error,transform,mul_sum,q,p,div_mul_eq_mul_div,mul_assoc,coe,sum_div]
+  rw [state,read_enter _ _ _ _ hs]
+  simp only [test]
+  rw [combine C q (fun x u v w => (chi (C.d (u,v,w) x) : ℝ))]
+  simp_rw [← C.step]
+  have law (y) : diffLaw C.P (k+1) a y - unifNZ (K × K × I) y =
+      ∑ x, p x * kernel C.P x y := by
+    simp only [p,sub_mul,sum_sub_distrib,unifNZ_stationary,diffLaw]
+  simp only [error,transform,law,coe,sum_mul,mul_sum,sum_div]
+  rw [sum_comm]
+  refine sum_congr rfl fun y _ => sum_congr rfl fun x _ => ?_
+  unfold q
+  rw [pow_succ]
+  field_simp
 
 /-- The update of the state uses only the previous arrays. -/
 theorem next_state (hs : 0 < s) (k : ℕ) :

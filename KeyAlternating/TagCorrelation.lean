@@ -39,24 +39,6 @@ lemma tag_origin (j : K) : tagKernel d hK F g 0 0 j = if j = 0 then 1 else 0 := 
     Int.cast_one, one_mul, zero_mul, zero_add, ← Int.cast_sum, Even.sum_psi_mul hK hn]
   split_ifs <;> simp [hr.ne']
 
-/-- A tag sign at a fixed output mask. -/
-noncomputable def tagCharacter (i x : K) : ℝ := chi (d b (g x)) * (Even.psi hK (i * F x) : ℝ)
-
-include hn in
-/-- The autocorrelation gives the signed row sum, including the zero mask. -/
-theorem tag_row_signed (e i : K) :
-    ∑ j, tagKernel d hK F g b i j * Even.psi hK (e*j) =
-      (∑ x, tagCharacter d hK F g b i x * tagCharacter d hK F g b i (x+e)) / r := by
-  have hr : 0 < r := by positivity
-  have h := autocorrelation hK hn e (tagCharacter d hK F g b i)
-  have hentry (j : K) : tagKernel d hK F g b i j =
-      (∑ x, tagCharacter d hK F g b i x * Even.psi hK (x*j))^2 / r^2 := by
-    simp only [tagKernel, div_pow, tagCharacter, Even.psi_add, Int.cast_mul, ← mul_assoc,
-      mul_comm j]
-  simp only [hentry, div_mul_eq_mul_div, ← sum_div]
-  rw [h]
-  field_simp
-
 include hn in
 /-- The signed column sum uses the inverse tag permutation. -/
 theorem tag_col_signed (e j : K) :

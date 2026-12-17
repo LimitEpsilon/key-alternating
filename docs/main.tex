@@ -831,25 +831,27 @@ Long-run rate &
 One-step minimizers &
 \code{minimizer\_iff\_star}, \code{rate\_star}, \code{Even.power\_minimum}, \code{Even.power\_rate}, \code{Even.inv\_isPowerMinimizer}\\
 Two-word permutation &
-\code{repeated}, \code{repeated\_factor}, \code{CompactSelection.CompactAdjoint.formula}\\
+\code{repeated}, \code{repeated\_factor}, \code{Fast.DataAdjoint.formula}\\
 Bit exchange &
-\code{CompactMultiplier.evenOrder\_apply}, \code{CompactOdd.oddOrder\_bit\_apply}\\
+\code{Tag.evenOrder\_apply}, \code{Tag.oddOrder\_bit\_apply}\\
 State and step \eqref{eq:state}--\eqref{eq:step} &
-\code{Direct.State.read}, \code{Direct.step}, \code{Direct.centered\_step}, \code{Direct.update\_valid}\\
+\code{Difference.State.read}, \code{Difference.step}, \code{Difference.centered\_step}, \code{Difference.update\_valid}\\
 Exchange \eqref{eq:exchange} &
-\code{Direct.exchange}, \code{Direct.even\_step}, \code{Direct.odd\_step}\\
+\code{Difference.exchange}, \code{Difference.even\_step}, \code{Difference.odd\_step}\\
 Tag tests \eqref{eq:tests} &
-\code{Direct.even\_test}, \code{Direct.tests}, \code{Direct.no\_return}\\
+\code{Difference.even\_test}, \code{Difference.tests}, \code{Difference.no\_return}\\
 Scalar update \eqref{eq:hupdate}--\eqref{eq:lead} &
-\code{Direct.expand}, \code{Direct.even\_update}, \code{Direct.odd\_projection}, \code{Direct.odd\_entries}, \code{Direct.even\_square}, \code{Direct.fifth}\\
+\code{Difference.expand}, \code{Difference.even\_update}, \code{Difference.odd\_projection}, \code{Difference.odd\_entries}, \code{Difference.even\_square}, \code{Difference.fifth}\\
 Norm bounds \eqref{eq:lists}--\eqref{eq:lift} &
-\code{Direct.slice\_energy}, \code{Direct.tag\_bound}, \code{Direct.even\_lift}, \code{Direct.odd\_lift}\\
+\code{Difference.slice\_energy}, \code{Difference.tag\_bound}, \code{Difference.even\_lift}, \code{Difference.odd\_lift}\\
 Choice of the tag &
-\code{CompactOdd.choose\_orbit}, \code{CompactOdd.conjugate\_changes}\\
+\code{Tag.choose\_orbit}, \code{Tag.conjugate\_changes}\\
 Choice of the extra bit &
-\code{CompactOdd.choose\_rule}, \code{CompactOdd.correct\_profiles}\\
+\code{Tag.choose\_rule}, \code{Tag.correct\_profiles}\\
+Character tests of \eqref{eq:step} &
+\code{Fast.test\_step}, \code{Fast.Channels.read\_state}\\
 Finite powers \eqref{eq:finite} &
-\code{CompactOdd.even\_orbit}, \code{CompactOdd.fast\_switched\_odd}, \code{CompactWidths.eventually\_both}\\
+\code{Tag.even\_orbit}, \code{Tag.fast\_switched\_odd}, \code{Fast.eventually\_both}\\
 Theorem~\ref{thm:fast} &
 \code{Fast.after\_blocks}, \code{Fast.six\_blocks}, \code{Fast.uniform\_comparison}\\
 Comparison for every pair &
@@ -858,6 +860,6 @@ Comparison for every pair &
 \end{tabular}
 \end{center}
 
-Lean checks the recurrence and its scalar and norm estimates directly on differences. For~\eqref{eq:finite} it proves contraction in Walsh coordinates for the same permutation. The proof of Theorem~\ref{thm:fast} uses only Lean's standard axioms. The example in Proposition~\ref{prop:x11} also trusts the native compiler.
+Lean proves \eqref{eq:state}--\eqref{eq:lift} directly on differences. To bound finite powers in~\eqref{eq:finite}, it applies~\eqref{eq:step} to characters and estimates the resulting Walsh coefficients. The proof of Theorem~\ref{thm:fast} uses only Lean's standard axioms. The example in Proposition~\ref{prop:x11} also trusts the native compiler.
 
 \end{document}

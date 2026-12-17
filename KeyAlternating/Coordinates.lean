@@ -1,12 +1,11 @@
-import KeyAlternating.WalshStep
+import KeyAlternating.InverseUpper
 import KeyAlternating.Returns
 import KeyAlternating.TrackingBound
 
 /-!
 # The statistical distance in Walsh coordinates
 
-The Walsh squares propagate the error from each input difference.
-A representation of one step in these coordinates gives bounds for the comparison.
+Orthogonality gives a bound on the statistical distance from the sum of squared character averages.
 -/
 
 open Finset
@@ -52,42 +51,9 @@ lemma energy (p : V → ℝ) : ∑ i, transform d p i ^ 2 = N * ∑ b, p b ^ 2 :
   rw [sum_comm]
   simp only [← mul_sum, invert, sq, mul_left_comm (p _) N]
 
-/-- The Walsh squares act on columns. The factor `r` scales each step. -/
-noncomputable def advance (P : Equiv.Perm V) (r : ℝ) (f : V → ℝ) (j : V) : ℝ :=
-  r * ∑ i, f i * ((walsh P (d i) (d j) : ℝ) / N)^2
-
-/-- Walsh coordinates convert one step of the difference chain to a sum of Walsh squares. -/
-lemma transform_step (P : Equiv.Perm V) (p : V → ℝ) (j : V) :
-    ∑ i, transform d p i * ((walsh P (d i) (d j) : ℝ) / N)^2 =
-      transform d (fun b => ∑ a, p a * kernel P a b) j := by
-  have hp := KeyAlternating.card_pos (G := V)
-  simp_rw [walsh_kernel, ← mul_div_assoc, ← sum_div]
-  rw [div_eq_iff hp.ne']
-  simp only [mul_sum]
-  rw [sum_comm]
-  unfold transform
-  rw [sum_mul]
-  refine sum_congr rfl fun b _ => ?_
-  simp only [sum_mul, mul_sum]
-  rw [sum_comm]
-  refine sum_congr rfl fun a _ => ?_
-  have e := invert d p a
-  calc
-    _ = (∑ i, transform d p i * chi (d i a)) * kernel P a b * chi (d j b) := by
-      rw [sum_mul, sum_mul]
-      exact sum_congr rfl fun i _ => by unfold transform; simp only [← sum_mul]; ring
-    _ = _ := by rw [e]; ring
-
 /-- The scaled error from the input difference `a` after `k` steps. -/
 noncomputable def error (P : Equiv.Perm V) (r : ℝ) (a : V) (k : ℕ) (i : V) : ℝ :=
   r^k * transform d (fun b => diffLaw P k a b - unifNZ V b) i
-
-theorem error_step (P : Equiv.Perm V) (r : ℝ) (a : V) (k : ℕ) :
-    error d P r a (k+1) = advance d P r (error d P r a k) := by
-  funext j
-  simp only [error, advance, mul_assoc, ← mul_sum]
-  rw [transform_step]
-  simp only [sub_mul, sum_sub_distrib, unifNZ_stationary, diffLaw, pow_succ', mul_assoc]
 
 /-- The Euclidean norm of the error in Walsh coordinates bounds the statistical distance. -/
 theorem error_tv (P : Equiv.Perm V) {r : ℝ} (hr : 0 < r) (a : V) (k : ℕ)
@@ -123,45 +89,5 @@ lemma initial_error (P : Equiv.Perm V) (r : ℝ) {a : V} (ha : a ≠ 0) (i : V) 
   refine (sum_le_sum (fun b _ => bound b)).trans ?_
   rw [sum_add_distrib, sum_diffLaw, sum_uniform hN]
   norm_num
-
-variable {Z Y X H : Type*} [NormedAddCommGroup Z] [NormedAddCommGroup Y]
-    [NormedAddCommGroup X] [NormedAddCommGroup H]
-
-/-- The update of the coordinates determines the next state. -/
-def Update.step (F : Update Z Y X H) (p : Z × X × H) : Z × X × H :=
-  let w := (p.1, F.Y p.2.1)
-  (F.next w, F.Φ w + F.L p.2.2, F.Γ w + F.G p.2.1)
-
-/-- The size includes the leading coordinates and the tests. -/
-noncomputable def Update.stateSize (F : Update Z Y X H) (p : Z × X × H) : ℝ :=
-  max ‖(p.1, F.Y p.2.1)‖ (max ‖p.2.1‖ ‖p.2.2‖)
-
-/-- A representation of one Walsh step suffices for all times.
-The predicate `valid` specifies the relations among the coordinates. -/
-theorem tracks_of_step (P : Equiv.Perm V) (F : Update Z Y X H)
-    {r s C D : ℝ} {l : ℕ} (hr : 0 < r) (b : F.Bounds C (1/s))
-    (decode : Z × X × H → V → ℝ) (valid : Z × X × H → Prop)
-    (start : ∀ a, a ≠ 0 → ∃ p, valid p ∧ F.stateSize p ≤ D * s^(l+2) ∧
-      decode p = advance d P r (error d P r a 0))
-    (step : ∀ p, valid p → valid (F.step p) ∧
-      decode (F.step p) = advance d P r (decode p))
-    (energy_bound : ∀ p, valid p → ∑ i, decode p i ^ 2 ≤ (2 * F.stateSize p)^2) :
-    Tracks P F.main (Update.constant C) D r s l := by
-  intro a ha
-  obtain ⟨p,hp,hsize,he⟩ := start a ha
-  let v (i : ℕ) := F.step^[i] p
-  have next (i : ℕ) : v (i+1) = F.step (v i) := Function.iterate_succ_apply' _ _ _
-  have orbit : F.Orbit (fun i => (v i).1) (fun i => (v i).2.1) (fun i => (v i).2.2) := by
-    constructor <;> intro i <;> rw [next] <;> rfl
-  have state (i : ℕ) : valid (v i) ∧ decode (v i) = error d P r a (i+1) := by
-    induction i with
-    | zero => exact ⟨hp, he.trans (error_step d P r a 0).symm⟩
-    | succ i ih =>
-      rw [next, error_step d P r a (i+1), ← ih.2]
-      exact step _ ih.1
-  have est := Update.estimates b orbit
-  refine ⟨_, _, est, hsize, fun i => error_tv d P hr a (i+1) (est.nonneg i) ?_⟩
-  rw [← (state i).2]
-  exact energy_bound _ (state i).1
 
 end KeyAlternating.Fast
