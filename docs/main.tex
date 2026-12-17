@@ -70,22 +70,53 @@ Taking the maximum over all pairs of distinct inputs, we define the distance fro
 where $U_{\rm pair}$ is the uniform distribution on the ${|G|}({|G|}-1)$ ordered pairs of distinct blocks.
 Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r}(P)\le\varepsilon$.
 
-We first reduce the problem into tracking the maximum $\TV$ between distributions on $G^*:=G\setminus\{0\}$, the sample space of \emph{nonzero differences} between the inputs to each round \cite{LMM91,LTV21,BLS26}.
-For a random permutation, the difference follows the uniform distribution $U^*$ on $G^*$.
-For a key-alternating cipher, the difference evolves as a Markov chain with transition matrix $M=D/|G|$, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
+For distinct inputs $x,x'$, let $\Delta_i=F^i(x)+F^i(x')$ be their difference after $i$ rounds, with $F^0$ the identity. The differences form a Markov chain on $G^*=G\setminus\{0\}$ with transition matrix $M=D/|G|$~\cite{LMM91}, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
 \[
   D(d,d'):=|\{z\in G\mid P(z)+P(z+d)=d'\}|,\qquad d,d'\in G^*.
 \]
-To see why, undo the last $P$ on both outputs and get $(X+K,X'+K)$, where $X$ and $X'$ are the inputs to the last round.
-The first of the resulting blocks is uniform and independent of their difference $(X-X')$, since $K$ is freshly chosen.
+Conditional on the first $i$ keys, the fresh key $K_{i+1}$ makes $Y_i=F^i(x)+K_{i+1}$ uniform on $G$. The two inputs to $P$ are $Y_i$ and $Y_i+\Delta_i$ (Fig.~\ref{fig:rounds}), so the conditional probability of $\Delta_{i+1}=d'$ is $M(\Delta_i,d')$.
 
-Let $\delta_d$ be the point mass at $d$ and $\one$ the all-ones column on $G^*$. Writing $u=\one^{\mathsf T}/|G^*|$ for the uniform row, the mathematical object we want to analyze boils down to
-\[
-  \varepsilon_{r+1}(P)=\max_{d\neq 0}\TV(\delta_d M^r, U^*)=\frac12\max_{d\neq 0}\|\delta_d M^r - u\|_1=\frac12\max_{d\neq 0}\|\delta_d(M^r-\one u)\|_1.
-\]
-Write $\Pi=\one u$ for the matrix with every row equal to $u$, and let $T=M-\Pi$ be the mean-centered transition matrix.
-Since $M\Pi=\Pi M=\Pi$, we have $T^r=M^r-\Pi$ for $r\ge1$.
-Thus $2\varepsilon_{r+1}(P)=\|T^r\|_\infty$, the maximum absolute row sum of $T^r$.
+\begin{figure}[!htb]
+  \centering
+  \begin{tikzpicture}[
+      font=\small, y=1.1cm, >={Stealth[length=1.8mm]},
+      block/.style={draw,rounded corners=1.5pt,minimum width=16mm,minimum height=7mm,inner sep=2pt},
+      diff/.style={block,fill=black!8,thick},
+      flow/.style={->,semithick},
+      lab/.style={above,inner sep=1.5pt,font=\footnotesize}]
+    \foreach \row/\arg in {1/x,-1/{x'}}{
+      \node[block] (left\row) at (0,\row) {$F^{i-1}(\arg)$};
+      \node[block] (mid\row) at (5.2,\row) {$F^i(\arg)$};
+      \node[block] (right\row) at (10.4,\row) {$F^{i+1}(\arg)$};
+    }
+    \node[block,minimum width=19mm] (keyA1) at (2.8,1) {$Y_{i-1}$};
+    \node[block,minimum width=19mm] (keyA-1) at (2.8,-1) {$Y_{i-1}+\Delta_{i-1}$};
+    \node[block] (keyB1) at (8.1,1) {$Y_i$};
+    \node[block] (keyB-1) at (8.1,-1) {$Y_i+\Delta_i$};
+    \foreach \row in {1,-1}{
+      \draw[flow] (left\row) -- node[lab] {$+K_i$} (keyA\row);
+      \draw[flow] (keyA\row) -- node[lab] {$P$} (mid\row);
+      \draw[flow] (mid\row) -- node[lab] {$+K_{i+1}$} (keyB\row);
+      \draw[flow] (keyB\row) -- node[lab] {$P$} (right\row);
+    }
+    \foreach \col/\index in {left/{i-1},mid/i,right/{i+1}}{
+      \node[diff] (\col) at (\col1 |- 0,0) {$\Delta_{\index}$};
+      \draw[densely dashed] (\col1) -- (\col) -- (\col-1);
+    }
+    \draw[flow] (left) -- node[lab] {$M$} (mid);
+    \draw[flow] (mid) -- node[lab] {$M$} (right);
+  \end{tikzpicture}
+  \caption{Two rounds with shared keys. The middle row gives the transitions of the difference between the two blocks.}\label{fig:rounds}
+\end{figure}
+
+After $r+1$ rounds, applying $P^{-1}$ to both outputs and recording the first block and the difference gives $(Y_r,\Delta_r)$. This bijection sends a uniform pair of distinct blocks to independent uniform elements of $G$ and $G^*$. In both cases the first coordinate is uniform and independent of the second, so it cancels in the sum defining statistical distance~\cite[Lemma~2.7]{LTV21}, \cite[Lemma~4]{BLS26}.
+
+Let $\delta_d$ denote the point mass at $d$, $\one$ the all-ones column on $G^*$, $u=\one^{\mathsf T}/|G^*|$ the uniform row and $\Pi=\one u$. For $\Delta_0=d$, the law of $\Delta_r$ is $\delta_dM^r$. Hence
+\begin{equation}\label{eq:rowdistance}
+  2\varepsilon_{r+1}(P)=2\max_{d\ne0}\TV(\delta_d M^r,u)
+   =\max_{d\ne0}\|\delta_d(M^r-\Pi)\|_1=\|M^r-\Pi\|_\infty .
+\end{equation}
+The last norm is the maximum absolute row sum. Since $M$ is doubly stochastic (Section~\ref{sec:reduction}), $M\Pi=\Pi M=\Pi$. Thus for $T=M-\Pi$ and $r\ge1$ we have $T^r=M^r-\Pi$ and $2\varepsilon_{r+1}(P)=\|T^r\|_\infty$.
 
 The first part of our paper bounds $\|T^r\|_\infty$ by $\sqrt{|G|-2}\|T\|_2^r$ and explores criteria under which $\|T\|_2$ is minimized.
 Following Beyne, Leander and Sch\"utt (BLS), we write $\sigma(P)$ for $\|T\|_2$ and call $|G|\sigma(P)$ the \emph{spectral uniformity} of $P$ \cite{BLS26}.
@@ -126,118 +157,32 @@ Kyureghyan classified the crooked power maps \cite{Kyu07}. Dillon and Dobbertin 
 
 \paperpart{Part I. Spectral Uniformity}
 %=====================================================================
-\section{From Statistical Distance to Spectral Uniformity}\label{sec:reduction}
+\section{The Spectral Bound for Pairwise Independence}\label{sec:reduction}
 %=====================================================================
 
-Fix a permutation $P$ and write $N=|G|=2^n$. Suppose the inputs to a round differ by $a\ne0$. For each $b\ne0$, how much more or less likely is the output difference $b$ than it would be under the uniform distribution on $G^*$? These errors form row $a$ of $T=M-\Pi$. We first show how to read the distinguishing advantage after several rounds from powers of this same matrix.
+Let $N=|G|$. To bound the absolute row sums in~\eqref{eq:rowdistance}, we first estimate the Euclidean length of each row of $M^r-\Pi$.
 
-\subsection{The mean-centered transition matrix $T$}
+\paragraph{The centered transition matrix.}
+For $a\ne0$, injectivity of $P$ ensures that the derivative $D_aP(z)=P(z+a)+P(z)$ never vanishes. Each row of $D$ therefore sums to $N$. Each column also sums to $N$ since, for fixed $z$ and $b\ne0$, the equation $D_aP(z)=b$ has the unique solution $a=P^{-1}(P(z)+b)+z\ne0$.
 
-For $a\in G^*$, write $D_aP(z)=P(z+a)+P(z)$ for the derivative of $P$ in direction $a$. As in the introduction, we index the DDT by nonzero differences,
-\[
-  D(a,b)=\bigl|\{z\in G\mid D_aP(z)=b\}\bigr|,\qquad M(a,b)=D(a,b)/N.
-\]
-Since $P$ is injective, $D_aP$ never takes the value zero. Thus each row of $D$ sums to $N$. Each column also sums to $N$, since for fixed $z$ and $b\ne0$ there is exactly one solution
-\[
-  a=P^{-1}(P(z)+b)+z
-\]
-to $D_aP(z)=b$, and this solution is nonzero.
-
-Let $\one$ be the all-ones column on $G^*$, $u=\one^{\mathsf T}/(N-1)$ the uniform row, $J=\one\one^{\mathsf T}$ and $\Pi=\one u$. The row and column sums show that $M$ is doubly stochastic, so $M\one=\one$ and $uM=u$. In particular $M\Pi=\Pi M=\Pi$. It follows that $T$ vanishes on constants and agrees with $M$ on the mean-zero subspace $\one^\perp$. For any distribution $\mu$ on $G^*$,
-\[
-  \mu M-u=(\mu-u)T.
-\]
-Thus $M$ evolves the distribution and $T$ evolves its error. Starting at $a$, the error after $r$ steps is
+Thus $M=D/N$ is doubly stochastic. It fixes the constants and preserves their orthogonal complement $\one^\perp$. With $J=\one\one^{\mathsf T}$, the matrix $\Pi=J/(N-1)$ is the orthogonal projection onto the constants. Consequently $T=M-\Pi$ vanishes on constants and agrees with $M$ on $\one^\perp$. Since $uM=u$ and $\delta_a-u$ is centered,
 \begin{equation}\label{eq:error}
-  \delta_a M^r-u=(\delta_a-u)T^r\qquad(r\ge0).
+  \delta_a M^r-u=(\delta_a-u)M^r=(\delta_a-u)T^r\qquad(r\ge0).
 \end{equation}
-For $r\ge1$ we have $T^r=M^r-\Pi$, so this is precisely row $a$ of $T^r$.
+For $r=0$ this gives $\varepsilon_1(P)=\TV(\delta_a,u)=(N-2)/(N-1)$.
 
-\subsection{From a pair of inputs to a row of $T^r$}
-
-Let $K_1,K_2,\dots$ be independent uniform keys and write
+\paragraph{Spectral uniformity.}
+The Euclidean operator norm of $T$ is
 \[
-  F^0(x)=x,\qquad F^i(x)=P\bigl(F^{i-1}(x)+K_i\bigr)\quad(i\ge1).
+  \sigma(P)=\|T\|_2=\max_{0\ne v\in\one^\perp}\frac{\|vM\|_2}{\|v\|_2}.
 \]
-Both inputs of a pair are encrypted under the same keys. For a truly random permutation the output pair is uniform on ordered pairs of distinct blocks. To compare the two distributions after $r+1$ rounds we need only $r$ steps of the difference chain. The last key supplies the remaining randomness.
-
-\begin{proposition}[Pair reduction {\cite[Lemma~2.7]{LTV21}, \cite[Lemma~4]{BLS26}}]\label{prop:reduce}
-  Let $x'=x+a$ with $a\ne0$. For every $r\ge0$,
-  \[
-    \TV\bigl(\Pr[(F^{r+1}(x),F^{r+1}(x'))=\cdot],U_{\rm pair}\bigr)=\TV(\delta_aM^r,u).
-  \]
-  In particular, $\varepsilon_{r+1}(P)=\max_{a\ne0}\TV(\delta_aM^r,u)$.
-\end{proposition}
-
-\begin{proof}
-  Let $\Delta_i=F^i(x)+F^i(x')$, so $\Delta_0=a$, and put $Y_i=F^i(x)+K_{i+1}$. The shared key cancels in the difference, shown in the middle row for two successive rounds.
-  \begin{center}
-  \begin{tikzpicture}[
-      font=\small, y=1.1cm, >={Stealth[length=1.8mm]},
-      block/.style={draw,rounded corners=1.5pt,minimum width=16mm,minimum height=7mm,inner sep=2pt},
-      diff/.style={block,fill=black!8,thick},
-      flow/.style={->,semithick},
-      lab/.style={above,inner sep=1.5pt,font=\footnotesize}]
-    \foreach \row/\arg in {1/x,-1/{x'}}{
-      \node[block] (left\row) at (0,\row) {$F^{i-1}(\arg)$};
-      \node[block] (mid\row) at (5.2,\row) {$F^i(\arg)$};
-      \node[block] (right\row) at (10.4,\row) {$F^{i+1}(\arg)$};
-    }
-    \node[block,minimum width=19mm] (keyA1) at (2.8,1) {$Y_{i-1}$};
-    \node[block,minimum width=19mm] (keyA-1) at (2.8,-1) {$Y_{i-1}+\Delta_{i-1}$};
-    \node[block] (keyB1) at (8.1,1) {$Y_i$};
-    \node[block] (keyB-1) at (8.1,-1) {$Y_i+\Delta_i$};
-    \foreach \row in {1,-1}{
-      \draw[flow] (left\row) -- node[lab] {$+K_i$} (keyA\row);
-      \draw[flow] (keyA\row) -- node[lab] {$P$} (mid\row);
-      \draw[flow] (mid\row) -- node[lab] {$+K_{i+1}$} (keyB\row);
-      \draw[flow] (keyB\row) -- node[lab] {$P$} (right\row);
-    }
-    \foreach \col/\index in {left/{i-1},mid/i,right/{i+1}}{
-      \node[diff] (\col) at (\col1 |- 0,0) {$\Delta_{\index}$};
-      \draw[densely dashed] (\col1) -- (\col) -- (\col-1);
-    }
-    \draw[flow] (left) -- node[lab] {$M$} (mid);
-    \draw[flow] (mid) -- node[lab] {$M$} (right);
-  \end{tikzpicture}
-  \end{center}
-  Since $K_{i+1}$ is independent of $(F^j(x),F^j(x'))_{j\le i}$, the value $Y_i$ is uniform on $G$ and independent of $\Delta_0,\dots,\Delta_i$. Applying $P$ to $Y_i$ and $Y_i+\Delta_i$ gives
-  \begin{align*}
-    \Pr[\Delta_{i+1}=b\mid\Delta_0,\dots,\Delta_{i-1},\Delta_i=d]
-    &=\Pr_{Y_i}\bigl[P(Y_i+d)+P(Y_i)=b\bigr]\\
-    &=\frac{D(d,b)}{N}=M(d,b).
-  \end{align*}
-  So $(\Delta_i)_{i\ge0}$ is a Markov chain with transition matrix $M$, and $\Delta_r$ has law $\delta_aM^r$.
-
-  To finish, undo the last $P$ on both outputs, as in the introduction. Each ordered pair of distinct blocks can be written uniquely as $(z,z+d)$ with $d\ne0$. For our cipher the resulting pair is $(Y_r,Y_r+\Delta_r)$, so the probability of $(z,z+d)$ is $(\delta_aM^r)(d)/N$. For a random permutation all such pairs are equally likely, with probability $u(d)/N$. Undoing $P$ only reorders the pairs, so the statistical distance is
-  \[
-    \frac12\sum_{d\ne0}\sum_{z\in G}
-        \left|\frac{(\delta_aM^r)(d)}{N}-\frac{u(d)}{N}\right|
-      =\frac12\sum_{d\ne0}|(\delta_aM^r)(d)-u(d)|
-      =\TV(\delta_aM^r,u).
-  \]
-  \qed
-\end{proof}
-
-Combining the proposition with~\eqref{eq:error} gives, for $r\ge1$,
-\begin{equation}\label{eq:rowdistance}
-  2\varepsilon_{r+1}(P)=\max_{a\ne0}\sum_{b\ne0}|T^r(a,b)|=\|T^r\|_\infty .
-\end{equation}
-For one round the difference before the final $P$ is still $a$ with certainty, so $\varepsilon_1(P)=\TV(\delta_a,u)=(N-2)/(N-1)$.
-
-\subsection{Bounding the error by the spectral norm of $T$}
-
-Equation~\eqref{eq:rowdistance} asks for the largest absolute row sum of $T^r$. To bound it, we first bound the Euclidean length of each row. The advantage of doing so is that we can use the same contraction factor for every step, namely
-\[
-  \sigma(P)=\|T\|_2=\max_{0\ne v\in\one^\perp}\frac{\|vT\|_2}{\|v\|_2}.
-\]
-To see where this norm sits among the singular values of $M$, recall that $M$ preserves constants and mean-zero vectors. Each entry of $vM$ is a weighted average of the entries of $v$. By Cauchy--Schwarz and the column and row sums of $M$,
+By Cauchy--Schwarz and the column and row sums of $M$,
 \[
   \|vM\|_2^2
   =\sum_b\left|\sum_a M(a,b)v(a)\right|^2
   \le\sum_b\sum_a M(a,b)|v(a)|^2=\|v\|_2^2.
 \]
-The constant vector attains equality. Thus $\sigma(P)$ is the second singular value of $M$. Including the zero difference adds a single entry $N$ in its own row and column to $D$, so the third singular value of the full DDT is the spectral uniformity $N\sigma(P)$ of BLS~\cite[Sec.~7]{BLS26}.
+Equality holds for constants. The orthogonal decomposition above therefore gives the two largest singular values of $M$ as $1$ and $\sigma(P)$. Including the zero difference adds a separate $1\times1$ block $[N]$ to $D=NM$. Hence the third singular value of the full DDT is $N\sigma(P)$, the spectral uniformity of BLS~\cite[Sec.~7]{BLS26}.
 
 \begin{theorem}[Reduction to spectral uniformity]\label{thm:reduction}
   For every permutation $P$ and every $r\ge0$,
@@ -254,10 +199,10 @@ The constant vector attains equality. Thus $\sigma(P)$ is the second singular va
       &\le\sqrt{N-1}\,\|(\delta_a-u)T^r\|_2\\
       &\le\sqrt{N-1}\,\|\delta_a-u\|_2\,\sigma(P)^r.
   \end{align*}
-  Since $\|\delta_a-u\|_2^2=1-1/(N-1)=(N-2)/(N-1)$, taking the maximum over $a$ gives the claim by Proposition~\ref{prop:reduce}. \qed
+  Since $\|\delta_a-u\|_2^2=1-1/(N-1)=(N-2)/(N-1)$, taking the maximum over $a$ gives the stated bound by~\eqref{eq:rowdistance}. \qed
 \end{proof}
 
-How small can we make $\|T\|_2$ by choosing $P$? Even for one step, the entries of $T$ cannot all be close to zero. For each $a\ne0$, the inputs $z$ and $z+a$ give the same derivative, so $D(a,b)$ is even. We next see how this restriction on individual entries constrains the whole matrix.
+For each $a\ne0$ the inputs $z$ and $z+a$ give the same derivative, so every $D(a,b)$ is even. Section~\ref{sec:star} uses this parity constraint to derive a sharp lower bound on $\sigma(P)$.
 
 %=====================================================================
 \section{The Sharp Bound in Odd Dimension}\label{sec:star}
@@ -512,11 +457,11 @@ How much do we lose by using the triangle inequality in~\eqref{eq:evenupper}? Fo
 This proves the value $N\sigma=2^{n/2}+2$ conjectured for the inverse map by BLS \cite[Sec.~7]{BLS26}. The unrestricted minimum in even dimension remains open.
 
 \paperpart{Part II. Limits of the Spectral Bound}
-\section{Can a Larger One-Step Norm Give Faster Mixing?}\label{sec:beyond}
+\section{Spectral Uniformity and the Rate of Mixing}\label{sec:beyond}
 
-One step can preserve a vector's length while changing its direction. The next step may contract this new direction. The bound $\|T_P^k\|_2\le\|T_P\|_2^k$ misses this effect. With $T_P=M-\Pi$, equation~\eqref{eq:rowdistance} and Gelfand's formula give $\varepsilon_{k+1}(P)^{1/k}\to\rho(P)$ at fixed width.
+Write $T_P=M-\Pi$. Theorem~\ref{thm:reduction} bounds the error using $\sigma(P)=\|T_P\|_2$. The exact exponential rate is the spectral radius of $T_P$. Indeed, by~\eqref{eq:rowdistance} and Gelfand's formula, $\varepsilon_{k+1}(P)^{1/k}\to\rho(P)$ as $k\to\infty$ at fixed width.
 
-For the minimizers in Part~I, $\rho(Q)=\sigma(Q)\ge N^{-1/2}$. In odd dimension $\st$ gives a scaled isometry on $\one^\perp$. For a minimizing power in even dimension, including inversion, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} gives $T_Qf=\sigma(Q)f$ for the centered subfield indicator.
+For the minimizers $Q$ of Part~I, $\rho(Q)=\sigma(Q)\ge N^{-1/2}$. In odd dimension $\st$ makes $T_Q$ a scaled isometry on $\one^\perp$. For a minimizing power permutation in even dimension, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} gives $T_Qf=\sigma(Q)f$ for the centered subfield indicator $f$.
 
 \begin{theorem}\label{thm:fast}
 There is an absolute constant $k_0$ such that for every sufficiently large $n$ some permutation $P$ on $N=2^n$ blocks satisfies
@@ -527,58 +472,88 @@ There is an absolute constant $k_0$ such that for every sufficiently large $n$ s
 If $\rho(Q)\ge N^{-1/2}$, then $\varepsilon_{k+1}(P)<\varepsilon_{k+1}(Q)$ for all $k\ge k_0$.
 \end{theorem}
 
-The one-step bound gives no decay for $P$, yet the ratio of the errors decays exponentially with limiting root $\rho(P)/\rho(Q)=O(N^{-\eta})$.
+Thus $P$ improves on all these minimizers, including inversion in even dimension. The error ratio has limiting $k$th root $\rho(P)/\rho(Q)=O(N^{-\eta})$. To obtain $k_0$ independent of $n$, we estimate finite powers of $T_P$.
 
-\subsection{Two words and a bit exchange}\label{sec:fast}
+\subsection{Construction of the permutation}\label{sec:fast}
 
-Let $r=2^{\lfloor n/2\rfloor}$ and $s=\sqrt r$. A block $(x,v,b)$ consists of data $x$ and tag $v$ in $X=\F_r$, and a bit $b\in I=\F_2$ for odd $n$. For even $n$ take $I=\{0\}$ and omit bit terms. Only two tag differences will retain any data dependence. A bit exchange leaves a few averages whose leading terms cancel after a bounded number of steps of $rM$.
+Put $r=2^{\lfloor n/2\rfloor}$ and $X=\F_r$. Each block $(x,v,b)$ has a data word $x$ and a tag $v$ in $X$, with an extra bit $b\in I=\F_2$ for odd $n$. For even $n$ set $I=\{0\}$ and omit bit terms. We define $P=L\circ\Phi$. For all but two tag differences, averaging over the data makes the second word difference after $\Phi$ uniform. The exchange $L$ preserves this uniformity in all but one bit of the next tag difference.
 
-Choose $\ell(z)=\Tr(\alpha z)$ with $\ell(1)=1$ and write $\pi z=z+\ell(z)$. With $F(v)=v^{-1}$, $F(0)=0$, $\mu_0=1$ and $\mu_v=v/a$ for $v\ne0$, set
-\begin{align*}
- P(x,v,b)&=L\bigl(F(v),\mu_v Ax+c[v=0],b+g(v)\bigr),\\
- L(j,z,b)&=\bigl(\pi j+\ell(z),\pi z+\ell(j)+b,b\bigr).
-\end{align*}
-Take $A$ invertible and binary linear, $c\in X$, $g:X\to I$ and $a\ne0$ with $\ell(a)=\ell(F(a))=0$. The map $L$ swaps the selected bits and adds $b$ to the second. Undoing $L$ recovers $F(v)$, hence $v$ and then $x,b$.
+\paragraph{Tag and data maps.}
+Let $\iota$ denote inversion on $X$ fixing zero. For $a\in X^*=X\setminus\{0\}$, an invertible binary linear map $A:X\to X$, $c\in X$ and $g:X\to I$, set
+\[
+ \Phi(x,v,b)=\bigl(\iota(v),\,\mu_v Ax+c[v=0],\,b+g(v)\bigr),
+ \qquad \mu_v=\begin{cases}1&v=0,\\v/a&v\ne0.\end{cases}
+\]
+The inverted tag becomes the first word. The second is affine in $x$, with the only repeated multiplier $\mu_0=\mu_a=1$.
 
-Equal tags give equal first words before $L$, and conversely. Thus $M$ sends the centered indicator of differences $L(0,z,b)$ to that of $(w,0,b)$, excluding zero in both sets. Their equal sizes give $\sigma(P)=1$.
+\paragraph{Linear exchange.}
+Choose $\ell(z)=\Tr(\alpha z)$ with $\ell(1)=1$ and $\ell(a)=\ell(\iota(a))=0$. With $\F_2\subset X$, each word splits as $z=\pi z+\ell(z)$, where $\pi z=z+\ell(z)\in\ker\ell$. For $(j,z,\beta)=\Phi(x,v,b)$ set
+\[
+ L(j,z,\beta)=\bigl(\pi j+\ell(z),\,\pi z+\ell(j)+\beta,\,\beta\bigr).
+\]
+The map $L$ exchanges the selected bits and adds $\beta$ to the second. It is invertible since it retains $\beta$ and both components in $\ker\ell$. To invert $\Phi$, first recover $v=\iota(j)$, then $b$ and $x$ using the invertibility of $\mu_v A$. Lemma~\ref{lem:tag} supplies $\alpha,a,g$ and Section~\ref{sec:contract} determines $A,c$.
 
-\paragraph{Two exceptional tag differences.}
-For a test function $f$, $(Mf)(w,i,b)$ averages $f$ over the next difference. Take $f$ centered on $G^*$ and zero at the origin. Put
+\paragraph{One-step norm.}
+Among nonzero differences, let $D_{\rm in}$ consist of $(w,0,b)$ and $D_{\rm out}$ of $L(0,z,b)$. Two tags agree exactly when their inverses agree, so $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$. Both sets have size $r|I|-1$, hence $T_P$ maps one centered indicator to another of the same nonzero norm. Thus $\sigma(P)=1$.
+
+\subsection{Reduction to two exceptional tag differences}\label{sec:action}
+
+For a centered column $f$ on $G^*$, the entry $(Mf)(w,i,b)$ averages $f$ over the next difference given $(w,i,b)$. Extend $f$ by zero at the origin. To study contraction at scale $1/r$, write
 \[
  f'=rMf,\qquad f_{j,b}(z)=f(L(j,z,b)),\qquad \bar f(j,b)=\EE_z f_{j,b}(z).
 \]
-Let $K$ be the difference matrix of $(v,b)\mapsto(F(v),b+g(v))$, including zero. It fixes each $(0,b)$. The common data word enters with coefficient $(\mu_v+\mu_{v+i})A$ for uniform $v$. If $i\ne0,a$ this makes the second word uniform, giving $f'(w,i,b)=r(K\bar f)(i,b)$. For $i=a$ the two orders of $0,a$ replace two copies of $\bar f(t,b+\zeta)$ by $f_{t,b+\zeta}(Aw+c)$, with $t=F(a)$ and $\zeta=g(0)+g(a)$.
+Let $K$ be the difference transition matrix of $(v,b)\mapsto(\iota(v),b+g(v))$ on $X\times I$, including zero. It fixes every $(0,b)$.
 
-For $i=0$, $w\ne0$, the word $\mu_vAw$ visits each element of $X^*=X\setminus\{0\}$ once and $Aw$ once more. Thus $f'(w,0,b)=\sum_{z\ne0} f_{0,b}(z)+f_{0,b}(Aw)$. After one step every function has the form
+\paragraph{Dependence on the data difference.}
+Apply $\Phi$ to a uniform block $(x,v,b_0)$ and its translate by $(w,i,b)$. The second words differ by
+\[
+ (\mu_v+\mu_{v+i})Ax+\mu_{v+i}Aw+c\bigl([v=0]+[v+i=0]\bigr).
+\]
+For $i\notin\{0,a\}$ the coefficient of $x$ is invertible for every $v$. Averaging over $x$ thus replaces $f_{j,\beta}$ by $\bar f(j,\beta)$, where $(j,\beta)$ is the difference of the inverted tags and the updated bits. Averaging over $v$ now gives $f'(w,i,b)=r(K\bar f)(i,b)$.
+
+Since $v$ is uniform on $X$, each $v$ has weight one in the scaled sum $rM$.
+\begin{itemize}
+\item For $i=a$, the coefficient vanishes only for $v=0,a$. Put $t=\iota(a)$ and $\zeta=g(0)+g(a)$. Both choices give the difference $(t,Aw+c,b+\zeta)$, replacing each of two copies of $\bar f(t,b+\zeta)$ by $f_{t,b+\zeta}(Aw+c)$.
+\item For $i=0$ the difference is $\mu_vAw$. If $w\ne0$, it takes each value in $X^*$ once and $Aw$ once more. Thus $f'(w,0,b)=\sum_{z\ne0}f_{0,b}(z)+f_{0,b}(Aw)$. For $w=0$ we have $f'(0,0,b)=r f_{0,b}(0)$.
+\end{itemize}
+
+\paragraph{The resulting recurrence.}
+After one step a function can depend on $w$ only at $i=0,a$. For such a function $f$ let $h(i,b)=r^{-1}\sum_{w:(w,i)\ne(0,0)} f(w,i,b)$ and $s=\sqrt r$. The deviations $p,q$ and, for odd $n$, the scalar $R$ are defined by
 \begin{equation}\label{eq:state}
- f(w,i,b)=h(i,b)+[i=0]p(w,b)+[i=a]q(w,b),
- \quad f(0,0,b)=b\,rsR
+ f(w,i,b)=\begin{cases}
+ b\,rsR &(w,i)=(0,0),\\
+ h(i,b)+[i=0]p(w,b)+[i=a]q(w,b)&\text{otherwise}.
+ \end{cases}
 \end{equation}
-with the second formula taking precedence. To define $h$, sum over $w$ and divide by $r$, omitting $w=0$ if $i=0$. Set $p(0,b)=0$. Thus $\sum_w p(w,b)=h(0,b)$ and $\sum_w q(w,b)=0$. With point indicators $E_{ib}$ on $X\times I$ the two exceptions give
+Set $p(0,b)=0$. At $i=0$ we divide the sum of $r-1$ terms by $r$, so $\sum_w p(w,b)=h(0,b)$. At $i=a$ we have $\sum_w q(w,b)=0$.
+
+Since $A$ permutes $X^*$, summing the formula for $f'(w,0,b)$ over $w\ne0$ gives $h'(0,b)=\sum_{z\ne0}f_{0,b}(z)$. Thus $h'(0,b)=r\bar f(0,b)-f_{0,b}(0)$, with $f_{0,0}(0)=0$. At $i=a$ the correction has mean zero since $Aw+c$ ranges over $X$. With point indicators $E_{ib}$ at $(i,b)$ the update is
 \begin{align}
  h'&=rK\bar f-f_{0,1}(0)E_{01},& R'&=f_{0,1}(0)/s,\label{eq:step}\\
  p'(w,b)&=[w\ne0]f_{0,b}(Aw),&
  q'(w,b)&=2(f_{t,b+\zeta}(Aw+c)-\bar f(t,b+\zeta)).\notag
 \end{align}
-Indeed $h'(0,b)=\sum_{z\ne0}f_{0,b}(z)$, and $f'(0,0,1)=rf_{0,1}(0)$.
 
-\subsection{Which averages survive the exchange?}
+\paragraph{Averaging over the exchange.}
+We use uniform inner products and root mean square norms. For fixed $j,b$, each second word $i$ with $\ell(i)=\ell(j)+b$ occurs twice in $L(j,z,b)$ as $z$ varies, once with each first word $j,j+1$. With $\chi(i)=(-1)^{\ell(i)}$ and $\xi(b)=(-1)^b$, the mean of $h$ on this half is
+\[
+ \EE_i h(i,b)+\chi(j)\xi(b)\EE_i[\chi(i)h(i,b)].
+\]
+In odd dimension put $\phi=(\xi,\chi,\chi\xi)$ and $(u_1,u_2,u_3)=\langle\phi,h\rangle$. Expanding the two expectations in the basis $1,\xi$ of functions of $b$ gives $\EE h+u_1\xi(b)$ and $u_2+u_3\xi(b)$, respectively. By centering, $r\sum_{i,b}h(i,b)+rsR=0$, so $\EE h=-R/(2s)$. In even dimension $\EE h=0$ and only $u_2=\langle\chi,h\rangle$ is needed.
 
-Use uniform inner products and root mean square norms. As $z$ varies, $L(j,z,b)$ visits each tag $i$ with $\ell(i)=\ell(j)+b$ twice, once for each data word $j,j+1$. Hence the average of $h$ depends only on its mean and its projections onto $\phi=(\xi,\chi,\chi\xi)$, where $\xi(b)=(-1)^b$ and $\chi(i)=(-1)^{\ell(i)}$.
-
-Put $(u,x,y)=\langle\phi,h\rangle$, $d_b=h(0,b)/r$, $v_*=h(1,1)/s$ and $E=E_{11}$. Keep only $x=\langle\chi,h\rangle$ and $d_0$ for even $n$. The selected half contains $0,a$ exactly when $\ell(j)=b$, and $L(b,0,b)=(0,0,b)$. Thus
+To account for the exceptions in~\eqref{eq:state}, observe that the selected half contains $0,a$ exactly when $\ell(j)=b$. Both $p$ and $q$ are then sampled at $j,j+1$. Also $L(b,0,b)=(0,0,b)$, so at this point $b\,rsR$ replaces $h(0,b)$. With $d_b=h(0,b)/r$ and $E=E_{11}$, the full average is
 \begin{align}
- \bar f&=Z-d_0E_{00}-d_1E+\mathcal J(p+q)/r,\qquad R'=v_*,\label{eq:exchange}\\
- Z&=u\xi+x\chi\xi+y\chi+sR(E-1/(2r))
- \quad\text{($Z=x\chi$ for even $n$)},\notag\\
+ \bar f&=Z-d_0E_{00}-d_1E+\mathcal J(p+q)/r,\label{eq:exchange}\\
+ Z&=u_1\xi+u_2\chi\xi+u_3\chi+sR(E-1/(2r))
+ \quad\text{($Z=u_2\chi$ for even $n$)},\notag\\
  (\mathcal Jw)(j,b)&=[\ell(j)=b]\bigl(w(j,b)+w(j+1,b)\bigr).\notag
 \end{align}
-Here centering gives $\EE h=-R/(2s)$ for odd $n$, and $L(0,0,1)=(0,1,1)$.
+For odd $n$, $L(0,0,1)=(0,1,1)$ and $a\ne1$, so $R'=v_*:=h(1,1)/s$ by~\eqref{eq:step}.
 
-Put $\delta=1/s$. We prove the following lemma in Section~\ref{sec:signs}.
+Put $\delta=1/s$. Section~\ref{sec:signs} proves the estimates on $K$ needed for the iteration.
 
-\begin{lemma}\label{lem:tag}
-For all sufficiently large $r$ we can choose $\alpha,a,g$ as above so that $K$ has norm $O(\delta)$ on centered functions on $X^*\times I$. On $X\times I$ we have $r\langle\chi,K\chi\rangle=1+O(\delta)$. For odd $n$, $(KE)(1,1)=0$ and, up to $O(\delta)$ per entry,
+\begin{lemma}[Tag estimates]\label{lem:tag}
+For all sufficiently large $r$ there exist $\alpha,a,g$ as in Section~\ref{sec:fast} such that $K$ has norm $O(\delta)$ on centered functions on $X^*\times I$. On $X\times I$ we have $r\langle\chi,K\chi\rangle=1+O(\delta)$. For odd $n$, $(KE)(1,1)=0$ and, up to $O(\delta)$ per entry,
 \begin{equation}\label{eq:tests}
  r\bigl(\langle\phi_i,K\phi_j\rangle\bigr)_{ij}
  \simeq\begin{pmatrix}1&0&1\\0&1&0\\1&0&1\end{pmatrix},\quad
@@ -589,107 +564,145 @@ For all sufficiently large $r$ we can choose $\alpha,a,g$ as above so that $K$ h
 \end{equation}
 \end{lemma}
 
-\paragraph{Cancellation.}
-Put $\mathbf v=(d_0,u,x,y,v_*,R)$, or $(d_0,x)$ in even dimension. Since one entry of height $r$ contributes order $s$ to a list's root mean square, use the norm
+\subsection{Contraction over a fixed number of steps}\label{sec:contract}
+
+\begin{proof}[Theorem~\ref{thm:fast}]
+Fix $\alpha,a,g$ as in Lemma~\ref{lem:tag}. Substituting~\eqref{eq:exchange} into~\eqref{eq:step} and writing $W=\mathcal J(p+q)$ gives
+\begin{equation}\label{eq:hupdate}
+ h'=rKZ-rd_0E_{00}-rd_1KE+KW-sv_*E_{01}.
+\end{equation}
+We first show that the leading terms from $Z$ and $d_0$ cancel under iteration. Then we choose $A,c$ to control the contribution of $W$.
+
+\paragraph{Scalar recurrence.}
+Let $\mathbf v=(d_0,u_1,u_2,u_3,v_*,R)$ in odd dimension and $\mathbf v=(d_0,u_2)$ in even dimension. A single entry of size $r$ contributes order $s$ to the root mean square of a function on $X$. We therefore use the norm
 \[
  \mathcal H(f)=|\mathbf v|+(\|h\|+\|p\|+\|q\|)/s.
 \]
-Take $\mathcal H(f)=1$. Evaluating~\eqref{eq:step} at $(0,0),(1,1)$ and projecting onto $\phi$ gives, by~\eqref{eq:exchange},
+Normalize $\mathcal H(f)=1$. Each entry of $h,p,q$ is then $O(s^2)=O(r)$, so $d_b=O(1)$. Evaluating~\eqref{eq:hupdate} at $(0,0),(1,1)$ and projecting onto $\phi$ gives
 \begin{equation}\label{eq:lead}
  \mathbf v'=\mathcal B\mathbf v+\mathcal Y(p,q)+O(\delta),
 \end{equation}
-where $\mathcal Y$ collects the terms from $KW$, $W=\mathcal J(p+q)$. For even $n$ both leading coordinates are $x-d_0$, so $\mathcal B^2=0$. For odd $n$ put $z=u+x$, $a_0=d_0/2$. Then
+where $\mathcal Y$ collects the contributions of $KW$.
+
+In even dimension, $K$ fixes the zero difference and $r\langle\chi,K\chi\rangle=1+O(\delta)$. Hence $d_0'$ and $u_2'$ both have leading term $u_2-d_0$, so $\mathcal B^2=0$.
+
+In odd dimension set $z=u_1+u_2$, $a_0=d_0/2$. Applying the matrix in~\eqref{eq:tests} to the coefficients $(u_1,u_3,u_2)$ of $\phi$ in $Z$ gives the projections $(z,u_3,z)$. The term $-rd_0E_{00}$ subtracts $a_0$ from each. Since $\langle\phi,KE\rangle=(K^{\mathsf T}\phi)(1,1)/(2r)$, the term $rsRKE$ adds $R(-1/4,1/2,1/4)$ to leading order. The terms $-rd_1KE$ and $-sv_*E_{01}$ contribute only $O(\delta)$.
+
+At $(0,0)$, $KZ=Z$ gives the leading term $z+u_3-d_0$ in $d_0'$. At $(1,1)$, $KE$ vanishes, so $v_*'$ receives $u_3-z$ from~\eqref{eq:tests} and $-R/2$ from the constant in $Z$. Together with $R'=v_*$ this gives
 \[
- \mathcal B\mathbf v=(z+y-d_0,\ z-a_0-R/4,\ y-a_0+R/2,\ z-a_0+R/4,\ y-z-R/2,\ v_*).
+ \mathcal B\mathbf v=(z+u_3-d_0,\ z-a_0-R/4,\ u_3-a_0+R/2,\ z-a_0+R/4,\ u_3-z-R/2,\ v_*).
 \]
-In the projections,~\eqref{eq:tests} gives $(z,y,z)$, the mass at zero subtracts $a_0$ from each, and $rsRKE$ adds $R(-1/4,1/2,1/4)$. The term $-rd_1KE$ contributes $O(\delta)$ by the transpose tests. In $v_*'$ both terms in $KE$ vanish, leaving $y-z$ from $\phi$ and $-R/2$ from the constant in $Z$. To see the cancellation, put $\Delta=d_0-2y-v_*$ and $\Gamma=2(y-z)-R$. Under $\mathcal B$ alone,
+To verify nilpotence, set $\Delta=d_0-2u_3-v_*$ and $\Gamma=2(u_3-z)-R$. Under $\mathcal B$ alone,
 \[
  \Delta'=0,\qquad \Gamma'=\Delta,\qquad 2v_*'=\Gamma,\qquad R'=v_* .
 \]
-After four steps these quantities vanish, forcing $z=y=d_0/2$. The fifth step gives zero, so $\mathcal B^5=0$.
+After four steps these quantities vanish, forcing $z=u_3=d_0/2$. Substitution gives zero at the next step, so $\mathcal B^5=0$.
 
-\paragraph{What can the two lists contribute?}
-Let $\mathcal D(p,q)$ record $\mathcal Y(p,q)$ and the entries of $p/r,q/r$ at $0,1,t,t+1$ for each bit. Each test has norm $O(\delta)$. For point values use $\max|p|=O(s)\|p\|$. For $\mathcal Y$ take $\|W\|=1$ since $\mathcal J$ is bounded. On nonzero words $KW$ is a bounded constant plus a list of norm $O(\delta)$ by Lemma~\ref{lem:tag}, hence bounded pointwise. At word zero it is $O(s)$. Thus $W(0,0)/r$, $(KW)(1,1)/s$ and the projections of $KW$ onto the centered signs are all $O(\delta)$.
+\paragraph{Bounds on the exceptional terms.}
+Let $\mathcal D(p,q)$ collect $\mathcal Y(p,q)$ and the values of $p/r,q/r$ at $0,1,t,t+1$ for each bit. Each functional has norm $O(\delta)$. For point evaluations this follows from $\max|p|=O(s)\|p\|$, and similarly for $q$. For $\mathcal Y$ we may take $\|W\|=1$ since $\mathcal J$ has bounded norm. On $X^*\times I$, subtracting the mean of $W$ and applying Lemma~\ref{lem:tag} writes $KW$ as a bounded constant plus a function of norm $O(\delta)$. The latter is $O(s\delta)=O(1)$ pointwise. At word zero $KW=W$ is $O(s)$. Thus $W(0,0)/r$ and $(KW)(1,1)/s$ are $O(\delta)$. The projections $\langle\phi,KW\rangle$ satisfy the same bound since $\phi$ is centered and word zero has mass $1/r$.
 
-For $j=0,t$, $f_{j,b}(z)$ equals $h(\pi z+b,b)$ except at $b=0$, $z=0,1,a,a+1$. The corrections use only $h(0,0)$ and the recorded entries. Each tag occurs at most twice, so
+To bound $p',q'$ in~\eqref{eq:step}, take $j=0,t$. Since $\ell(j)=0$, the second word of $L(j,z,b)$ is $\pi z+b$. It equals $0$ or $a$ only for $b=0$ and $z\in\{0,1,a,a+1\}$. Elsewhere $f_{j,b}(z)=h(\pi z+b,b)$. Each tag occurs at most twice, and a correction of size $r|\mathcal D(p,q)|$ at one point contributes $s|\mathcal D(p,q)|$ to the norm. The omitted value $h(0,0)$ costs at most $O(\|h\|)$, so
 \begin{equation}\label{eq:lists}
  \|f_{j,b}\|=O\bigl(\|h\|+s|\mathcal D(p,q)|\bigr).
 \end{equation}
-Also, with $Y_0=W(0,0)/r$,
+
+For $Y_0=W(0,0)/r$, the first component of $\mathcal Y$, we have
 \begin{equation}\label{eq:lift}
  h'=rKZ+r(Y_0-d_0)E_{00}+O_{\rm rms}(1),\qquad \|rKZ\|=O(s)|\mathbf v|.
 \end{equation}
-Indeed on $X^*\times I$, $Z$ has norm $O(|\mathbf v|)$ and mean $O(|\mathbf v|/r)$. The remaining input $W-rd_1E$ has norm $O(s)$ and mean $O(1)$ by the sums of $p,q$, since $\mathcal J$ uses each word once per bit and removing word zero deletes entries of size $O(r)$. Apply Lemma~\ref{lem:tag} there. At word zero $K$ fixes both entries, $W(0,1)=0$ and $sv_*E_{01}$ has bounded norm. Together with~\eqref{eq:step} these estimates give $\mathcal H(f')=O(1)$.
+Indeed, on $X^*\times I$, $Z$ has norm $O(|\mathbf v|)$ and mean $O(|\mathbf v|/r)$ since it is centered on the full domain. Lemma~\ref{lem:tag} contracts its centered part by $O(1/s)$ and $K$ preserves the mean. Multiplying by $r=s^2$ gives the stated bound there. At word zero $KZ=Z=O(|\mathbf v|)$, which gives the same norm bound after scaling.
 
-\paragraph{One choice of $A,c$ for all inputs.}
-Tests of norm $O(1/s)$ on lists of norm $O(s)$ may still give order one. We need $\mathcal D(p'',q'')=O(1/s)$ for every normalized $f$.
+The remaining input $W-rd_1E$ has norm $O(s)$ and mean $O(1)$ on $X^*\times I$. For the mean, $\mathcal J$ uses every word once per bit, so $\sum_j W(j,b)=h(0,b)$ by the sums of $p,q$. Omitting word zero removes only $O(r)$ per bit. Applying the lemma to the centered part again gives a bounded remainder. At word zero, $W(0,1)=0$ and $sv_*E_{01}$ has bounded norm. This proves~\eqref{eq:lift}. In particular,~\eqref{eq:step}, \eqref{eq:lead} and~\eqref{eq:lists}--\eqref{eq:lift} imply $\mathcal H(f')=O(1)$.
 
-By~\eqref{eq:lists}--\eqref{eq:lift}, for $j=0,t$ the lists $(f')_{j,b}$ have norm $O(s)$ and lie within bounded distance of a fixed space of bounded dimension. It is spanned by the lists $r(KZ)(\pi z+b,b)$ as $\mathbf v$ varies and the four exceptional point indicators. This space is independent of $A,c,f$.
+\paragraph{Choice of the linear map and offset.}
+Since $\|p\|+\|q\|$ can be of order $s$, the preceding estimates give only $\mathcal D(p,q)=O(1)$. We show that one choice of $A,c$ gives $\mathcal D(p'',q'')=O(\delta)$ for every normalized $f$.
 
-Equation~\eqref{eq:step} samples these lists at $Aw$ on $X^*$ and at $Aw+c$ on $X$. Center on each domain, extending by zero for $p''$. This is exact for $q''$ and costs $O(1)$ for $p''$ since its mean on $X^*$ is $h''(0,b)/(r-1)$.
+For $j=0,t$ the function $(f')_{j,b}$ has norm $O(s)$ and equals $h'(\pi z+b,b)$ outside four points. By~\eqref{eq:lift} it lies within bounded distance of the span of the functions $z\mapsto r(KZ)(\pi z+b,b)$ as $\mathbf v$ varies and the four point indicators. Indeed, the substitution has fibers of size at most two and the $E_{00}$ term is supported on those points. This space has bounded dimension and is independent of $A,c,f$.
 
-Choose $A,c$ independently and uniformly. Either substitution $\lambda$ sends distinct pairs to uniform distinct pairs, since distinct nonzero binary vectors are linearly independent and the translation is uniform. On a domain of size $D$, distinct samples of a centered unit list $u$ have expected product $-1/(D-1)$. Thus for each test row $y$,
+By~\eqref{eq:step}, $p''$ samples at $Aw$ on $X^*$ and $q''$ at $Aw+c$ on $X$. The latter is already centered. For $p''$ we subtract its mean $h''(0,b)/(r-1)=O(1)$ on $X^*$ by the one-step bound applied twice, then extend by zero.
+
+Choose $A,c$ independently and uniformly. Each substitution $\lambda$ sends distinct points to a uniform ordered pair of distinct points in its domain. On $X^*$ this follows from linear independence of distinct nonzero binary vectors. On $X$ the image difference is uniform on $X^*$ and the translation makes the first image uniform independently of it.
+
+On either domain of size $D$, let $u$ be a centered real unit vector. Two distinct samples have expected product $-1/(D-1)$ since $\sum_{x\ne y}u(x)u(y)=-\sum_x u(x)^2=-D$. Expanding the square for each functional represented by $y$ gives
 \[
  \EE_\lambda|\langle y,u\circ\lambda\rangle|^2
- \le \|y\|^2/(D-1)=O(s^{-4}).
+ =\frac{\|y\|^2-|\EE y|^2}{D-1}=O(s^{-4}),
 \]
-Sum over the tests and orthonormal bases of the centered spaces. One choice bounds every pairing by $O(s^{-2})$, so the lists of norm $O(s)$ contribute $O(\delta)$, as do their bounded errors.
+since $\|y\|=O(1/s)$ and $D\ge r-1$. Summing over the functionals and over orthonormal bases of the centered spaces adds only a bounded number of terms. Hence one choice of $A,c$ makes all pairings $O(s^{-2})$. The components of norm $O(s)$ therefore contribute $O(1/s)$ uniformly in $f$. The bounded remainders contribute $O(1/s)$ by the functional norm bound. This proves the claim.
 
-\paragraph{Contraction and comparison.}
-Let $m=2$ or $5$ according to parity, so $\mathcal B^m=0$. Iterate for $d=m+4$ steps. The norm stays bounded, and from step two the tests are $O(\delta)$. Hence~\eqref{eq:lead} gives $\mathbf v_{m+2}=\mathcal B^m\mathbf v_2+O(\delta)=O(\delta)$. The next step gives $\|h\|=O(1)$ by~\eqref{eq:lift} and the last gives $\|p\|+\|q\|=O(1)$ by~\eqref{eq:lists}. Thus $\mathcal H(f_d)=O(1/s)$.
-
-Put $S_P=\sqrt N\,T_P$. On its image, $T_P=M$ and~\eqref{eq:state} holds. Since $\sqrt N/r\le\sqrt2$, every $d$ steps contract $\mathcal H$ by $O(1/s)$ and fewer steps have bounded norm. The first step gives $\mathcal H(S_P f)=O(r)\|f\|_\infty$ by averaging and $\|T_P\|_\infty\le2$. Converting back costs $O(rs)$ by the list lengths and the entry $rsR$.
-
-For $Q$ as in Theorem~\ref{thm:fast}, $\|S_Q^k\|_\infty\ge(\sqrt N\,\rho(Q))^k\ge1$. Hence~\eqref{eq:rowdistance} and $r\cdot rs=s^5$ give, for an absolute $C$ and every $k\ge1$,
+\paragraph{Iteration.}
+Let $m=2$ for even $n$ and $m=5$ for odd $n$, so $\mathcal B^m=0$. Put $d=m+4$. For $i\le d$, the one-step bound gives $\mathcal H(f_i)=O(1)$ for $f_i=(rM)^if$. Applying the claim to $f_{i-2}$ gives $\mathcal D(p_i,q_i)=O(\delta)$ for $2\le i\le d$. Iterating~\eqref{eq:lead} yields
 \[
- \frac{\varepsilon_{k+1}(P)}{\varepsilon_{k+1}(Q)}
- \le\|S_P^k\|_\infty\le Cs^5(C/s)^{\lfloor(k-1)/d\rfloor}.
+ \mathbf v_i=\mathcal B^m\mathbf v_{i-m}+O(\delta)=O(\delta)
+ \qquad(m+2\le i\le d).
 \]
-Six groups of $d$ steps suffice. For $k\ge1+6d$ the bound is $O(1/s)$ uniformly since $C/s<1$ for large $n$. Taking $k$th roots gives $\sqrt N\,\rho(P)\le(C/s)^{1/d}$. As $d=6$ or $9$ and $s$ is of order $N^{1/4}$, this proves Theorem~\ref{thm:fast} subject to the lemma.
+Equation~\eqref{eq:lift} then gives $\|h_{m+3}\|,\|h_d\|=O(1)$, since $s\delta=1$. By~\eqref{eq:lists} and~\eqref{eq:step} we also have $\|p_d\|+\|q_d\|=O(1)$. Thus $\mathcal H(f_d)=O(1/s)$.
 
-\subsection{Choosing the tag and the extra bit}\label{sec:signs}
+\paragraph{Comparison of the errors.}
+Put $S_P=\sqrt N\,T_P$. Since $T_P f=M(f-\Pi f)$, its image consists of centered functions of the form~\eqref{eq:state}. On this image $T_P=M$. As $\sqrt N/r\le\sqrt2$, the $\mathcal H$-operator norm of $S_P^d$ is $O(1/s)$ and that of $S_P^j$ is bounded for $0\le j<d$.
+
+For arbitrary $f$, the first step satisfies $\|S_Pf\|_\infty\le2\sqrt N\|f\|_\infty$. The definition of $h$ by averaging then gives $\mathcal H(S_Pf)=O(r)\|f\|_\infty$. Conversely, on the image, the entries of $h,p,q$ are $O(r)\mathcal H(f)$ and the exceptional entry is $rsR$. Hence $\|f\|_\infty=O(rs)\mathcal H(f)$. Applying the contraction to each group of $d$ steps after the first gives, for an absolute $C$,
+\[
+ \|S_P^k\|_\infty\le Cs^5(C/s)^{\lfloor(k-1)/d\rfloor}\qquad(k\ge1),
+\]
+where $s^5=r\cdot rs$ accounts for the two norm conversions.
+
+For $Q$ as in the theorem, $\|S_Q^k\|_\infty\ge(\sqrt N\,\rho(Q))^k\ge1$. By~\eqref{eq:rowdistance} the error ratio equals $\|S_P^k\|_\infty/\|S_Q^k\|_\infty$. For $k\ge1+6d$ the bound above is $O(1/s)$ uniformly in $k$ since $C/s<1$ for large $n$. Taking $k$th roots of the norm bound and passing to the limit gives $\sqrt N\,\rho(P)\le(C/s)^{1/d}$. Since $s=\Theta(N^{1/4})$, this gives $\eta=1/(4d)$ for $d=6,9$. \qed
+\end{proof}
+
+\subsection{Choice of the tag parameters}\label{sec:signs}
 
 \begin{proof}[Lemma~\ref{lem:tag}]
-Put $\psi(z)=(-1)^{\Tr z}$, $U=\chi$, $V=\chi\circ F$ and $H(z)=(-1)^{g(z)}$. For the projections we have
+Let $\psi(z)=(-1)^{\Tr z}$, $U=\chi$, $V=\chi\circ\iota$ and $H(z)=(-1)^{g(z)}$. For exponents in $\{0,1\}$, with $j=j'=0$ in even dimension, we have
 \[
  r\langle\chi^i\xi^j,K(\chi^{i'}\xi^{j'})\rangle
- =\frac{[j=j']}{r}\left(\sum U^i V^{i'} H^j\right)^2 .
+ =\frac{[j=j']}{r}\left(\sum_{z\in X} U(z)^i V(z)^{i'} H(z)^j\right)^2 .
 \]
-Averaging over the bit forces $j=j'$, and independent uniform tags give the square. In even dimension take $j=j'=0$.
+Averaging over the input bit difference gives $[j=j']$. A uniform tag and its translate by an independent uniform difference are independent, so their contributions give the square.
 
-\paragraph{The common correlation.}
-By the binary Kloosterman sum theorem~\cite[Lemmas~1--2]{CHZ07}, $\sum_z\psi(z+\beta z^{-1})$ takes a value $8k+4$ within four of $s$, and then $\Tr\beta=1$. Choose $\alpha^2=\beta$. Thus $\Tr\alpha=1$, and substituting $z=\alpha v$ gives $W_*=\sum UV=s+O(1)$. Choose $a\ne0$ with $U(a)=V(a)=1$ since each sign pair occurs $r/4+O(s)$ times.
+\paragraph{Choice of the trace functional.}
+The binary Kloosterman sum theorem~\cite[Lemmas~1--2]{CHZ07} gives $\beta$ with $\Tr\beta=1$ and $|\sum_z\psi(z+\beta\iota(z))-s|\le4$. Indeed, the sum attains a value congruent to $4$ modulo $8$ in this interval, forcing trace one. Choose $\alpha^2=\beta$, so $\Tr\alpha=1$. Substituting $z=\alpha v$ gives $W_*=\sum UV=s+O(1)$, hence $r\langle\chi,K\chi\rangle=W_*^2/r=1+O(\delta)$. Since $U,V$ are balanced, each sign pair occurs $r/4+O(s)$ times. We can thus choose $a\ne0$ with $U(a)=V(a)=1$.
 
-\paragraph{The odd bit.}
-The partners of $z$ at input and output gap one are $Bz=z+1$ and $Jz=F(B(F(z)))$. Write $U_B=U\circ B$, etc. Then $U_B=-U$, $V_J=-V$ and $U_J=-V_B$ off $0,1$ since $Jz=1+(z+1)^{-1}$ there. Reindexing $W_*$ by $J$ gives $\sum VV_B=W_*-4$ (the terms at $0,1$ change sign), and inversion gives $\sum UU_J=W_*-4$.
+\paragraph{Correlation conditions in odd dimension.}
+Let $Bz=z+1$ and $J=\iota\circ B\circ\iota$. The pairs $(z,Bz)$ differ by one at the input, and $(z,Jz)$ differ by one after inversion. Write $U_B=U\circ B$ and similarly for the other signs. Then $U_B=-U$, $V_J=-V$ and $U_J=-V_B$ off $0,1$ since $Jz=1+(z+1)^{-1}$ there. Thus $W_*=\sum U_J V_J=\sum VV_B+4$, with the correction from $0,1$. Inversion gives $\sum UU_J=\sum VV_B$.
 
-For $i,j=\pm1$ we seek the following eight estimates up to $O(1)$.
+For $i,j=\pm1$ it suffices to obtain the following estimates to within $O(1)$,
 \[
  \sum_{\substack{U=i\\ V=j}} H\simeq s[i=j=1],\quad
  \sum_{VV_B=i} HH_B\simeq s[i=1],\quad
  \sum_{UU_J=-j} HH_J\simeq \tfrac{s}{2}[j=1].
 \]
-The first four give $\sum U^pV^qH=s+O(1)$ for $p,q\in\{0,1\}$. The sum and difference of the two $B$ groups give $\sum HH_B$ and $\sum VV_BHH_B$, as required for $s(K\phi)(1,1)=s^{-1}\sum(-HH_B,VV_B,-VV_BHH_B)$.
-For the transpose replace $B,V$ by $J,U$ using the inverse tag map. This gives~\eqref{eq:tests}.
+The first four imply $\sum U^pV^qH=s+O(1)$ for $p,q\in\{0,1\}$, giving the remaining matrix entries in~\eqref{eq:tests}. At input difference $(1,1)$,
+\[
+ s(K\phi)(1,1)=s^{-1}\sum(-HH_B,VV_B,-VV_BHH_B).
+\]
+The sum and difference of the two $B$ groups give $\sum HH_B$ and $\sum VV_BHH_B$, both $s+O(1)$. Interchanging input and output gives $K^{\mathsf T}$, the difference matrix of the inverse tag map, so $J,U$ replace $B,V$. The two corresponding sums are $s/2+O(1)$ and $-s/2+O(1)$, as required.
 
-To control the norm of $K$, start with $H(z)=\psi(\gamma z^3)$ and change only $O(s)$ signs. Partition $X$ by $(U,V,VV_B,UU_J)$. Some $\gamma\ne0$ splits each class into eighths up to $O(s)$ by $(H,H_B,H_J)$. Indeed any nonempty sum $f$ of $z^3,(Bz)^3,(Jz)^3$ has bounded fibers. The first two cubes add to a quadratic. Off $0,1$ any sum involving the third is a rational function with a pole at one. For each class $C$, orthogonality gives
+\paragraph{Construction of the bit function.}
+For odd $n$ we start with $H(z)=\psi(\gamma z^3)$ and change $O(s)$ signs. Partition $X$ by $(U,V,VV_B,UU_J)$. We first choose $\gamma\ne0$ so that in every class $C$ each pattern of $(H,H_B,H_J)$ occurs $|C|/8+O(s)$ times.
+
+Indeed, any nonempty sum $f$ of $z^3,(Bz)^3,(Jz)^3$ has bounded fibers. The first two cubes sum to a quadratic. Off $0,1$ any sum involving the third is a rational function of bounded degree with a pole at one. By orthogonality,
 \[
  \sum_\gamma\left|\sum_{z\in C}\psi(\gamma f(z))\right|^2
- =r\#\{z,z'\in C:f(z)=f(z')\}=O(r^2).
+ =r\#\{(z,z')\in C^2:f(z)=f(z')\}=O(r^2).
 \]
-Sum over classes and the seven choices of $f$, average over nonzero $\gamma$, and expand the sign indicators.
+Summing over all classes and the seven choices of $f$, then averaging over nonzero $\gamma$, bounds all inner sums by $O(s)$ for one $\gamma$. Expanding the three sign indicators gives the asserted counts.
 
-All eight sums now have size $O(s)$. Each group contains a class of size $\Omega(r)$ since the cells have size $r/4+O(s)$ and the edge groups $r/2+O(s)$. A flip at $z$ subtracts $H(z)(2,4H_B(z),4H_J(z))$ from its three sums as each edge is counted twice. All eight choices occur $\Omega(r)$ times in the class. Pick two sites there whose changes agree on the desired sum and cancel on the other two. This adjusts that sum alone by $\pm4$ or $\pm8$. Avoid each chosen site and its two partners thereafter. Only $O(s)$ choices are needed to reach bounded error.
+The eight sums are therefore initially $O(s)$. Each summation domain has size $r/4+O(s)$ or $r/2+O(s)$, so it contains a class of size $\Omega(r)$. Changing the sign at $z$ subtracts $H(z)(2,4H_B(z),4H_J(z))$ from its three sums, since each pair is counted twice. All eight sign patterns occur $\Omega(r)$ times in the class. Two changes can thus agree in one coordinate and cancel in the other two, adjusting a single sum by $\pm4$ or $\pm8$. Excluding each chosen site and its two partners from subsequent choices makes the changes additive. Only $O(s)$ sites are needed to reach bounded error in all eight sums.
 
-Finally set $H=U$ where $Bz=Jz$. These sites form pairs and satisfy $z=0$ or $z^3=1$, so this costs $O(1)$ and forces opposite bits, giving $(KE)(1,1)=0$.
+Finally, $Bz=Jz$ implies $z=0$ or $z^3=1$. These sites form complete pairs. Setting $H=U$ there changes each sum by $O(1)$ and forces opposite bits on each such pair. Thus an input difference $(1,1)$ cannot give output difference $(1,1)$, proving $(KE)(1,1)=0$.
 
-\paragraph{The norm bound.}
-Write a centered function on $X^*\times I$ as $u(i)+\xi(b)v(i)$, with $u$ centered and the second part absent in even dimension. The two parts evolve separately. Before the sign edits, apart from inputs $0,i$, the respective entries of $rK$ at word differences $i,k\ne0$ are
+\paragraph{Operator norm on nonzero tag differences.}
+Write a centered function on $X^*\times I$ as $u(i)+\xi(b)v(i)$, with $u$ centered and the second term absent in even dimension. Since the bit is translated, $K$ preserves these orthogonal subspaces. Before the sign changes, the contributions of $z\notin\{0,i\}$ to the two matrices of $rK$ at $i,k\ne0$ are
 \[
  1+\psi(1/(ik)),\qquad
  (1+\psi(1/(ik)))\psi\bigl(\gamma(i^3+i^2/k)\bigr).
 \]
-The root count in the proof of Lemma~\ref{lem:inv} holds in either parity. Each solution satisfies $z(z+i)=i/k$, so the weight $H(z)H(z+i)$ gives the second formula. The constant term vanishes against $u$. Up to row signs the remaining rows are $(\psi(\lambda_i/k))_{k\ne0}$ with frequencies $1/i$, $\gamma i^2$ or $\gamma i^2+1/i$. Each list repeats a frequency at most three times by the cubic equation. Adjoin a column of ones. Distinct rows are now orthogonal of length $s$, giving norm at most $\sqrt{3r}$. The inputs $0,i$ contribute twice a signed permutation. The $O(s)$ edits cost $O(s)$ in absolute row and column sums by counting affected pairs for the tag map and its inverse. Division by $r$ proves the lemma. \qed
+The first formula is the root count in Lemma~\ref{lem:inv}, valid in either parity. For the second, each solution has $z(z+i)=i/k$, so $z^3+(z+i)^3=i^3+iz(z+i)=i^3+i^2/k$.
+
+The constant term vanishes against $u$. Up to row signs the remaining matrices have entries $\psi(\lambda_i/k)$ with $\lambda_i=1/i$, $\gamma i^2$ or $\gamma i^2+1/i$. Each frequency has multiplicity at most three, since the last equation is cubic in $i$. Adjoining a column of ones makes distinct rows orthogonal of length $s$, giving norm at most $\sqrt{3r}$. The inputs $0,i$ contribute twice a signed permutation matrix.
+
+The $O(s)$ sign changes alter $O(s)$ summands per row. Counting for the inverse tag map gives the same column bound. The change $D'$ thus satisfies $\|D'\|_2\le\sqrt{\|D'\|_1\|D'\|_\infty}=O(s)$. Division by $r$ proves the lemma. \qed
 \end{proof}
 
 \bibliographystyle{splncs04}
