@@ -1,5 +1,6 @@
 import KeyAlternating.Compact.Partners
-import KeyAlternating.Compact.Multiplier
+import KeyAlternating.DecayProfile
+import KeyAlternating.Multiplier
 
 /-!
 # Hypotheses for the odd-width transfer

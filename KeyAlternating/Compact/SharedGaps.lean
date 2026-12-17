@@ -1,5 +1,7 @@
 import KeyAlternating.Compact.Partners
-import KeyAlternating.Compact.Kloosterman
+import KeyAlternating.Compact.Scale
+import KeyAlternating.PatternSums
+import KeyAlternating.InitialTag
 
 /-!
 # The normalized and original odd-width coordinates

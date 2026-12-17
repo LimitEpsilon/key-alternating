@@ -26,7 +26,7 @@ def EvenMixesWith (hn : n ≠ 0) (F : Equiv.Perm K) (ht : Gold.tr n e = 1) (L : 
   let ℓ := traceDual hK hn e
   ∃ (A : K ≃+ K) (a : K) (ha : a ≠ 0) (k : K),
     CompactSelection.CompactAdjoint hK hn A ∧ ℓ a = 0 ∧ ℓ (F 0 + F a) = 0 ∧
-    FastMixing (hybrid F (fun _ => 0) A ha (A k) (evenOrder hK hn ht)) r 1 6 C
+    FastMixing (repeated F (fun _ => 0) A ha (A k) (evenOrder hK hn ht)) r 1 6 C
 
 omit [Module (ZMod 2) K] in
 private lemma even_changes (d : Unit ≃+ Dual (ZMod 2) Unit) (S : Equiv.Perm K) (he : e ≠ 0)
@@ -98,7 +98,6 @@ theorem even_of_switch (hn : 2 ≤ n) (hs : 10 ≤ s) (hsq : s^2 = r)
   have hp : 0 < s := by linarith
   obtain ⟨radius,dist⟩ := fast_bounds _ even_cancel track hc hd (by positivity) hp bound
   refine ⟨A,a,ha,k,hA,h₁,h₂,?_⟩
-  rw [fastMixing_hybrid]
   exact fast_profile (m := 2) (l := 1) _ hc hp hsq
     (fun _ => repeated_factor _ _ _ ha _ _) radius dist
 

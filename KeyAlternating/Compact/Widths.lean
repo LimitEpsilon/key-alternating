@@ -1,4 +1,4 @@
-import KeyAlternating.EvenWidths
+import KeyAlternating.DecayProfile
 import KeyAlternating.Compact.FastSwitchedEven
 import KeyAlternating.Compact.FastSwitchedOdd
 
@@ -12,6 +12,21 @@ the rate and distance estimates for both parities.
 -/
 
 open Filter Module
+
+namespace KeyAlternating.Fast
+
+attribute [local instance] Fintype.ofFinite Classical.decEq
+
+/-- Two m-bit words and a final coordinate of size one or two. -/
+abbrev Blocks (m : ℕ) (I : Type) := GaloisField 2 m × GaloisField 2 m × I
+
+lemma word_size {m : ℕ} (hm : 2 ≤ m) :
+    (Fintype.card (GaloisField 2 m) : ℝ) = 2^m := by
+  rw [Gold.card_galoisField (by omega)]
+  push_cast
+  rfl
+
+end KeyAlternating.Fast
 
 namespace KeyAlternating.CompactWidths
 
@@ -38,7 +53,7 @@ def EvenData {m : ℕ} (rank : WordOrder m) (P : Equiv.Perm (Blocks m Unit)) : P
     (A : K m ≃+ K m) (a : K m) (ha : a ≠ 0) (k : K m),
     let hK := Gold.card_galoisField hm
     let S := orbitSwitch rank (phase hK (e^2) id) cut
-    ThreeCoefficients A ∧ P = hybrid (conjTag S he) (fun _ => 0) A ha (A k) (evenOrder hK hm ht)
+    ThreeCoefficients A ∧ P = repeated (conjTag S he) (fun _ => 0) A ha (A k) (evenOrder hK hm ht)
 
 /-- Odd widths add one field element and eight signed bit cutoffs. -/
 def OddData {m : ℕ} (rank : WordOrder m) (P : Equiv.Perm (Blocks m (ZMod 2))) : Prop :=
@@ -48,7 +63,7 @@ def OddData {m : ℕ} (rank : WordOrder m) (P : Equiv.Perm (Blocks m (ZMod 2))) 
     let S := orbitSwitch rank (phase hK (e^2) id) cut
     let g := bitRule hK rank (conjSign hK e S) (1 : ZMod 2) (conjInput S he) γ c
     γ ≠ 0 ∧ Gold.tr m γ = 0 ∧ ThreeCoefficients A ∧
-      P = hybrid (conjTag S he) g A ha (A k) (oddOrder hK hm binaryDual e 1 (trace_one hK hm ht))
+      P = repeated (conjTag S he) g A ha (A k) (oddOrder hK hm binaryDual e 1 (trace_one hK hm ht))
 
 /-- A uniform bound for all sufficiently large blocks of width `2m`. -/
 theorem eventually_even :

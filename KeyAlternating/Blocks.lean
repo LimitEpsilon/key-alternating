@@ -4,10 +4,10 @@ import KeyAlternating.Gap
 # Blocks and the rotation of pairings
 
 Each affine plane `{b, b + β, b + β', b + β + β'}` of output values pulls back under `P` to a
-block of 4 inputs. The blocks form a Steiner quadruple system on `V`: each 3 inputs lie in
-exactly one block. A block `{x₁, x₂, x₃, x₄}` has three pairings into two pairs, and each pairing
-gives the two input differences of a pair of rows of the difference table. So the entries of the
-Gram matrix count blocks with a marked pairing.
+block of 4 inputs. The blocks form a Steiner quadruple system on `V`. Each triple of inputs lies
+in exactly one block. Each block has three pairings. The two differences in each pairing
+index two rows of the difference table. The entries of the Gram matrix count blocks with
+a marked pairing.
 
 The three pairings of a block are permuted cyclically, and the cycle has no fixed point. This
 file uses the cycle to show that each anti-diagonal sum of the Gram deviation `Δ` is

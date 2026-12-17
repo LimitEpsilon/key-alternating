@@ -3,9 +3,9 @@ import KeyAlternating.Compact.OddOrbitDefs
 /-!
 # Disjoint inversion edges
 
-Translation and inversion preserve each six-word set. Every eligible
-word therefore belongs to a set with a unique first marker, so the
-local ranking test retains at least one sixth of the candidates.
+Translation and inversion preserve each six-word set. Each eligible
+word belongs to a set with a unique first marker. The local ranking
+test retains at least one sixth of the candidates.
 -/
 
 open Finset

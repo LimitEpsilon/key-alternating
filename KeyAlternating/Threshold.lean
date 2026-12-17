@@ -1,4 +1,4 @@
-import KeyAlternating.Comparison
+import KeyAlternating.TrackingBound
 
 /-!
 # An explicit threshold on the word size
@@ -71,30 +71,5 @@ theorem fast_bounds (P : Equiv.Perm V) (hm : ∀ y, M^[m] y = 0)
   rw [scale, div_div_eq_mul_div, show l+3 = l+2+1 from rfl, pow_succ s (l+2)]
   unfold blockFactor
   ring
-
-/-- Above the threshold the odd construction beats all minimizers from step 46. -/
-theorem odd_large (P Q : Equiv.Perm V)
-    (hN : (Fintype.card V : ℝ) = 2*r^2) (hr : 2 ≤ r) (hs : 0 < s)
-    (track : Tracks P oddMap C D r s 2) (hc : 1 ≤ C) (hd : 0 < D)
-    (h : threshold 5 2 C D < s)
-    (hQ : Star Q) {a : V} (ha : a ≠ 0) {k : ℕ} (hk : 46 ≤ k) :
-    worst P k < tv (diffLaw Q k a) (unifNZ V) := by
-  obtain ⟨hq,hq',scale,small⟩ := step_small hc hd hs h
-  norm_num at scale small
-  exact odd_compare P Q hN hr hs track hc hd hq hq' scale (by norm_num; exact small) hQ ha hk
-
-/-- The power permutation can use a different presentation of the same vector space. -/
-theorem even_large {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-    [CharP K 2] [Module (ZMod 2) K] {j : ℕ} (hK : Fintype.card K = 2^(2*j)) (hj : 1 ≤ j)
-    (P : Equiv.Perm V) (Q : Equiv.Perm K) (hs : 0 < s)
-    (track : Tracks P evenMap C D (2^j) s 1) (hc : 1 ≤ C) (hd : 0 < D)
-    (h : threshold 2 1 C D < s)
-    {e : ℕ} (he : ∀ x, Q x = x ^ e)
-    (hQ : Contracts Q ((((2 : ℝ)^j + 2) / Fintype.card K) ^ 2))
-    {a : K} (ha : a ≠ 0) {k : ℕ} (hk : 25 ≤ k) :
-    worst P k < tv (diffLaw Q k a) (unifNZ K) := by
-  obtain ⟨hq,hq',scale,small⟩ := step_small hc hd hs h
-  norm_num at scale small
-  exact even_compare hK hj P Q hs track hc hd hq hq' scale (by norm_num; exact small) he hQ ha hk
 
 end KeyAlternating.Fast

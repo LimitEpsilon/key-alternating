@@ -15,7 +15,7 @@ open Finset Module
 
 namespace KeyAlternating.CompactOdd
 
-open Fast CompactMultiplier
+open Fast
 
 private lemma leading_smul (t : ℝ) (v : Fin 6 → ℝ) : leading (t • v) = t • leading v := by
   funext i
@@ -178,14 +178,13 @@ theorem fast_of_targets (he : ℓ e = 1) (hl : Fintype.card I = 2)
     let C := uniformConstant 5 (Update.constant B) (16*B)
     ∃ (A : K ≃+ K) (a : K) (ha : a ≠ 0) (k : K),
       CompactSelection.CompactAdjoint hK hn A ∧ ℓ a = 0 ∧ ℓ (F 0 + F a) = 0 ∧
-      FastMixing (hybrid F g A ha (A k) (oddOrder hK hn d e bit he)) r 2 9 C := by
+      FastMixing (repeated F g A ha (A k) (oddOrder hK hn d e bit he)) r 2 9 C := by
   obtain ⟨A,a,ha,k,hA,h₁,h₂,tr⟩ :=
     tracks_of_targets hK hn d F g e bit he hl hbit hn' hs hsq hc large sites t
   obtain ⟨hc',hd⟩ := joint_large 6 I L D hc
   have hp : 0 < s := zero_lt_one.trans_le hs
   obtain ⟨radius,dist⟩ := fast_bounds _ cancel tr hc' hd (by positivity) hp bound
   refine ⟨A,a,ha,k,hA,h₁,h₂,?_⟩
-  rw [fastMixing_hybrid]
   exact fast_profile (m := 5) (l := 2) _ hc' hp hsq
     (fun _ => repeated_factor _ _ _ ha _ _) radius dist
 

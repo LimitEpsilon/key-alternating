@@ -65,37 +65,4 @@ lemma rowEnergy_le_worst (k : ℕ) :
   rw [sum_const,nsmul_eq_mul,card_erase_zero]
   exact le_of_eq (by ring)
 
-omit hN in
-/-- With N = h² and one-step norm at most u/h, every upper bound on the
-powered norm is at least L, and the worst-start distance is at least
-sqrt((N-2)/(2*(N-1))) times L. -/
-theorem trace_bounds (hn : 3 ≤ Fintype.card V) {h u : ℝ} (hh : 0 < h) (hsq : h^2 = N)
-    (hu : 1 ≤ u) (hc : Contracts P ((u/h)^2)) (k : ℕ) (hk : k*(1-1/u^2) < 1) :
-    let L := (u/h)^k * Real.sqrt (1-k*(1-1/u^2))
-    (∀ b : ℝ, 0 ≤ b → ContractsAt P k (b^2) → L ≤ b) ∧
-    Real.sqrt ((N-2)/(2*(N-1))) * L ≤ worst P k := by
-  intro L
-  have h2 : 2 ≤ Fintype.card V := by omega
-  have hn' : 2 < N := by exact_mod_cast (show 2 < Fintype.card V by omega)
-  have pos : 0 < u := by linarith
-  have low : (N-2) * L^2 ≤ rowEnergy P k := by
-    have z := trace_loss P h2 hc (by positivity) k
-    have eq : 1/N / (u/h)^2 = 1/u^2 := by rw [← hsq]; field_simp
-    rw [eq] at z
-    unfold L
-    rw [mul_pow,Real.sq_sqrt (by linarith),← pow_mul,mul_comm k 2,pow_mul,← mul_assoc]
-    exact z
-  constructor
-  · intro b hb hb'
-    apply le_of_sq_le_sq _ hb
-    apply le_of_mul_le_mul_left _ (show 0 < N-2 by linarith)
-    rw [mul_comm (N-2) (b^2)]
-    exact low.trans (rowEnergy_le_factor P h2 hb')
-  · apply le_of_sq_le_sq _ (show 0 ≤ worst P k by unfold worst; positivity)
-    have p : 0 < N-2 := by linarith
-    have q : 0 < 2*(N-1) := by linarith
-    rw [mul_pow,Real.sq_sqrt (div_nonneg p.le q.le),div_mul_eq_mul_div,
-      div_le_iff₀ q,mul_comm _ (2*(N-1))]
-    exact low.trans (rowEnergy_le_worst P h2 k)
-
 end KeyAlternating

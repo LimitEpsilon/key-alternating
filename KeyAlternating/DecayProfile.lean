@@ -1,4 +1,4 @@
-import KeyAlternating.EvenConstruction
+import KeyAlternating.Construction
 
 /-!
 # The all-step bounds in word-size notation

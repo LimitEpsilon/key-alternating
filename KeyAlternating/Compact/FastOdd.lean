@@ -3,17 +3,14 @@ import KeyAlternating.Compact.Targets
 import KeyAlternating.Compact.OddTransfer
 
 /-!
-# The compact odd-width construction with unchanged inversion
-
-One value of the ordinary binary Kloosterman sum suffices. For each
-fixed ordering of the words the bit rule uses eight signed cutoffs.
+# The odd construction for a prescribed tag involution
 -/
 
 open Finset Module
 
 namespace KeyAlternating.CompactOdd
 
-open Fast CompactMultiplier
+open Fast
 
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] [CharP K 2] [Module (ZMod 2) K]
     {n : ℕ} (hK : Fintype.card K = 2^n) (hn : n ≠ 0)
@@ -31,7 +28,7 @@ def MixesWith (F : Equiv.Perm K) (g : K → I) (e : K)
   let ℓ := traceDual hK hn e
   ∃ (A : K ≃+ K) (a : K) (ha : a ≠ 0) (k : K),
     CompactSelection.CompactAdjoint hK hn A ∧ ℓ a = 0 ∧ ℓ (F 0 + F a) = 0 ∧
-    FastMixing (hybrid F g A ha (A k) (oddOrder hK hn d e bit he)) r 2 9 C
+    FastMixing (repeated F g A ha (A k) (oddOrder hK hn d e bit he)) r 2 9 C
 
 lemma trace_one {e : K} (ht : Gold.tr n e = 1) : traceDual hK hn e e = 1 := by
   simp [traceDual_apply, Gold.trForm, ← sq, Gold.tr_sq hK, ht]
@@ -68,25 +65,5 @@ theorem at_switch (hn' : 2 ≤ n) (hl : Fintype.card I = 2)
   have large : s + 32 < r - 4 := by nlinarith only [hs,hsq]
   exact fast_of_targets hK hn d (conjTag S he) g e bit (L := 2000020) (D := 32)
     (trace_one hK hn ht) hl hbit hn' hs' hsq (by norm_num) large changes targets bound
-
-theorem odd_of_kloosterman (hn' : 3 ≤ n) (hl : Fintype.card I = 2)
-    (hbit : bit ≠ 0) (hs : 10^9 ≤ s) (hsq : s^2 = r)
-    (bound : let B := jointConstant 6 I 2000020 32
-             threshold 5 2 (Update.constant B) (16*B) < s)
-    (value : OddValue hK s) :
-    ∃ (e γ : K) (he : e ≠ 0) (ht : Gold.tr n e = 1) (c : Cuts K),
-      γ ≠ 0 ∧ Gold.tr n γ = 0 ∧
-      MixesWith hK hn d bit (scaledInv (pow_ne_zero 2 he))
-        (bitRule hK rank (phase hK (e^2) id) bit (Equiv.mulLeft₀ e he) γ c)
-        e (trace_one hK hn ht) 2000020 := by
-  obtain ⟨e,ht,W⟩ := choose_scale hK hn' value
-  have he : e ≠ 0 := by intro h; simp [h,Gold.tr_zero] at ht
-  let S := Equiv.refl K
-  have small : (#{z | S z ≠ z} : ℝ) ≤ s := by simp [S]; linarith
-  obtain ⟨γ,c,hγ,htr,mix⟩ := at_switch hK hn rank d bit (by omega) hl hbit hs hsq bound
-    he ht S (fun _ => rfl) rfl small W
-  have eq : conjTag S he = scaledInv (pow_ne_zero 2 he) := conjTag_refl he
-  rw [eq] at mix
-  exact ⟨e,γ,he,ht,c,hγ,htr,mix⟩
 
 end KeyAlternating.CompactOdd

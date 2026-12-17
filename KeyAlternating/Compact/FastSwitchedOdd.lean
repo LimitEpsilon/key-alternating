@@ -3,7 +3,7 @@ import KeyAlternating.Compact.Targets
 import KeyAlternating.Compact.OddOrbit
 
 /-!
-# Odd widths without a Kloosterman value hypothesis
+# Odd widths with a switched tag
 
 One signed cutoff changes the coordinates of inversion. This choice
 commutes with translation by one. The other eight cutoffs control the bit.
@@ -14,7 +14,7 @@ open Finset Module
 
 namespace KeyAlternating.CompactOdd
 
-open Fast CompactMultiplier
+open Fast
 
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K] [CharP K 2] [Module (ZMod 2) K]
     {n : ℕ} (hK : Fintype.card K = 2^n) (hn : n ≠ 0)

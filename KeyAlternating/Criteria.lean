@@ -39,22 +39,4 @@ theorem components_even (hl : Fintype.card I = 1) (he : ℓ e = 1)
     S ha hγ same hS (by linarith) hb
     (perturb_even hK d F g ℓ e bit C hl he (by linarith) hsq (bitSign_trace hK hn e) hp hrow)
 
-theorem components_odd (hl : Fintype.card I = 2) (hbit : bit ≠ 0) (he : ℓ e = 1)
-    (hs : 1 ≤ s) (hsq : s^2 = r) (hd : 1 ≤ D)
-    (sites : Changes hK d F g s L) (t : OddTargets hK d F g e bit s D)
-    (hb : componentConstant L (6*(3*tolerance D)+6) ≤ B) :
-    (system hK d F g ℓ e bit s C oddMap oddInput (oddOutput bit)).Components B (1/s) := by
-  obtain ⟨S,a,γ,ha,hγ,hS,same⟩ := sites.sites
-  have hp : 1 ≤ 3*tolerance D := by unfold tolerance; nlinarith
-  have hχ : Even.psi hK (e*e) = -1 := by
-    change chi (traceDual hK hn e e) = -1
-    rw [he]
-    decide
-  have rows := rows_of_targets hK hn d F g e bit hχ hs hsq hd t
-  exact system_components hK hn d F g ℓ e bit s C oddMap oddInput (oddOutput bit) he hs hsq
-    odd_reads (by funext i; fin_cases i <;> simp [oddMap]) leading_lipschitz_odd
-    S ha hγ same hS (by linarith) hb
-    (perturb_odd hK hn d F g ℓ e bit C hl hbit he (by linarith) hsq
-      (bitSign_trace hK hn e) hp rows)
-
 end KeyAlternating.Fast

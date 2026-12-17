@@ -40,33 +40,6 @@ theorem selected_even (hl : Fintype.card I = 1) (he : ℓ e = 1)
   exact ⟨by linarith, (kernel_entry hK d F g hs hsq hc entry).2.trans (by linarith),
     fun h => (h hb).elim⟩
 
-theorem selected_odd (he : ℓ e = 1)
-    (all : ∀ b, b = 0 ∨ b = bit)
-    (hs : 1 ≤ s) (hsq : s^2 = r) (hc : 1 ≤ D) (t : OddTargets hK d F g e bit s D) :
-    Selected hK d F g e bit s (4*tolerance D) := by
-  have hp : 1 ≤ tolerance D := by unfold tolerance; nlinarith
-  have he0 : e ≠ 0 := by intro h; simp [h] at he
-  have hχ : Even.psi hK (e*e) = -1 := by
-    change chi (traceDual hK hn e e) = -1
-    rw [he]
-    decide
-  have u := rows_of_targets hK hn d F g e bit hχ hs hsq hc t
-  have row (x : ℝ) (h : |x-1| ≤ 3*tolerance D * (1/s)) : |x| ≤ 4*tolerance D := by
-    have hs' : 1/s ≤ 1 := div_le_self (by norm_num) hs
-    have v := mul_le_of_le_one_right (by positivity : 0 ≤ 3*tolerance D) hs'
-    rw [abs_le]
-    constructor <;> linarith [abs_le.mp h]
-  refine ⟨fun _ => t.gap, ?_⟩
-  intro b i hi hnz
-  rcases all b with rfl|rfl
-  · rcases hi with h | hi
-    · exact (hnz ⟨rfl,h⟩).elim
-    subst i
-    rw [tag_transpose d hK F g 0 e 0, tag_origin d hK hn, ite_eq_right he0, mul_zero, abs_zero]
-    exact ⟨by linarith, row _ u.entry₀, fun _ => row _ u.row₀⟩
-  · exact ⟨row _ (u.entry₁ i hi 0 (Or.inl rfl)), row _ (u.entry₁ i hi e (Or.inr rfl)),
-      fun _ => row _ (u.row₁ i hi)⟩
-
 lemma amplitude_zero :
     tagAmplitude hK d F g 0 e e = tagCorrelation ℓ F := by
   apply sum_congr rfl
@@ -105,8 +78,5 @@ lemma family_order (h₁ : ℓ a = 0) (h₂ : ℓ (F 0 + F a) = 0)
     simp [Even.psi, chi]
   · change (Even.psi hK (a * 0) : ℝ) = 1
     simp [Even.psi, chi]
-
-lemma family_factor (k : K) (B : K ≃+ K) {c : ℝ} (h : Contracts (P k B).P c) : 1 ≤ c :=
-  repeated_factor F g (transposeMap (traceDual hK hn) B) ha _ _ h
 
 end KeyAlternating.Fast

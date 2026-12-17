@@ -1,6 +1,6 @@
 import KeyAlternating.Multiplier
 import KeyAlternating.StarPowers
-import KeyAlternating.SymmetricRate
+import KeyAlternating.NormRate
 import KeyAlternating.InverseUpper
 
 /-!
@@ -13,6 +13,44 @@ power comparison uses a minimum among power permutations only.
 open Filter Topology
 
 namespace KeyAlternating
+
+section
+open Finset Matrix
+
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Fintype V] [DecidableEq V]
+    (P : Equiv.Perm V) (hN : 2 ≤ Fintype.card V)
+local notation "D" => (deviations P)
+local notation "s" => (poweredNorm P)
+
+include hN
+
+lemma deviations_add (j k : ℕ) : D j * D k = D (j+k) := by
+  induction k with
+  | zero => rw [deviations_zero,deviations_proj P hN,Nat.add_zero]
+  | succ k ih =>
+    rw [← deviations_step P hN k,← Matrix.mul_assoc,ih,deviations_step P hN,Nat.add_assoc]
+
+/-- The powered norm is submultiplicative. -/
+theorem poweredNorm_add_le (j k : ℕ) : s (j+k) ≤ s j * s k := by
+  obtain ⟨hj,cj⟩ := poweredNorm_spec P j
+  obtain ⟨hk,ck⟩ := poweredNorm_spec P k
+  refine (poweredNorm_le_iff P _).mpr ⟨mul_nonneg hj hk, fun x hx hs => ?_⟩
+  let y := x ᵥ* D j
+  have hy : y 0 = 0 := by simp [y,vecMul,dotProduct,(deviations_row P hN j _).1]
+  have sy : ∑ a, y a = 0 := by
+    simp only [y,vecMul,dotProduct]
+    rw [sum_comm]
+    simp only [← mul_sum,(deviations_row P hN j _).2,mul_zero,sum_const_zero]
+  have f : ∑ a, y a ^ 2 ≤ s j ^ 2 * ∑ a, x a ^ 2 := by
+    simpa only [y,vecMul_deviations P j x hx hs] using cj x hx hs
+  simp_rw [← vecMul_deviations P _ x hx hs,← deviations_add P hN,← vecMul_vecMul]
+  change ∑ b, (y ᵥ* D k) b ^ 2 ≤ _
+  simp_rw [vecMul_deviations P k y hy sy]
+  rw [mul_pow,mul_comm (s j ^ 2),mul_assoc]
+  exact (ck y hy sy).trans (mul_le_mul_of_nonneg_left f (sq_nonneg _))
+
+
+end
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Fintype V] [DecidableEq V]
     (P : Equiv.Perm V)

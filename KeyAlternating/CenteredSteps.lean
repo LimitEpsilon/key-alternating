@@ -1,4 +1,4 @@
-import KeyAlternating.Ladder
+import KeyAlternating.Projection
 import KeyAlternating.Radius
 
 /-!
@@ -40,7 +40,7 @@ variable [Module (ZMod 2) V]
 
 lemma vecMul_projection (x : V → ℝ) : x ᵥ* projM = proj x := by
   rw [← Matrix.mulVec_transpose,← Matrix.conjTranspose_eq_transpose_of_trivial,
-    projM_isHermitian.eq,StarEven.projM_mulVec]
+    projM_isHermitian.eq,projM_mulVec]
 
 include hN
 

@@ -1,6 +1,6 @@
 import KeyAlternating.WalshStep
 import KeyAlternating.Returns
-import KeyAlternating.Comparison
+import KeyAlternating.TrackingBound
 
 /-!
 # The statistical distance in Walsh coordinates

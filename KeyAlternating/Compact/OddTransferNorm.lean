@@ -46,14 +46,15 @@ private lemma linear_energy {γ : K} (hγ : γ ≠ 0) (u : K) (w : K → ℝ) :
   exact h
 
 include hn in
-private lemma modulated_norm (b : I) (S : Finset K) {a γ u : K} (ha : a ≠ 0) (hγ : γ ≠ 0)
+omit [Fintype I] in
+/-- The centered count matrix has energy of order the word count. -/
+theorem channel_energy (b : I) (S : Finset K) {a γ u : K} (ha : a ≠ 0) (hγ : γ ≠ 0)
     (same : ∀ x, x ∉ S → F x = a*x⁻¹ ∧ (b ≠ 0 → channelSign d g b x =
       (Even.psi hK (u*x) : ℝ) * cubic hK γ x))
-    (f : K → ℝ) (hf : b = 0 → f 0 = 0) :
-    ∑ i, residual hK d F g b f i ^ 2 ≤
-      (1+(2*(30*r) + 32*(#S : ℝ)^2))/r^2 * ∑ i, f i^2 := by
-  refine residual_energy hK hn d F g b f hf (by positivity) ?_
-  intro w
+    (w : K → ℝ) :
+    ∑ j ∈ E, (∑ i ∈ E, w i *
+        (signedCount F (channelSign d g b) i j - if b = 0 then 1 else 0))^2 ≤
+      (2*(30*r) + 32*(#S : ℝ)^2) * ∑ i ∈ E, w i^2 := by
   have ht (x : K) : |channelSign d g b x| = 1 := by
     unfold channelSign chi
     split_ifs <;> norm_num
@@ -72,6 +73,16 @@ private lemma modulated_norm (b : I) (S : Finset K) {a γ u : K} (ha : a ≠ 0) 
   · exact fun x hx => ⟨(same x hx).1, (same x hx).2 hb⟩
   · rw [scale_energy]
     simpa only [sub_zero] using linear_energy hK hn hγ u w
+
+include hn in
+private lemma modulated_norm (b : I) (S : Finset K) {a γ u : K} (ha : a ≠ 0) (hγ : γ ≠ 0)
+    (same : ∀ x, x ∉ S → F x = a*x⁻¹ ∧ (b ≠ 0 → channelSign d g b x =
+      (Even.psi hK (u*x) : ℝ) * cubic hK γ x))
+    (f : K → ℝ) (hf : b = 0 → f 0 = 0) :
+    ∑ i, residual hK d F g b f i ^ 2 ≤
+      (1+(2*(30*r) + 32*(#S : ℝ)^2))/r^2 * ∑ i, f i^2 := by
+  refine residual_energy hK hn d F g b f hf (by positivity) ?_
+  exact channel_energy hK hn d F g b S ha hγ same
 
 include hn
 private lemma residual_bound {s L : ℝ} (hsq : s^2 = r) (sites : Changes hK d F g s L)

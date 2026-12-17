@@ -81,13 +81,15 @@ theorem choose_orbit (hs : 100 ≤ s) (hsq : s^2 = r) :
   have ht : Gold.tr n e = 1 := by
     refine (Gold.tr_eq_zero_or_one hK e).resolve_left ?_
     simpa [traceDual_apply, Gold.trForm, ← sq, Gold.tr_sq hK] using he
-  have ne : e ≠ 0 := by intro h; simp [h,Gold.tr_zero] at ht
   let X := phase hK (e^2) id
   have small : |∑ z, X z * X z⁻¹| ≤ 2*s := by
-    unfold X
-    rw [phase_kloosterman hK (pow_ne_zero 2 ne), kloosterman_sq,
-      ← phase_kloosterman hK ne]
-    exact init
+    change |∑ z, (Even.psi hK (e*z) : ℝ) * Even.psi hK (e*z⁻¹)| ≤ 2*s at init
+    refine le_of_eq_of_le (congrArg abs (Eq.symm ?_)) init
+    refine Fintype.sum_equiv (frobeniusEquiv K 2).toEquiv _ _ fun z => ?_
+    have h (x : K) : X (x^2) = (Even.psi hK (e*x) : ℝ) := by
+      simp [X, phase, ← mul_pow, Even.psi, Gold.trForm, Gold.tr_sq hK]
+    have sq : (frobeniusEquiv K 2).toEquiv z = z^2 := frobenius_def 2 z
+    rw [sq, ← inv_pow, h, h]
   obtain ⟨c,hc⟩ := tune hK hn rank X (phase_abs hK _ id) (by simp [X,phase,Even.psi,chi])
     (scale_flip hK ht) hs hsq small
   exact ⟨e,c,ht,hc⟩

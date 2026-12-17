@@ -1,31 +1,31 @@
 import KeyAlternating.FastCheck
 import KeyAlternating.Crooked
-import KeyAlternating.Examples
 
 /-!
-# Power maps checked with the fast procedure
+# The eleventh power on the field with 128 elements
 
-This file checks condition (★) for power maps of the fields with 32 and 128 elements. The checks
-use `native_decide`, so they trust the Lean compiler. They use the table of `FastCheck.lean`.
-
-## Main definitions
-
-* `powX`: the power map `x ↦ x ^ e` of `𝔽₂[X] / (poly)`, on `XBits n`.
-* `cube5`, `inv5`: the cube map and the inverse map of 𝔽₃₂.
-* `pow11`: the map `x ↦ x ^ 11` of 𝔽₁₂₈.
-
-## Main results
-
-* `star_cube5`: the cube map of 𝔽₃₂ satisfies condition (★).
-* `not_star_inv5`: the inverse map of 𝔽₃₂ does not satisfy condition (★).
-* `star_pow11`: the map `x ↦ x ^ 11` of 𝔽₁₂₈ satisfies condition (★).
-* `not_crooked_pow11`: the map `x ↦ x ^ 11` of 𝔽₁₂₈ is not crooked.
-* `star_not_crooked`: condition (★) does not imply that a permutation is crooked.
+The table checks trust the Lean compiler.
 -/
 
 namespace KeyAlternating.ExamplesFast
 
-open KeyAlternating.Examples
+/-- The product with `X` in `𝔽₂[X] / (poly)`. The polynomial `poly` has degree `n` and is a
+mask of bits. -/
+def xtime (n poly x : ℕ) : ℕ := if 2 ^ n ≤ 2 * x then (2 * x) ^^^ poly else 2 * x
+
+/-- The product of `x` and `b` in `𝔽₂[X] / (poly)`. The first argument is the number of bits
+of `b` that the product reads. -/
+def gfMulAux (n poly : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, _ => 0
+  | k + 1, x, b => (if b % 2 = 1 then x else 0) ^^^ gfMulAux n poly k (xtime n poly x) (b / 2)
+
+/-- The product in `𝔽₂[X] / (poly)` of two elements of `n` bits. -/
+def gfMul (n poly a b : ℕ) : ℕ := gfMulAux n poly n a b
+
+/-- The power `a ^ e` in `𝔽₂[X] / (poly)`. -/
+def gfPow (n poly a : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | e + 1 => gfMul n poly (gfPow n poly a e) a
 
 /-- Each element of `XBits n` is its own negative, so `XBits n` is a vector space over `𝔽₂`. -/
 instance (n : ℕ) : Module (ZMod 2) (XBits n) :=
@@ -45,29 +45,6 @@ def tabulate {n : ℕ} (f : XBits n → XBits n) : Array (XBits n) :=
 `native_decide` evaluates a power map slowly. -/
 def lookup {n : ℕ} (T : Array (XBits n)) (x : XBits n) : XBits n :=
   T.getD (XBits.toFin x) 0
-
-/-! ### The field with 32 elements, `poly = X⁵ + X² + 1` -/
-
-/-- The cube map of 𝔽₃₂. Its inverse is `x ↦ x ^ 21`. -/
-def cube5 : Equiv.Perm (XBits 5) where
-  toFun := powX 5 0b100101 3
-  invFun := powX 5 0b100101 21
-  left_inv := by intro v; revert v; native_decide
-  right_inv := by intro v; revert v; native_decide
-
-/-- The cube map of 𝔽₃₂ satisfies condition (★). -/
-theorem star_cube5 : Star cube5 := (star_iff_starTab _).mpr (by native_decide)
-
-/-- The inverse map `x ↦ x ^ 30` of 𝔽₃₂, with `0 ↦ 0`. It is its own inverse. -/
-def inv5 : Equiv.Perm (XBits 5) where
-  toFun := powX 5 0b100101 30
-  invFun := powX 5 0b100101 30
-  left_inv := by intro v; revert v; native_decide
-  right_inv := by intro v; revert v; native_decide
-
-/-- The inverse map of 𝔽₃₂ does not satisfy condition (★). -/
-theorem not_star_inv5 : ¬ Star inv5 := by
-  rw [star_iff_starTab]; native_decide
 
 /-! ### The field with 128 elements, `poly = X⁷ + X + 1` -/
 

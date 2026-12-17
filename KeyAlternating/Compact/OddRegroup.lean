@@ -1,6 +1,5 @@
 import KeyAlternating.Compact.OddSums
 import KeyAlternating.Compact.OddRequests
-import KeyAlternating.GroupBounds
 
 /-!
 # Recovering the eight bit estimates
@@ -15,6 +14,16 @@ open Finset
 namespace KeyAlternating.CompactOdd
 
 open Fast
+
+private lemma weighted {s : ℝ} {J : Type} [Fintype J] [DecidableEq J] (w f : J → ℝ) (j₀ : J)
+    (hw : ∀ j, |w j| = 1) (h₀ : w j₀ = 1)
+    (hf : ∀ j, |f j - (if j=j₀ then s else 0)| ≤ 8) :
+    |(∑ j, w j * f j) - s| ≤ (Fintype.card J:ℝ)*8 := by
+  have pt (j : J) : |w j * (f j - (if j=j₀ then s else 0))| ≤ 8 := by
+    rw [abs_mul, hw, one_mul]
+    exact hf j
+  have h := (abs_sum_le_sum_abs _ univ).trans (sum_le_sum fun j _ => pt j)
+  simpa [mul_sub,sum_sub_distrib,mul_ite,h₀] using h
 
 variable {K : Type*} [Field K] [Fintype K]
 
@@ -36,7 +45,7 @@ private lemma combine_cells (hx : Sign X)
     (w : ℝ → ℝ → ℝ) (hw : ∀ a b, |a| = 1 → |b| = 1 → |w a b| = 1) (h₀ : w 1 1 = 1) :
     |(∑ z, w (X z) (X z⁻¹) * T z) - s| ≤ 32 := by
   let W := fun ix : Bool × Bool => w (pm ix.1) (pm ix.2)
-  have u := Tag.weighted (s := s) W (fun ix => cellSum X T ix.1 ix.2) (false,false)
+  have u := weighted (s := s) W (fun ix => cellSum X T ix.1 ix.2) (false,false)
     (fun _ => hw _ _ (pm_abs _) (pm_abs _)) h₀ (by
       rintro ⟨i,j⟩
       simpa only [Prod.mk.injEq, cellGoal] using hc i j)

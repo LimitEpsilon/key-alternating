@@ -3,8 +3,8 @@ import KeyAlternating.CenteredSteps
 /-!
 # Trace loss over repeated steps
 
-A one-step squared norm at most c bounds the loss of squared Frobenius
-norm in each step by the loss at the first step, multiplied by c^k.
+Suppose the squared one-step norm is at most c.
+At step k+1 the squared Frobenius norm loses at most c^k times the first loss.
 This uses the two positive semidefinite defects of the centered chain.
 -/
 
