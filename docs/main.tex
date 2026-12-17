@@ -251,8 +251,7 @@ This gives a condition entirely in terms of the DDT.
   \begin{enumerate}
     \item[(i)] $P$ satisfies condition~$\st$.
     \item[(ii)] $TT^{\mathsf T}=(I-\Pi)/N$, or equivalently $MM^{\mathsf T}=(I+J)/N$.
-    \item[(iii)] For all $a,a'\in G^*$, $\sum_{b\in G^*}D(a,b)D(a',b)\le N(1+[a=a'])$.
-    \item[(iv)] $P$ is APN, and $|S_a\cap S_{a'}|=N/4$ for all distinct $a,a'\in G^*$.
+    \item[(iii)] $P$ is APN, and $|S_a\cap S_{a'}|=N/4$ for all distinct $a,a'\in G^*$.
   \end{enumerate}
   Under these conditions, one step multiplies the norm of every vector in $\one^\perp$ by exactly $N^{-1/2}$.
 \end{theorem}
@@ -264,16 +263,14 @@ This gives a condition entirely in terms of the DDT.
   \]
   so $\sigma(P)=N^{-1/2}$.
 
-  Since $TT^{\mathsf T}=MM^{\mathsf T}-\Pi$, condition (ii) is equivalent to $DD^{\mathsf T}=N(I+J)$. Condition (iii) gives the corresponding entrywise inequality. Both sides have row sums $N^2$, so a strict inequality in any entry is impossible.
-
-  Finally, under (i) we have $D(a,b)=2[b\in S_a]$, so
+  It remains to interpret (ii) in terms of the sets $S_a$. Since $TT^{\mathsf T}=MM^{\mathsf T}-\Pi$, (ii) is equivalent to $DD^{\mathsf T}=N(I+J)$. We have seen that (ii) implies (i), so $P$ is APN. For any APN permutation, $D(a,b)=2[b\in S_a]$ and hence
   \[
     (DD^{\mathsf T})(a,a')=4|S_a\cap S_{a'}|.
   \]
-  Thus (ii) gives the intersection sizes in (iv). Conversely, under (iv) each $S_a$ has size $N/2$ since row $a$ sums to $N$. The same formula then gives $DD^{\mathsf T}=N(I+J)$. \qed
+  The diagonal entries are $2N$ since each row of $D$ sums to $N$ and thus $|S_a|=N/2$. The off-diagonal entries are $N$ precisely when the intersection sizes are as in (iii). \qed
 \end{proof}
 
-The trace argument is the same as the one Høholdt and Janwa use for regular incidence matrices \cite{HJ12}. Here no regularity is assumed. For an arbitrary permutation, equality forces the incidence structure in~(iv).
+The trace argument is the same as the one Høholdt and Janwa use for regular incidence matrices \cite{HJ12}. Here no regularity is assumed. For an arbitrary permutation, equality forces the incidence structure in~(iii).
 
 \begin{corollary}[Exact decay of the error]\label{cor:decay}
   Under condition $\st$, for every initial difference $a\ne0$ and every $r\ge0$,
@@ -293,7 +290,7 @@ The trace argument is the same as the one Høholdt and Janwa use for regular inc
 \end{proof}
 
 \subsection{Crooked permutations satisfy $\st$}\label{sec:gold}
-Theorem~\ref{thm:opt}(iv) lets us check the inner products of the rows of $T$ by looking at the geometry of the derivative images. A particularly simple case is when these images are affine hyperplanes. A permutation is \emph{crooked} if, for each $a\ne0$, the image set $S_a$ of the derivative $D_aP$ is the complement of a linear hyperplane, that is, $S_a=\{b\mid\phi_a(b)=1\}$ for a nonzero linear form $\phi_a$.
+Theorem~\ref{thm:opt}(iii) lets us check the inner products of the rows of $T$ by looking at the geometry of the derivative images. A particularly simple case is when these images are affine hyperplanes. A permutation is \emph{crooked} if, for each $a\ne0$, the image set $S_a$ of the derivative $D_aP$ is the complement of a linear hyperplane, that is, $S_a=\{b\mid\phi_a(b)=1\}$ for a nonzero linear form $\phi_a$.
 
 \begin{proposition}\label{prop:crooked}
   Every crooked permutation satisfies condition $\st$.
@@ -307,7 +304,7 @@ Theorem~\ref{thm:opt}(iv) lets us check the inner products of the rows of $T$ by
     \sum_{a'\in G^*\setminus\{a\}}|S_a\cap S_{a'}|
       =\frac N2\left(\frac N2-1\right)=(N-2)\frac N4.
   \]
-  If $\phi_a=\phi_{a'}$, the intersection has size $N/2$. Otherwise the two nonzero linear forms are independent over $\F_2$, so exactly $N/4$ points satisfy both equations $\phi_a(b)=\phi_{a'}(b)=1$. Each of the $N-2$ terms is therefore at least $N/4$, and their average is $N/4$. All must equal $N/4$, as required by Theorem~\ref{thm:opt}(iv). \qed
+  If $\phi_a=\phi_{a'}$, the intersection has size $N/2$. Otherwise the two nonzero linear forms are independent over $\F_2$, so exactly $N/4$ points satisfy both equations $\phi_a(b)=\phi_{a'}(b)=1$. Each of the $N-2$ terms is therefore at least $N/4$, and their average is $N/4$. All must equal $N/4$, as required by Theorem~\ref{thm:opt}(iii). \qed
 \end{proof}
 
 The distinctness of the hyperplanes also follows from Bending and Fon-Der-Flaass~\cite[Props.~2--3]{BF98}.
@@ -321,7 +318,7 @@ Identify $G$ with $\F_N$ as an $\F_2$-vector space. Since Gold permutations are 
 In particular, the cube map $x\mapsto x^3$ is the Gold map with $k=1$. BLS computed its spectral uniformity $\sqrt N$~\cite[Lemma~14]{BLS26}. Theorem~\ref{thm:opt} shows that no permutation does better, settling the minimization problem for spectral uniformity~\cite[Sec.~7]{BLS26} in odd dimension.
 
 \subsection{Condition $\st$ is strictly weaker than crookedness}\label{sec:strict}
-The intersection sizes in Theorem~\ref{thm:opt}(iv) determine $TT^{\mathsf T}$. Do they force the sets $S_a$ themselves to be affine hyperplanes? The following example shows that they do not.
+The intersection sizes in Theorem~\ref{thm:opt}(iii) determine $TT^{\mathsf T}$. Do they force the sets $S_a$ themselves to be affine hyperplanes? The following example shows that they do not.
 
 \begin{proposition}[A non-crooked optimal map]\label{prop:x11}
   On $\F_{128}=\F_2[\theta]/(\theta^7+\theta+1)$, the map $P(x)=x^{11}$ satisfies condition $\st$ and is not crooked.
@@ -332,7 +329,7 @@ The intersection sizes in Theorem~\ref{thm:opt}(iv) determine $TT^{\mathsf T}$. 
   \[
     |S_a\cap S_{a'}|=\bigl|S_1\cap c\,S_1\bigr|,\qquad c=(a'/a)^{11}.
   \]
-  Since $\gcd(11,127)=1$, $c$ ranges over $\F_{128}^*\setminus\{1\}$ as $a'$ ranges over $\F_{128}^*\setminus\{a\}$. So a finite check of $S_1$ covers every pair of rows. The set $S_1$ has $64$ elements, and $|S_1\cap cS_1|=32$ for each $c\notin\{0,1\}$, so Theorem~\ref{thm:opt}(iv) gives $\st$. Moreover $\theta^3\notin S_1$ and $\theta^3+1\notin S_1$, but their sum $1$ lies in $S_1$. So the complement of $S_1$ is not closed under addition and is not a hyperplane. \qed
+  Since $\gcd(11,127)=1$, $c$ ranges over $\F_{128}^*\setminus\{1\}$ as $a'$ ranges over $\F_{128}^*\setminus\{a\}$. So a finite check of $S_1$ covers every pair of rows. The set $S_1$ has $64$ elements, and $|S_1\cap cS_1|=32$ for each $c\notin\{0,1\}$, so Theorem~\ref{thm:opt}(iii) gives $\st$. Moreover $\theta^3\notin S_1$ and $\theta^3+1\notin S_1$, but their sum $1$ lies in $S_1$. So the complement of $S_1$ is not closed under addition and is not a hyperplane. \qed
 \end{proof}
 
 \section{Even Dimension}\label{sec:even}
@@ -466,29 +463,42 @@ In even dimension $P$ therefore beats every minimizing power permutation, includ
 
 \subsection{Construction of the permutation}\label{sec:fast}
 
-For the rest of this section put $r=2^{\lfloor n/2\rfloor}$ and $X=\F_r$. Each block $(x,v,b)$ has a data word $x$ and a tag $v$ in $X$, with an extra bit $b\in I=\F_2$ for odd $n$. For even $n$ set $I=\{0\}$ and omit all terms specific to the extra bit. We identify $G$ with $X\times X\times I$ by a binary linear bijection. We define $P=L\circ\Phi$. For all but two tag differences, averaging over the data makes the second word difference after $\Phi$ uniform. The exchange $L$ preserves this uniformity in all but one bit of the next tag difference.
+How can $\|T_P\|_2=1$ if powers of $T_P$ decay so quickly? We will be able to tell from the output difference whether the two inputs agree in one word. This gives norm one. How can we keep this information from passing unchanged through successive rounds?
+
+Put $r=2^{\lfloor n/2\rfloor}$ and $X=\F_r$. Split a block into two words $(x,v)\in X^2$, which we call the data and the tag. For odd $n$ there is also a bit $b\in I=\F_2$. For even $n$ put $I=\{0\}$ and omit all terms specific to the extra bit. We identify $G$ with $X\times X\times I$ by a binary linear bijection.
+
+\paragraph{What should one step preserve?}
+We want to tell from the output difference whether the two input tags were equal. We can do this by putting $\theta(v)$ in the first word, for any permutation $\theta$ of $X$. In the next round this word will be the data. Can we make the new tag difference independent of the data difference?
+
+For a fixed tag $v$, multiply the data by a nonzero $\mu_v\in X$. For input difference $(w,i)$ the two products differ by
+\[
+ \mu_v x+\mu_{v+i}(x+w)=(\mu_v+\mu_{v+i})x+\mu_{v+i}w.
+\]
+Whenever the multipliers differ, a uniform $x$ makes this difference uniform for every $w$. There are $r$ tags but only $r-1$ nonzero multipliers. Repeating just one multiplier, at $0$ and $a\ne0$, leaves only two exceptional tag differences, $i=0$ and $i=a$.
 
 \paragraph{Tag and data maps.}
-Choose a permutation $\theta$ of $X$ fixing zero. We will obtain $\theta$ by changing coordinates in the inversion map, with $0^{-1}=0$. For $a\in X^*=X\setminus\{0\}$, an invertible binary linear map $A:X\to X$, $c\in X$ and $g:X\to I$, set
+We can still apply an invertible binary linear map $A$ to $x$ before multiplying, and add an offset $c\in X$ at tag zero. Neither change affects the uniformity just proved. We will use $A$ and $c$ to control the two exceptions. In odd dimension we also add a function $g:X\to I$ of the tag to the extra bit, since leaving that bit unchanged would preserve its difference forever. Taking $\theta(0)=0$, put
 \[
  \Phi(x,v,b)=\bigl(\theta(v),\,\mu_v Ax+c[v=0],\,b+g(v)\bigr),
  \qquad \mu_v=\begin{cases}1&v=0,\\v/a&v\ne0.\end{cases}
 \]
-The image of the tag becomes the first word. The second is affine in $x$, with the only repeated multiplier $\mu_0=\mu_a=1$.
+To invert $\Phi$, first recover $v$ from $\theta(v)$, then $b$ and $x$.
 
-\paragraph{Linear exchange.}
-Choose $e\in X$ of trace one and put $\ell(z)=\Tr(ez)$, so $\ell(e)=\Tr(e^2)=1$. We require $\ell(a)=\ell(\theta(a))=0$. Each word splits as $z=\pi z+e\ell(z)$ with $\pi z\in\ker\ell$. For $(j,z,\beta)=\Phi(x,v,b)$ set
+\paragraph{Why exchange one bit?}
+Consider even $n$. Averaging a mean-zero function of the tag difference over all $r$ tags gives zero. But when the data difference is zero we must omit the zero tag difference as well, since the chain runs on $G^*$. The omitted value has weight $1/r$, exactly the scale we want to beat. Can we introduce a second term that cancels this one? By exchanging one bit between the words we can average over just half the tags at a time. The two half averages are opposites, and we will use the choice of $\theta$ to control how they enter the next step.
+
+Choose $e\in X$ of absolute trace one and put $\ell(z)=\Tr(ez)$, so $\ell(e)=\Tr(e^2)=1$. Each word splits as $z=\pi z+e\ell(z)$ with $\pi z\in\ker\ell$. We require $\ell(a)=\ell(\theta(a))=0$ so that the exceptional tags $0,a$ and their images all lie in the same half. For $(j,z,\beta)=\Phi(x,v,b)$ define $P=L\circ\Phi$ by
 \[
  L(j,z,\beta)=\bigl(\pi j+e\ell(z),\,\pi z+e(\ell(j)+\beta),\,\beta\bigr).
 \]
-The map $L$ exchanges the selected bits and adds $\beta$ to the second. It is invertible since it retains $\beta$ and both components in $\ker\ell$. To invert $\Phi$, first recover $v=\theta^{-1}(j)$, then $b$ and $x$ using the invertibility of $\mu_v A$. Lemma~\ref{lem:tag} supplies $e,\theta,a,g$ and Section~\ref{sec:contract} determines $A,c$.
+Thus $L$ exchanges the selected bits and adds $\beta$ to the new tag bit. Without this addition the difference $(0,0,1)$ in odd dimension would be fixed. We can undo $L$ since it retains $\beta$ and both components in $\ker\ell$. By linearity we can also undo it on differences, so we can still tell whether the input tags agreed. Lemma~\ref{lem:tag} supplies $e,\theta,a,g$ and Section~\ref{sec:contract} determines $A,c$.
 
 \paragraph{One-step norm.}
 Among nonzero differences, let $D_{\rm in}$ consist of $(w,0,b)$ and $D_{\rm out}$ of $L(0,z,b)$. Two tags agree exactly when their images under $\theta$ agree, so $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$. Both sets have size $r|I|-1$, hence $T_P$ maps one centered indicator to another of the same nonzero norm. Thus $\sigma(P)=1$.
 
 \subsection{Reduction to two exceptional tag differences}\label{sec:action}
 
-For a centered column $f$ on $G^*$, the entry $(Mf)(w,i,b)$ averages $f$ over the next difference given $(w,i,b)$. Extend $f$ by zero at the origin. To study contraction at scale $1/r$, write
+For a centered column $f$ on $G^*$, the entry $(Mf)(w,i,b)$ averages $f$ over the next difference given $(w,i,b)$. Extend $f$ by zero at the origin. Since $N=r^2$ or $2r^2$, beating the rate $N^{-1/2}$ by a power of $N$ amounts to gaining a power of $r$ beyond $1/r$. We therefore multiply each step by $r$ and look for a contraction over a fixed number of steps. Write
 \[
  f'=rT_P f=rMf,\qquad f_{j,b}(z)=f(L(j,z,b)),\qquad \bar f(j,b)=\EE_z f_{j,b}(z).
 \]
@@ -540,7 +550,17 @@ To account for the exceptions in~\eqref{eq:state}, observe that the selected hal
 \end{align}
 For odd $n$, $L(0,0,1)=(0,e,1)$ and $a\ne e$, so $R'=v_*:=h(e,1)/s$ by~\eqref{eq:step}.
 
-Put $\delta=1/s$. Section~\ref{sec:signs} proves the estimates on $K$ needed for the iteration.
+\paragraph{What should the tag permutation achieve?}
+Consider even $n$ and follow just the contribution of $h$ to $h'$, leaving the terms from $p,q$ aside. Without the exchange, averaging over $z$ would give zero except at $j=0$, where omitting the origin subtracts $h(0,0)/r=d_0$. Since $K$ fixes zero, this term alone would send $d_0$ to $-d_0$ at every scaled step.
+
+With the exchange, \eqref{eq:exchange} gives $u_2\chi-d_0E_{00}$ for this part of $\bar f$. By~\eqref{eq:step} its contribution to $h'$ is $ru_2K\chi-rd_0E_{00}$. Since $(K\chi)(0,0)=1$ and $\langle\chi,E_{00}\rangle=1/r$, the corresponding update of the two scalars is
+\[
+ (d_0,u_2)\longmapsto
+ \bigl(u_2-d_0,\ r\langle\chi,K\chi\rangle u_2-d_0\bigr).
+\]
+If $r\langle\chi,K\chi\rangle=1$, the two coordinates become equal and a second application gives $(0,0)$. This explains why we want the coefficient close to one. In odd dimension the three signs in $\phi$ and the extra difference $(0,0,1)$ enter the calculation. The estimates below give cancellation of the leading terms after five steps in that case.
+
+Put $\delta=1/s$. In Section~\ref{sec:signs} we prove the estimates by choosing $\theta$ to be inversion in a suitable system of coordinates, with $0^{-1}=0$.
 
 \begin{lemma}[Tag estimates]\label{lem:tag}
 For all sufficiently large $r$ there exist $e,\theta,a,g$ as in Section~\ref{sec:fast} such that $K$ has norm $O(\delta)$ on centered functions on $X^*\times I$. On $X\times I$ we have $r\langle\chi,K\chi\rangle=1+O(\delta)$. For odd $n$, $(KE)(e,1)=0$ and, up to $O(\delta)$ per entry,
@@ -561,7 +581,7 @@ Fix $e,\theta,a,g$ as in Lemma~\ref{lem:tag}. Substituting~\eqref{eq:exchange} i
 \begin{equation}\label{eq:hupdate}
  h'=rKZ-rd_0E_{00}-rd_1KE+KW-sv_*E_{01}.
 \end{equation}
-We first show that the leading terms from $Z$ and $d_0$ cancel under iteration. Then we choose $A,c$ to control the contribution of $W$.
+Our goal is to gain a factor $1/s$ over a fixed number of steps of $rT_P$. The leading terms from $Z$ and $d_0$ will cancel after two steps in even dimension and five in odd dimension. We need four more steps in either case, two at the start to make the contribution of the exceptional differences small and two at the end to pass the gain from the scalars to the whole function.
 
 \paragraph{Scalar recurrence.}
 Let $\mathbf v=(d_0,u_1,u_2,u_3,v_*,R)$ in odd dimension and $\mathbf v=(d_0,u_2)$ in even dimension. A single entry of size $r$ contributes order $s$ to the root mean square of a function on $X$. We therefore use the norm
@@ -578,7 +598,7 @@ Here $\mathcal Y$ collects the contributions of $KW$. In odd dimension it is
 \]
 In even dimension we keep just $W(0,0)/r$ and $\langle\chi,KW\rangle$.
 
-In even dimension, $K$ fixes the zero difference and $r\langle\chi,K\chi\rangle=1+O(\delta)$. Hence $d_0'$ and $u_2'$ both have leading term $u_2-d_0$, so $\mathcal B^2=0$.
+In even dimension, the calculation in Section~\ref{sec:action} and $r\langle\chi,K\chi\rangle=1+O(\delta)$ show that $d_0'$ and $u_2'$ both have leading term $u_2-d_0$, so $\mathcal B^2=0$.
 
 In odd dimension set $z=u_1+u_2$, $a_0=d_0/2$. Applying the matrix in~\eqref{eq:tests} to the coefficients $(u_1,u_3,u_2)$ of $\phi$ in $Z$ gives the projections $(z,u_3,z)$. The term $-rd_0E_{00}$ subtracts $a_0$ from each. Since $\langle\phi,KE\rangle=(K^{\mathsf T}\phi)(e,1)/(2r)$, the term $rsRKE$ adds $R(-1/4,1/2,1/4)$ to leading order. The terms $-rd_1KE$ and $-sv_*E_{01}$ contribute only $O(\delta)$.
 
