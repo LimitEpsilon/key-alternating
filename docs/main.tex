@@ -26,7 +26,7 @@
   We study key-alternating ciphers on $G=\F_2^n$ for $n\ge2$ and their statistical indistinguishability from a random permutation for each pair of inputs.
   The cipher proceeds in rounds, where each round independently samples a uniform key and XORs it with the input, followed by a \emph{fixed} public permutation $P$.
   More concretely, we bound the \emph{statistical distance} $\TV$ between the two distributions on $G\times G$ by analyzing the \emph{spectral uniformity} $|G|\sigma(P)$ as in \cite{BLS26}.
-  Such an analysis is possible since the problem reduces to analysis of the Markov chain on \emph{nonzero differences} of the inputs for each round in $G^*=G-\{0\}$.
+  Such an analysis is possible since the problem reduces to analysis of the Markov chain on \emph{nonzero differences} of the inputs for each round in $G^*=G\setminus\{0\}$.
   The transition matrix is the difference distribution table (DDT) of $P$ restricted to nonzero differences and divided by $|G|$. We write $\sigma(P)$ for its second-largest singular value (the largest being 1).
 
   We prove that $\sigma(P)\ge |G|^{-1/2}$ for every permutation, with equality exactly under an integer condition $\st$ on the DDT.
@@ -71,7 +71,7 @@ Taking the maximum over all pairs of distinct inputs, we define the distance fro
 where $U_{\rm pair}$ is the uniform distribution on the ${|G|}({|G|}-1)$ ordered pairs of distinct blocks.
 Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r}(P)\le\varepsilon$.
 
-We first reduce the problem into tracking the maximum $\TV$ between distributions on $G^*:=G-\{0\}$, the sample space of \emph{nonzero differences} between the inputs to each round \cite{LMM91,LTV21,BLS26}.
+We first reduce the problem into tracking the maximum $\TV$ between distributions on $G^*:=G\setminus\{0\}$, the sample space of \emph{nonzero differences} between the inputs to each round \cite{LMM91,LTV21,BLS26}.
 For a random permutation, the difference follows the uniform distribution $U^*$ on $G^*$.
 For a key-alternating cipher, the difference evolves as a Markov chain with transition matrix $M=D/|G|$, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
 \[
@@ -143,7 +143,7 @@ Kyureghyan classified the crooked power maps \cite{Kyu07}. Dillon and Dobbertin 
 
 Fix a permutation $P$ and write $N=|G|=2^n$. Suppose the inputs to a round differ by $a\ne0$. For each $b\ne0$, how much more or less likely is the output difference $b$ than it would be under the uniform distribution on $G^*$? These errors form row $a$ of $T=M-\Pi$. We first show how to read the distinguishing advantage after several rounds from powers of this same matrix.
 
-\subsection{The mean-centered transition matrix}
+\subsection{The mean-centered transition matrix $T$}
 
 For $a\in G^*$, write $D_aP(z)=P(z+a)+P(z)$ for the derivative of $P$ in direction $a$. As in the introduction, we index the DDT by nonzero differences,
 \[
@@ -155,7 +155,7 @@ Since $P$ is injective, $D_aP$ never takes the value zero. Thus each row of $D$ 
 \]
 to $D_aP(z)=b$, and this solution is nonzero.
 
-Let $\one$ be the all-ones column on $G^*$, $u=\one^{\mathsf T}/(N-1)$ the uniform row, $J=\one\one^{\mathsf T}$ and $\Pi=\one u$. The row and column sums show that $M$ is doubly stochastic, so $M\one=\one$ and $uM=u$. In particular $M\Pi=\Pi M=\Pi$. It follows that $T$ vanishes on constants and agrees with $M$ on the mean-zero subspace $\mathcal E=\one^\perp$. For any distribution $\mu$ on $G^*$,
+Let $\one$ be the all-ones column on $G^*$, $u=\one^{\mathsf T}/(N-1)$ the uniform row, $J=\one\one^{\mathsf T}$ and $\Pi=\one u$. The row and column sums show that $M$ is doubly stochastic, so $M\one=\one$ and $uM=u$. In particular $M\Pi=\Pi M=\Pi$. It follows that $T$ vanishes on constants and agrees with $M$ on the mean-zero subspace $\one^\perp$. For any distribution $\mu$ on $G^*$,
 \[
   \mu M-u=(\mu-u)T.
 \]
@@ -241,7 +241,7 @@ For one round the difference before the final $P$ is still $a$ with certainty, s
 
 Equation~\eqref{eq:rowdistance} asks for the largest absolute row sum of $T^r$. To bound it, we first bound the Euclidean length of each row. The advantage of doing so is that we can use the same contraction factor for every step, namely
 \[
-  \sigma(P)=\|T\|_2=\max_{0\ne v\in\mathcal E}\frac{\|vT\|_2}{\|v\|_2}.
+  \sigma(P)=\|T\|_2=\max_{0\ne v\in\one^\perp}\frac{\|vT\|_2}{\|v\|_2}.
 \]
 To see where this norm sits among the singular values of $M$, recall that $M$ preserves constants and mean-zero vectors. Each entry of $vM$ is a weighted average of the entries of $v$. By Cauchy--Schwarz and the column and row sums of $M$,
 \[
@@ -282,11 +282,11 @@ In any dimension, the squared length of row $a$ of $T$ is
 \end{equation}
 Each entry of $D$ is a nonnegative even integer, so $D(a,b)^2\ge2D(a,b)$, with equality exactly for zero and two. Thus the squared length of each row is at least $2/N-1/(N-1)$. All rows attain this bound precisely when $P$ is \emph{almost perfect nonlinear} (APN), meaning that every entry of $D$ is zero or two.
 
-How much does this tell us about $\|T\|_2$? The sum of the squared row lengths is also the sum of the $N-2$ squared singular values of $T$ on $\mathcal E$. The largest of these is at least their average, with equality only if they are all equal. In that case $TT^{\mathsf T}$ is a multiple of $I-\Pi$, so the inner products between different rows are prescribed as well. The identity
+How much does this tell us about $\|T\|_2$? The sum of the squared row lengths is also the sum of the $N-2$ squared singular values of $T$ on $\one^\perp$. The largest of these is at least their average, with equality only if they are all equal. In that case $TT^{\mathsf T}$ is a multiple of $I-\Pi$, so the inner products between different rows are prescribed as well. The identity
 \begin{equation}\label{eq:gram}
  TT^{\mathsf T}=MM^{\mathsf T}-\Pi=\frac1{N^2}DD^{\mathsf T}-\Pi
 \end{equation}
-lets us express these inner products in terms of the DDT. As we show below, a single condition forces the rows to be as short as possible and the singular values on $\mathcal E$ to be equal.
+lets us express these inner products in terms of the DDT. As we show below, a single condition forces the rows to be as short as possible and the singular values on $\one^\perp$ to be equal.
 
 \begin{definition}[Condition $\st$]
   The permutation $P$ satisfies condition $\st$ if, for all $a,a'\in G^*$,
@@ -307,11 +307,11 @@ For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the image set of the deriva
     \item[(iii)] $\sigma(P)=N^{-1/2}$.
     \item[(iv)] $P$ is APN, and $|S_a\cap S_{a'}|=N/4$ for all distinct $a,a'\in G^*$.
   \end{enumerate}
-  Under these conditions, one step multiplies the norm of every vector in $\mathcal E$ by exactly $N^{-1/2}$.
+  Under these conditions, one step multiplies the norm of every vector in $\one^\perp$ by exactly $N^{-1/2}$.
 \end{theorem}
 
 \begin{proof}
-  The trace of $TT^{\mathsf T}$ is the sum of the squared row lengths of $T$. Each is at least $2/N-1/(N-1)$ by~\eqref{eq:rowlength}. On the other hand, $TT^{\mathsf T}$ vanishes on constants and each of its $N-2$ eigenvalues on $\mathcal E$ is at most $\sigma(P)^2$. Thus
+  The trace of $TT^{\mathsf T}$ is the sum of the squared row lengths of $T$. Each is at least $2/N-1/(N-1)$ by~\eqref{eq:rowlength}. On the other hand, $TT^{\mathsf T}$ vanishes on constants and each of its $N-2$ eigenvalues on $\one^\perp$ is at most $\sigma(P)^2$. Thus
   \[
     \frac{N-2}{N}
       =(N-1)\left(\frac2N-\frac1{N-1}\right)
@@ -319,10 +319,10 @@ For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the image set of the deriva
   \]
   which gives the bound.
 
-  If $\sigma(P)=N^{-1/2}$, both inequalities are equalities. In particular all $N-2$ eigenvalues of $TT^{\mathsf T}$ on $\mathcal E$ equal $1/N$. Since $I-\Pi$ is the orthogonal projection onto $\mathcal E$, this gives $TT^{\mathsf T}=(I-\Pi)/N$. Conversely, this identity gives
+  If $\sigma(P)=N^{-1/2}$, both inequalities are equalities. In particular all $N-2$ eigenvalues of $TT^{\mathsf T}$ on $\one^\perp$ equal $1/N$. Since $I-\Pi$ is the orthogonal projection onto $\one^\perp$, this gives $TT^{\mathsf T}=(I-\Pi)/N$. Conversely, this identity gives
   \[
     \|vT\|_2^2=vTT^{\mathsf T}v^{\mathsf T}=\frac1N\|v\|_2^2
-    \qquad(v\in\mathcal E),
+    \qquad(v\in\one^\perp),
   \]
   proving the equivalence of (ii) and (iii) and the last assertion.
 
@@ -464,7 +464,7 @@ This suggests a way to relax $\st$. What if we could recover such a sign matrix 
   \]
 \end{definition}
 
-Each row of $H$ has $N-1$ odd entries whose squares sum to $N-1$, so each entry is $\pm1$. Thus each row of $D$ has exactly one four and all its other entries are zero or two. On $\mathcal E$ the identity $NT=H+2R-\Pi$ gives
+Each row of $H$ has $N-1$ odd entries whose squares sum to $N-1$, so each entry is $\pm1$. Thus each row of $D$ has exactly one four and all its other entries are zero or two. On $\one^\perp$ the identity $NT=H+2R-\Pi$ gives
 \begin{equation}\label{eq:evenupper}
   N\|vT\|_2\le\|vH\|_2+2\|vR\|_2=(\sqrt N+2)\|v\|_2.
 \end{equation}
@@ -509,7 +509,7 @@ How much do we lose by using the triangle inequality in~\eqref{eq:evenupper}? Fo
   \]
   where injectivity excludes zero. This proves the claim since $2h/N=2/h$.
 
-  Under the uniform distribution the probability of $H$ is $p=(h-1)/(N-1)=1/(h+1)$. Write $\one_S$ for the indicator column of a set $S$. Subtracting the mean from $\one_H$ gives $f=\one_H-p\one\in\mathcal E$. Since $T\one=0$,
+  Under the uniform distribution the probability of $H$ is $p=(h-1)/(N-1)=1/(h+1)$. Write $\one_S$ for the indicator column of a set $S$. Subtracting the mean from $\one_H$ gives $f=\one_H-p\one\in\one^\perp$. Since $T\one=0$,
   \[
     (Tf)(a)=\sum_{b\in H}M(a,b)-p\ge\frac2h-p\qquad(a\in H).
   \]
@@ -700,7 +700,7 @@ The transform interchanges the unit vector at zero and the normalized constant v
 \[
  \mathcal H=\{f:f(0)=0,\ \textstyle\sum_x f(x)=0\}.
 \]
-Extending centered vectors by zero identifies $\mathcal E$ with $\mathcal H$. On this space $U_R$ is orthogonally conjugate to $T_R^{\mathsf T}$. Both the centering and the deletion of the zero difference matter for this assertion.
+Extending centered vectors by zero identifies $\one^\perp$ with $\mathcal H$. On this space $U_R$ is orthogonally conjugate to $T_R^{\mathsf T}$. Both the centering and the deletion of the zero difference matter for this assertion.
 
 \paragraph{The tag blocks.}
 For the permutation $(v,b)\mapsto(F(v),b+g(v))$, summation over the bit forces the input and output bit masks to agree. After deleting the zero mask, the blocks are
@@ -1026,7 +1026,7 @@ In odd dimension this compares our construction with every minimizer of spectral
 \appendix
 \section{Formalization}\label{app:lean}
 
-In Lean~4 with mathlib \cite{KA}, \code{centered} extends $T$ by a zero row and column over $\mathbb C$. The predicate \code{Contracts P c} means $\|vM\|_2^2\le c\|v\|_2^2$ for all $v\in\mathcal E$. The least such $c$ is $\sigma(P)^2$.
+In Lean~4 with mathlib \cite{KA}, \code{centered} extends $T$ by a zero row and column over $\mathbb C$. The predicate \code{Contracts P c} means $\|vM\|_2^2\le c\|v\|_2^2$ for all $v\in\one^\perp$. The least such $c$ is $\sigma(P)^2$.
 
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}p{.61\linewidth}@{}}
