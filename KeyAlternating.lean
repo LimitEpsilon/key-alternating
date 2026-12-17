@@ -120,6 +120,7 @@ import KeyAlternating.FieldWidths
 import KeyAlternating.InverseSquare
 import KeyAlternating.Comparators
 import KeyAlternating.UniformDecay
+import KeyAlternating.SixBlocks
 import KeyAlternating.AllWidths
 import KeyAlternating.RoundComparison
 import KeyAlternating.CorrelationMoment

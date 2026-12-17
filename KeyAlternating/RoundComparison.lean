@@ -51,6 +51,16 @@ theorem rounds_even :
   exact ⟨P,(norm_one_iff P).mpr mix.2.1,fun Q hQ =>
     beatsFrom_of_comparison P Q (j := 25) (powers Q hQ)⟩
 
+/-- In every sufficiently large even dimension, one permutation of norm one
+beats field inversion for every pair of inputs from round 26 on. -/
+theorem rounds_inverse :
+    ∀ᶠ m : ℕ in atTop, ∃ P : Equiv.Perm (GaloisField 2 (2*m)), poweredNorm P 1 = 1 ∧
+      BeatsFrom P (Even.invPerm _) 26 := by
+  filter_upwards [rounds_even,eventually_ge_atTop 1] with m h hm
+  obtain ⟨P,one,beats⟩ := h
+  have hK := Gold.card_galoisField (n := 2*m) (by omega)
+  exact ⟨P,one,beats _ (Even.inv_isPowerMinimizer hK hm)⟩
+
 /-- In odd dimension the comparison with every minimizer starts at round 47. -/
 theorem rounds_odd :
     ∀ᶠ m : ℕ in atTop, ∃ P : Equiv.Perm (GaloisField 2 (2*m+1)), poweredNorm P 1 = 1 ∧

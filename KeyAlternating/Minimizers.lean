@@ -121,6 +121,16 @@ variable {m : ℕ} (hK : Fintype.card K = 2^(2*m)) (hm : 1 ≤ m) (Q : Equiv.Per
 local notation "α" => (((2:ℝ)^m+2) / Fintype.card K)
 include hK hm
 
+/-- Inversion extended by zero minimizes the one-step norm among power permutations. -/
+theorem inv_isPowerMinimizer : IsPowerMinimizer (invPerm K) := by
+  have hN : 3 ≤ Fintype.card K := by
+    rw [hK]
+    exact le_trans (by decide : 3 ≤ 2^2) (Nat.pow_le_pow_right (by decide) (by omega))
+  obtain ⟨upper,_,lower⟩ := inv_optimal hK hm
+  refine ⟨⟨_,inv_is_power hN⟩,fun R d hd => ?_⟩
+  refine ((poweredNorm_one _).mpr ⟨by positivity,upper⟩).trans ?_
+  exact le_of_sq_le_sq (lower R d hd _ ((poweredNorm_one R).mp le_rfl).2) (poweredNorm_spec R 1).1
+
 /-- For a minimizing power the norm bound is attained at every positive step. -/
 theorem power_minimum (hQ : IsPowerMinimizer Q) :
     poweredNorm Q 1 = α ∧ rate Q = α ∧ ∀ k : ℕ, poweredNorm Q k = α^k := by
