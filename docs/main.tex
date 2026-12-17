@@ -1,6 +1,8 @@
 \documentclass{llncs}
 \pagestyle{plain}
 \usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\F}{\mathbb F}
 \newcommand{\TV}{\Delta_{TV}}
@@ -8,9 +10,7 @@
 \newcommand{\one}{\mathbf 1}
 \newcommand{\st}{(\star)}
 \newcommand{\ste}{(\star_{\mathrm e})}
-\newcommand{\chisq}[1]{\chi^2\!\left(#1\,\middle\|\,u\right)}
 \newcommand{\EE}{\mathbb E}
-\newcommand{\spr}{\operatorname{spr}}
 \newcommand{\paperpart}[1]{\section*{#1}\pdfbookmark[1]{#1}{part.\thesection}}
 \newcommand{\code}[1]{{\small\ttfamily #1}}
 
@@ -182,7 +182,38 @@ Both inputs of a pair are encrypted under the same keys. For a truly random perm
 \end{proposition}
 
 \begin{proof}
-  Let $\Delta_i=F^i(x)+F^i(x')$, so $\Delta_0=a$, and let $Y_i=F^i(x)+K_{i+1}$. Since $K_{i+1}$ is independent of $(F^j(x),F^j(x'))_{j\le i}$, the value $Y_i$ is uniform on $G$ and independent of $\Delta_0,\dots,\Delta_i$. Moreover $F^{i+1}(x)=P(Y_i)$ and $F^{i+1}(x')=P(Y_i+\Delta_i)$. Hence
+  Let $\Delta_i=F^i(x)+F^i(x')$, so $\Delta_0=a$, and put $Y_i=F^i(x)+K_{i+1}$. The shared key cancels in the difference, shown in the middle row for two successive rounds.
+  \begin{center}
+  \begin{tikzpicture}[
+      font=\small, y=1.1cm, >={Stealth[length=1.8mm]},
+      block/.style={draw,rounded corners=1.5pt,minimum width=16mm,minimum height=7mm,inner sep=2pt},
+      diff/.style={block,fill=black!8,thick},
+      flow/.style={->,semithick},
+      lab/.style={above,inner sep=1.5pt,font=\footnotesize}]
+    \foreach \row/\arg in {1/x,-1/{x'}}{
+      \node[block] (left\row) at (0,\row) {$F^{i-1}(\arg)$};
+      \node[block] (mid\row) at (5.2,\row) {$F^i(\arg)$};
+      \node[block] (right\row) at (10.4,\row) {$F^{i+1}(\arg)$};
+    }
+    \node[block,minimum width=19mm] (keyA1) at (2.8,1) {$Y_{i-1}$};
+    \node[block,minimum width=19mm] (keyA-1) at (2.8,-1) {$Y_{i-1}+\Delta_{i-1}$};
+    \node[block] (keyB1) at (8.1,1) {$Y_i$};
+    \node[block] (keyB-1) at (8.1,-1) {$Y_i+\Delta_i$};
+    \foreach \row in {1,-1}{
+      \draw[flow] (left\row) -- node[lab] {$+K_i$} (keyA\row);
+      \draw[flow] (keyA\row) -- node[lab] {$P$} (mid\row);
+      \draw[flow] (mid\row) -- node[lab] {$+K_{i+1}$} (keyB\row);
+      \draw[flow] (keyB\row) -- node[lab] {$P$} (right\row);
+    }
+    \foreach \col/\index in {left/{i-1},mid/i,right/{i+1}}{
+      \node[diff] (\col) at (\col1 |- 0,0) {$\Delta_{\index}$};
+      \draw[densely dashed] (\col1) -- (\col) -- (\col-1);
+    }
+    \draw[flow] (left) -- node[lab] {$M$} (mid);
+    \draw[flow] (mid) -- node[lab] {$M$} (right);
+  \end{tikzpicture}
+  \end{center}
+  Since $K_{i+1}$ is independent of $(F^j(x),F^j(x'))_{j\le i}$, the value $Y_i$ is uniform on $G$ and independent of $\Delta_0,\dots,\Delta_i$. Applying $P$ to $Y_i$ and $Y_i+\Delta_i$ gives
   \begin{align*}
     \Pr[\Delta_{i+1}=b\mid\Delta_0,\dots,\Delta_{i-1},\Delta_i=d]
     &=\Pr_{Y_i}\bigl[P(Y_i+d)+P(Y_i)=b\bigr]\\
@@ -190,14 +221,13 @@ Both inputs of a pair are encrypted under the same keys. For a truly random perm
   \end{align*}
   So $(\Delta_i)_{i\ge0}$ is a Markov chain with transition matrix $M$, and $\Delta_r$ has law $\delta_aM^r$.
 
-  For the last round, let $\Phi(z,d)=(P(z),P(z+d))$. The map $\Phi$ is a bijection from $G\times G^*$ onto the ordered pairs of distinct blocks, with inverse $(y,y')\mapsto\bigl(P^{-1}(y),\,P^{-1}(y')+P^{-1}(y)\bigr)$. The output pair is $\Phi(Y_r,\Delta_r)$ with $(Y_r,\Delta_r)\sim U_G\otimes\delta_aM^r$. Since $\Phi$ is a bijection between sets of size $N(N-1)$, it maps $U_G\otimes u$ to $U_{\rm pair}$. Writing $\Phi_*\mu$ for the law of $\Phi(Z)$ when $Z\sim\mu$, we obtain by invariance of statistical distance under bijections
-  \begin{align*}
-    \TV\bigl(\Pr[(F^{r+1}(x),F^{r+1}(x'))=\cdot],U_{\rm pair}\bigr)
-    &=\TV\bigl(\Phi_*(U_G\otimes\delta_aM^r),\ \Phi_*(U_G\otimes u)\bigr)\\
-    &=\TV\bigl(U_G\otimes\delta_aM^r,\ U_G\otimes u\bigr)\\
-    &=\frac12\sum_{z\in G}\sum_{d\in G^*}\frac1N\bigl|(\delta_aM^r)(d)-u(d)\bigr|\\
-    &=\TV(\delta_aM^r,u).
-  \end{align*}
+  To finish, undo the last $P$ on both outputs, as in the introduction. Each ordered pair of distinct blocks can be written uniquely as $(z,z+d)$ with $d\ne0$. For our cipher the resulting pair is $(Y_r,Y_r+\Delta_r)$, so the probability of $(z,z+d)$ is $(\delta_aM^r)(d)/N$. For a random permutation all such pairs are equally likely, with probability $u(d)/N$. Undoing $P$ only reorders the pairs, so the statistical distance is
+  \[
+    \frac12\sum_{d\ne0}\sum_{z\in G}
+        \left|\frac{(\delta_aM^r)(d)}{N}-\frac{u(d)}{N}\right|
+      =\frac12\sum_{d\ne0}|(\delta_aM^r)(d)-u(d)|
+      =\TV(\delta_aM^r,u).
+  \]
   \qed
 \end{proof}
 
@@ -213,35 +243,30 @@ Equation~\eqref{eq:rowdistance} asks for the largest absolute row sum of $T^r$. 
 \[
   \sigma(P)=\|T\|_2=\max_{0\ne v\in\mathcal E}\frac{\|vT\|_2}{\|v\|_2}.
 \]
-Indeed, the constants and $\mathcal E$ are orthogonal and invariant under both $M$ and $M^{\mathsf T}$. By Jensen's inequality and double stochasticity,
+To see where this norm sits among the singular values of $M$, recall that $M$ preserves constants and mean-zero vectors. Each entry of $vM$ is a weighted average of the entries of $v$. By Cauchy--Schwarz and the column and row sums of $M$,
 \[
-  \|vM\|_2^2\le\sum_b\sum_a M(a,b)v(a)^2=\|v\|_2^2.
+  \|vM\|_2^2
+  =\sum_b\left|\sum_a M(a,b)v(a)\right|^2
+  \le\sum_b\sum_a M(a,b)|v(a)|^2=\|v\|_2^2.
 \]
 The constant vector attains equality. Thus $\sigma(P)$ is the second singular value of $M$. Including the zero difference adds a single entry $N$ in its own row and column to $D$, so the third singular value of the full DDT is the spectral uniformity $N\sigma(P)$ of BLS~\cite[Sec.~7]{BLS26}.
-
-We express squared lengths in terms of collision probabilities. For a distribution $\mu$ on $G^*$ put $\operatorname{coll}(\mu)=\sum_b\mu(b)^2$. Its $\chi^2$-divergence from the uniform distribution is
-\[
-  \chisq{\mu}=(N-1)\|\mu-u\|_2^2=(N-1)\operatorname{coll}(\mu)-1.
-\]
-In particular $\chisq{\delta_a}=N-2$.
 
 \begin{theorem}[Reduction to spectral uniformity]\label{thm:reduction}
   For every permutation $P$ and every $r\ge0$,
   \[
-    \varepsilon_{r+1}(P)\le\frac12\max_{a\ne0}\sqrt{\chisq{\delta_aM^r}}
-    \le\frac12\sqrt{N-2}\,\sigma(P)^r.
+    \varepsilon_{r+1}(P)\le\frac12\sqrt{N-2}\,\sigma(P)^r.
   \]
 \end{theorem}
 
 \begin{proof}
-  By Cauchy--Schwarz, $2\TV(\mu,u)=\|\mu-u\|_1\le\sqrt{N-1}\,\|\mu-u\|_2$. Applying this to $\mu=\delta_aM^r$ and using Proposition~\ref{prop:reduce} gives the first inequality. For the second, apply~\eqref{eq:error} and the definition of $\sigma(P)$ to obtain
+  Fix an initial difference $a\ne0$. By~\eqref{eq:error} and Cauchy--Schwarz,
   \begin{align*}
-    \chisq{\delta_aM^r}
-    &=(N-1)\|(\delta_a-u)T^r\|_2^2\\
-    &\le (N-1)\|\delta_a-u\|_2^2\|T\|_2^{2r}
-     =(N-2)\sigma(P)^{2r}.
+    2\TV(\delta_aM^r,u)
+      &=\|(\delta_a-u)T^r\|_1\\
+      &\le\sqrt{N-1}\,\|(\delta_a-u)T^r\|_2\\
+      &\le\sqrt{N-1}\,\|\delta_a-u\|_2\,\sigma(P)^r.
   \end{align*}
-  \qed
+  Since $\|\delta_a-u\|_2^2=1-1/(N-1)=(N-2)/(N-1)$, taking the maximum over $a$ gives the claim by Proposition~\ref{prop:reduce}. \qed
 \end{proof}
 
 How small can we make $\|T\|_2$ by choosing $P$? Even for one step, the entries of $T$ cannot all be close to zero. For each $a\ne0$, the inputs $z$ and $z+a$ give the same derivative, so $D(a,b)$ is even. We next see how this restriction on individual entries constrains the whole matrix.
@@ -255,9 +280,9 @@ In any dimension, the squared length of row $a$ of $T$ is
   \|\delta_a T\|_2^2=\sum_b\left(\frac{D(a,b)}N-\frac1{N-1}\right)^2
   =\frac1{N^2}\sum_b D(a,b)^2-\frac1{N-1}.
 \end{equation}
-Since $D(a,b)$ is a nonnegative even integer, $D(a,b)^2\ge2D(a,b)$. Equality holds exactly for $D(a,b)\in\{0,2\}$. Thus all rows of $T$ attain their minimum length exactly when the \emph{differential uniformity} $\max_{a,b\ne0}D(a,b)$ is two. Such a permutation is called \emph{almost perfect nonlinear} (APN).
+Each entry of $D$ is a nonnegative even integer, so $D(a,b)^2\ge2D(a,b)$, with equality exactly for zero and two. Thus the squared length of each row is at least $2/N-1/(N-1)$. All rows attain this bound precisely when $P$ is \emph{almost perfect nonlinear} (APN), meaning that every entry of $D$ is zero or two.
 
-How much does this tell us about $\|T\|_2$? The sum of the squared row lengths is the sum of the squared singular values of $T$ on $\mathcal E$. Their average is a lower bound on $\|T\|_2^2$, with equality only if all $N-2$ singular values are equal. In this case $TT^{\mathsf T}$ is a multiple of $I-\Pi$, so the inner products between different rows are prescribed as well. The identity
+How much does this tell us about $\|T\|_2$? The sum of the squared row lengths is also the sum of the $N-2$ squared singular values of $T$ on $\mathcal E$. The largest of these is at least their average, with equality only if they are all equal. In that case $TT^{\mathsf T}$ is a multiple of $I-\Pi$, so the inner products between different rows are prescribed as well. The identity
 \begin{equation}\label{eq:gram}
  TT^{\mathsf T}=MM^{\mathsf T}-\Pi=\frac1{N^2}DD^{\mathsf T}-\Pi
 \end{equation}
@@ -286,12 +311,13 @@ For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the image set of the deriva
 \end{theorem}
 
 \begin{proof}
-  Summing~\eqref{eq:rowlength} over the $N-1$ rows gives the following bound on the Frobenius norm of $T$,
+  The trace of $TT^{\mathsf T}$ is the sum of the squared row lengths of $T$. Each is at least $2/N-1/(N-1)$ by~\eqref{eq:rowlength}. On the other hand, $TT^{\mathsf T}$ vanishes on constants and each of its $N-2$ eigenvalues on $\mathcal E$ is at most $\sigma(P)^2$. Thus
   \[
-    \|T\|_F^2\ge (N-1)\left(\frac{2N}{N^2}-\frac1{N-1}\right)
-     =\frac{N-2}{N}.
+    \frac{N-2}{N}
+      =(N-1)\left(\frac2N-\frac1{N-1}\right)
+      \le\operatorname{tr}(TT^{\mathsf T})\le(N-2)\sigma(P)^2,
   \]
-  On the other hand $\|T\|_F^2=\operatorname{tr}(TT^{\mathsf T})\le (N-2)\|T\|_2^2$, since $T$ vanishes on constants. This proves the bound.
+  which gives the bound.
 
   If $\sigma(P)=N^{-1/2}$, both inequalities are equalities. In particular all $N-2$ eigenvalues of $TT^{\mathsf T}$ on $\mathcal E$ equal $1/N$. Since $I-\Pi$ is the orthogonal projection onto $\mathcal E$, this gives $TT^{\mathsf T}=(I-\Pi)/N$. Conversely, this identity gives
   \[
@@ -315,18 +341,19 @@ For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the image set of the deriva
 
 The trace argument is the same as the one Høholdt and Janwa use for regular incidence matrices \cite{HJ12}. Here no regularity is assumed. For an arbitrary permutation, equality forces the incidence structure in~(iv).
 
-\begin{corollary}[Exact collision law]\label{cor:collision}
+\begin{corollary}[Exact decay of the error]\label{cor:decay}
   Under condition $\st$, for every initial difference $a\ne0$ and every $r\ge0$,
   \[
-    \chisq{\delta_aM^r}=\frac{N-2}{N^r},\qquad \varepsilon_{r+1}(P)\le\frac12\sqrt{\frac{N-2}{N^r}}.
+    \|\delta_aM^r-u\|_2^2=\frac{N-2}{(N-1)N^r},\qquad
+    \varepsilon_{r+1}(P)\le\frac12\sqrt{\frac{N-2}{N^r}}.
   \]
 \end{corollary}
 
 \begin{proof}
-  Under $\st$, each application of $T$ multiplies the squared length of a mean-zero vector by $1/N$. The error starts at $\delta_a-u\in\mathcal E$ and stays in $\mathcal E$. Hence
+  By Theorem~\ref{thm:opt}, each application of $T$ multiplies the squared length of a mean-zero vector by $1/N$. Applying~\eqref{eq:error} gives
   \[
-    \chisq{\delta_a M^r}=(N-1)\|(\delta_a-u)T^r\|_2^2
-     =\frac{(N-1)\|\delta_a-u\|_2^2}{N^r}=\frac{N-2}{N^r}.
+    \|\delta_aM^r-u\|_2^2=\|(\delta_a-u)T^r\|_2^2
+      =\frac{\|\delta_a-u\|_2^2}{N^r}=\frac{N-2}{(N-1)N^r}.
   \]
   The bound on $\varepsilon_{r+1}(P)$ follows from Theorem~\ref{thm:reduction}. \qed
 \end{proof}
@@ -339,66 +366,25 @@ Theorem~\ref{thm:opt}(iv) lets us check the inner products of the rows of $T$ by
 \end{proposition}
 
 \begin{proof}
-  Each $S_a$ has $N/2$ elements, and the entries of row $a$ are even. Hence
-  \begin{align*}
-    N=\sum_{b\in S_a}D(a,b)\ \ge\ 2|S_a|=N,
-  \end{align*}
-  so $D(a,b)=2$ for every $b\in S_a$ and $P$ is APN. By Theorem~\ref{thm:opt}(iv), it suffices to show that $|S_a\cap S_{a'}|=N/4$ for $a\ne a'$.
+  Each $S_a$ has $N/2$ elements. The corresponding entries of row $a$ of $D$ are positive even integers summing to $N$, so they are all two. Thus $P$ is APN. Since the columns of $D$ also sum to $N$, each $b\ne0$ belongs to exactly $N/2$ of the sets $S_{a'}$, counting one set per row.
 
-  If $\phi_a\ne\phi_{a'}$, the two nonzero forms are linearly independent over $\F_2$, so $(\phi_a,\phi_{a'}):G\to\F_2^2$ is surjective and each fiber has $N/4$ elements.
-  In particular, $|S_a\cap S_{a'}|=\bigl|\{b\mid\phi_a(b)=\phi_{a'}(b)=1\}\bigr|=N/4$.
-
-  It remains to show that two different rows cannot use the same form. Fix a nonzero form $\phi$, and let $m=\bigl|\{a\in G^*\mid\phi_a=\phi\}\bigr|$. We double-count
+  Fix $a\ne0$. Each $b\in S_a$ occurs in $N/2-1$ other rows, so
   \[
-    X=\bigl|\{(a,b)\in G^*\times G^*\mid b\in S_a,\ \phi(b)=1\}\bigr|.
+    \sum_{a'\in G^*\setminus\{a\}}|S_a\cap S_{a'}|
+      =\frac N2\left(\frac N2-1\right)=(N-2)\frac N4.
   \]
-  The entries of each column are $0$ or $2$ and sum to $N$, so each column meets exactly $N/2$ image sets. Counting first by columns and then by rows gives
-  \begin{align*}
-    X&=\sum_{b\in G^*,\ \phi(b)=1}\bigl|\{a\mid b\in S_a\}\bigr|=\frac N2\cdot\frac N2=\frac{N^2}4,\\
-    X&=\sum_{a\in G^*}\bigl|S_a\cap\{\phi=1\}\bigr|=m\cdot\frac N2+(N-1-m)\cdot\frac N4 .
-  \end{align*}
-  Equating and dividing by $N/4$ gives $N=2m+N-1-m$, so $m=1$. \qed
+  If $\phi_a=\phi_{a'}$, the intersection has size $N/2$. Otherwise the two nonzero linear forms are independent over $\F_2$, so exactly $N/4$ points satisfy both equations $\phi_a(b)=\phi_{a'}(b)=1$. Each of the $N-2$ terms is therefore at least $N/4$, and their average is $N/4$. All must equal $N/4$, as required by Theorem~\ref{thm:opt}(iv). \qed
 \end{proof}
 
 The distinctness of the hyperplanes also follows from Bending and Fon-Der-Flaass~\cite[Props.~2--3]{BF98}.
 
-\subsection{Attainment in odd dimension by Gold permutations}
-Identify $G$ with the field $\F_N$, in which addition is XOR. Let $\Tr(w)=w+w^2+\dots+w^{2^{n-1}}$ be the absolute trace. It satisfies $\Tr(w^2)=\Tr(w)$, and $\Tr(1)=1$ when $n$ is odd.
+Identify $G$ with $\F_N$ as an $\F_2$-vector space. Since Gold permutations are crooked~\cite{BF98,Kyu07}, we obtain the following from Proposition~\ref{prop:crooked} and Corollary~\ref{cor:decay}.
 
-\begin{theorem}[Gold permutations are optimal]\label{thm:gold}
-  Let $n\ge3$ be odd, $k\ge1$ and $\gcd(k,n)=1$. The Gold map $P(x)=x^{2^k+1}$ is a crooked permutation of $\F_N$. Hence $\sigma(P)=N^{-1/2}$ and, for every $r\ge0$,
-  \[
-    \varepsilon_{r+1}(P)\le\frac12\sqrt{(N-2)/N^r}.
-  \]
-  The cube map is the case $k=1$.
-\end{theorem}
+\begin{corollary}[Gold permutations are optimal]\label{cor:gold}
+  For odd $n\ge3$ and $k\ge1$ with $\gcd(k,n)=1$, the Gold permutation $P(x)=x^{2^k+1}$ satisfies $\st$. Hence $\sigma(P)=N^{-1/2}$ and $\varepsilon_{r+1}(P)\le\frac12\sqrt{(N-2)/N^r}$ for every $r\ge0$.
+\end{corollary}
 
-\begin{proof}
-  Write $d=2^k+1$. Since $n$ is odd, $\gcd(2k,n)=\gcd(k,n)=1$, and
-  \begin{align*}
-    d\mid(2^k-1)(2^k+1)=2^{2k}-1,\qquad
-    \gcd(2^{2k}-1,\,2^n-1)=2^{\gcd(2k,n)}-1=1 .
-  \end{align*}
-  Hence $\gcd(d,2^n-1)=1$, and $x\mapsto x^d$ permutes $\F_N$.
-
-  To see that $P$ is crooked, fix $a\ne0$ and substitute $z=av$. In characteristic $2$,
-  \begin{align*}
-    D_aP(av)&=(av+a)^{2^k+1}+(av)^{2^k+1}
-    =a^d\bigl[(v^{2^k}+1)(v+1)+v^{2^k+1}\bigr]\\
-    &=a^d\bigl(v^{2^k}+v+1\bigr).
-  \end{align*}
-  The map $L(v)=v^{2^k}+v$ is $\F_2$-linear with kernel $\F_{2^k}\cap\F_{2^n}=\F_{2^{\gcd(k,n)}}=\{0,1\}$, so $|L(\F_N)|=N/2$. Every image element has trace zero, because
-  \begin{align*}
-    \Tr\bigl(L(v)\bigr)=\Tr(v^{2^k})+\Tr(v)=2\Tr(v)=0 .
-  \end{align*}
-  So $L(\F_N)=\ker\Tr$, as both have $N/2$ elements. Since $\Tr(1)=1$, the translate $L(\F_N)+1$ is $\{w\mid\Tr(w)=1\}$, and therefore
-  \begin{align*}
-    S_a=a^d\bigl(L(\F_N)+1\bigr)=\{b\mid\Tr(a^{-d}b)=1\}.
-  \end{align*}
-  This is the complement of the hyperplane $\ker\phi_a$ with $\phi_a(b)=\Tr(a^{-d}b)$. Proposition~\ref{prop:crooked}, Theorem~\ref{thm:opt} and Corollary~\ref{cor:collision} complete the proof. \qed
-\end{proof}
-
-So the lower bound of Theorem~\ref{thm:opt} is tight in every odd dimension $n\ge3$. BLS prove the case $k=1$ by explicitly computing the singular values \cite[Lemma~14 and Thm.~1]{BLS26}. Theorem~\ref{thm:gold} gives the same bound for every APN Gold permutation directly from the geometry of the image sets $S_a$. This answers the question of BLS~\cite[Sec.~7]{BLS26} in odd dimension. No permutation of $\F_2^n$ has smaller spectral uniformity than the cube map.
+In particular, the cube map $x\mapsto x^3$ is the Gold map with $k=1$. BLS computed its spectral uniformity $\sqrt N$~\cite[Lemma~14]{BLS26}. Theorem~\ref{thm:opt} shows that no permutation does better, settling the minimization problem for spectral uniformity~\cite[Sec.~7]{BLS26} in odd dimension.
 
 \subsection{Condition $\st$ is strictly weaker than crookedness}\label{sec:strict}
 The intersection sizes in Theorem~\ref{thm:opt}(iv) determine $TT^{\mathsf T}$. Do they force the sets $S_a$ themselves to be affine hyperplanes? The following example shows that they do not.
@@ -427,34 +413,28 @@ In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N
 \end{theorem}
 
 \begin{proof}
-  Sum the inner products of the rows indexed by $a$ and $a+c$ over all admissible $a$. We obtain
-  \begin{align*}
-    \Sigma_c&=\sum_{a\notin\{0,c\}}(DD^{\mathsf T})(a,a+c)
-    =\sum_{a\notin\{0,c\}}\sum_{b}D(a,b)\,D(a+c,b)\\
-    &=\bigl|\bigl\{(a,x,y)\bigm| a\notin\{0,c\},\ P(x)+P(x+a)=P(y)+P(y+a+c)\bigr\}\bigr|.
-  \end{align*}
-  The map $(a,x,y)\mapsto(x_1,x_2,x_3,x_4)=(x,\,x+a,\,y,\,y+a+c)$ is a bijection from this set onto
-  \begin{align*}
-    Q_c=\Bigl\{(x_1,\dots,x_4)\in G^4\Bigm| \sum_i x_i=c,\ \sum_iP(x_i)=0,\ x_1+x_2\notin\{0,c\}\Bigr\},
-  \end{align*}
-  with inverse $a=x_1+x_2$, $x=x_1$, $y=x_3$.
+  Consider the sum
+  \[
+    \sum_{a\notin\{0,c\}}(DD^{\mathsf T})(a,a+c)
+      =\sum_{a\notin\{0,c\}}\sum_b D(a,b)D(a+c,b).
+  \]
+  Each term on the right counts two ordered pairs of inputs with differences $a$ and $a+c$ and the same output difference $b$. Thus the sum counts ordered quadruples $(x_1,x_2,x_3,x_4)$ satisfying
+  \[
+    x_1+x_2+x_3+x_4=c,\qquad
+    P(x_1)+P(x_2)+P(x_3)+P(x_4)=0,
+  \]
+  with $x_1\ne x_2$ and $x_3\ne x_4$. Indeed, the quadruple determines $a=x_1+x_2$ and $b=P(x_1)+P(x_2)$.
 
-  The four points of an element of $Q_c$ are distinct. Indeed, $x_1\ne x_2$ because $a\ne0$, and $x_3\ne x_4$ because $a+c\ne0$. If $x_1=x_3$, then $P(x_2)=P(x_4)$, hence $x_2=x_4$ and $c=\sum_ix_i=0$, a contradiction. The cases $x_1=x_4$, $x_2=x_3$ and $x_2=x_4$ are the same. Conversely, for four distinct points with input sum $c$, the condition $x_1+x_2\notin\{0,c\}$ holds automatically, because $x_1+x_2=c$ would force $x_3=x_4$. So $Q_c$ is invariant under the free action of the symmetric group $S_4$, and
-  \begin{align*}
-    \Sigma_c=|Q_c|=24\cdot\Bigl|\Bigl\{\{x_1,\dots,x_4\}\Bigm| \textstyle\sum_ix_i=c,\ \sum_iP(x_i)=0\Bigr\}\Bigr|\equiv0\pmod3 .
-  \end{align*}
-  If every term were $N$, then $\Sigma_c=N(N-2)$. For even $n$, $N=4^{n/2}\equiv1\pmod3$, so
-  \begin{align*}
-    N(N-2)\equiv1\cdot(-1)\equiv-1\pmod3,
-  \end{align*}
-  a contradiction. Condition $\st$ requires every off-diagonal Gram entry to equal $N$ (Theorem~\ref{thm:opt}(ii)), so it fails. \qed
+  All four inputs must be distinct. If two coincide, their outputs cancel in the second equation. The remaining two outputs are then equal, so their inputs also coincide, contradicting $c\ne0$. Consequently every ordering of the four inputs is counted. The sum is a multiple of $24$, hence of three.
+
+  If every inner product were $N$, the sum would be $N(N-2)$. But for even $n$ we have $N=4^{n/2}\equiv1\pmod3$, so $N(N-2)\equiv-1\pmod3$. This contradiction also rules out $\st$ by Theorem~\ref{thm:opt}(ii). \qed
 \end{proof}
 
 When $n$ is odd, $N\equiv2\pmod3$, so the same count is consistent with equality. Carlet gives a related obstruction through moments of the Walsh transform~\cite[Cor.~3.4]{Car18}.
 
 \subsection{A signed form of the centered matrix}\label{sec:stare}
 
-We now ask how close we can come to the bound in even dimension. The key observation is that $NT$ has a simple integer representative on $\mathcal E$. Indeed, $N\Pi=J+\Pi$, so
+We now ask how close we can come to the bound in even dimension. On mean-zero vectors we can replace $NT$ by the integer matrix $D-J$. Indeed, $N\Pi=J+\Pi$, so
 \[
   D-J=NT+\Pi.
 \]
@@ -488,7 +468,7 @@ Each row of $H$ has $N-1$ odd entries whose squares sum to $N-1$, so each entry 
 \begin{equation}\label{eq:evenupper}
   N\|vT\|_2\le\|vH\|_2+2\|vR\|_2=(\sqrt N+2)\|v\|_2.
 \end{equation}
-In particular, every permutation satisfying $\ste$ has spectral uniformity at most $\sqrt N+2$. For inversion the required correction has a simple origin. The two inputs $0,a$ always give the same output difference $a^{-1}$.
+In particular, every permutation satisfying $\ste$ has spectral uniformity at most $\sqrt N+2$. For inversion the required correction has a simple origin. The two inputs $0,a$ always give the same output difference $a^{-1}$. Write $\Tr(w)=w+w^2+\dots+w^{2^{n-1}}$ for the absolute trace from $\F_N$ to $\F_2$.
 
 \begin{lemma}[The inverse map satisfies $\ste$]\label{lem:inv}
   Let $n$ be even and let $P(x)=x^{-1}$ on $\F_N$, with $0\mapsto0$. For $a,b\ne0$,
@@ -523,7 +503,7 @@ How much do we lose by using the triangle inequality in~\eqref{eq:evenupper}? Fo
 \begin{proof}
   The fixed field of $z\mapsto z^h$ is $\F_h$. Write $H=\F_h^*$ and fix $a\in H$. We claim that the probability of returning to $H$ in one step from $a$ is at least $2/h$.
 
-  Indeed, for each of the $h$ inputs $z\in\F_h$, both $P(z)$ and $P(z+a)$ are fixed by Frobenius, so $D_aP(z)\in H$. The relative trace $z\mapsto z+z^h$ is $\F_h$-linear with kernel $\F_h$, hence maps $\F_N$ onto $\F_h$. The equation $z+z^h=a$ therefore gives another $h$ inputs, all outside $\F_h$ since $a\ne0$. For each such $z$,
+  Indeed, for each of the $h$ inputs $z\in\F_h$, both $P(z)$ and $P(z+a)$ are fixed by Frobenius, so $D_aP(z)\in H$. We get another $h$ inputs by solving $z+z^h=a$. Indeed, $(z+z^h)^h=z^h+z$, so the sum lies in $\F_h$. Two inputs give the same sum exactly when their difference lies in $\F_h$. Each value attained therefore occurs $h$ times, so all $h$ values occur. Since $a\ne0$, its $h$ preimages lie outside $\F_h$. For each such $z$,
   \[
     D_aP(z)=P(z^h)+P(z)=P(z)^h+P(z)\in H,
   \]
@@ -552,29 +532,35 @@ Bounding $\|T^k\|_2$ by $\|T\|_2^k$ amounts to taking the worst case separately 
 
 \subsection{The error after many rounds}
 
-Write $D_{k,a}(P)=\TV(\delta_aM^k,u)$ and $D_k(P)=\max_{a\ne0}D_{k,a}(P)=\varepsilon_{k+1}(P)$. Here $k$ counts steps of the difference chain. By~\eqref{eq:rowdistance}, $2D_k(P)=\|T^k\|_\infty$ for $k\ge1$. In particular, for fixed $n$, writing $\spr(T)$ for the spectral radius of $T$, Gelfand's formula gives
+After $k$ steps of the difference chain, the error for an initial difference $a$ is $\TV(\delta_aM^k,u)$. By Proposition~\ref{prop:reduce}, its maximum over $a\ne0$ is $\varepsilon_{k+1}(P)$. For $k\ge1$, equation~\eqref{eq:rowdistance} gives $2\varepsilon_{k+1}(P)=\|T^k\|_\infty$. For fixed $n$, Gelfand's formula and the bounds on $\|T^k\|_\infty$ give
 \begin{equation}\label{eq:radius}
-  \rho(P)=\spr(T)=\lim_{k\to\infty}D_k(P)^{1/k},\qquad
-  \rho(P)^k\le 2D_k(P)\le\sqrt{N-2}\,\sigma(P)^k .
+  \rho(P)=\lim_{k\to\infty}\varepsilon_{k+1}(P)^{1/k},\qquad
+  \rho(P)^k\le 2\varepsilon_{k+1}(P)\le\sqrt{N-2}\,\sigma(P)^k .
 \end{equation}
-The first inequality follows by applying the norm bound on the spectral radius to $T^k$. The second is Theorem~\ref{thm:reduction}. To compare the worst pair for one permutation to the best pair for another, we need lower bounds for \emph{each} input difference.
+The lower bound holds because every eigenvalue of $T^k$ has absolute value at most $\|T^k\|_\infty$. The upper bound is Theorem~\ref{thm:reduction}.
+
+To compare the worst pair for one permutation with the best pair for another, we need a lower bound for \emph{each} initial difference. For the minimizers in Part~I, we can read such a bound from the vectors on which $T$ attains its norm.
 
 \begin{proposition}\label{prop:slow}
 For all $k\ge0$ and $a\ne0$ the following bounds hold.
 \begin{enumerate}
 \item If $P$ satisfies $\st$, then $\rho(P)=N^{-1/2}$ and
 \[
- D_{k,a}(P)\ge\sqrt{\frac{N-2}{2(N-1)}}\,N^{-k/2}.
+ \TV(\delta_a M^k,u)\ge\sqrt{\frac{N-2}{2(N-1)}}\,N^{-k/2}.
 \]
 \item Suppose $N=h^2$ and $P$ minimizes spectral uniformity among power permutations. Put $\alpha=(h+2)/N$. Then $\rho(P)=\alpha$ and
 \[
- D_{k,a}(P)\ge\frac{h}{h+1}\,\alpha^k .
+ \TV(\delta_a M^k,u)\ge\frac{h}{h+1}\,\alpha^k .
 \]
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Suppose first that $P$ satisfies $\st$ and put $v=(\delta_a-u)T^k$. By~\eqref{eq:error}, $v$ is the error in the difference distribution after $k$ steps. The positive and negative parts of $v$ have equal mass $D_{k,a}$. Thus $\|v\|_2^2\le 2D_{k,a}^2$. Corollary~\ref{cor:collision} gives $\|v\|_2^2=(N-2)N^{-k}/(N-1)$, proving the first lower bound.
+Suppose first that $P$ satisfies $\st$ and put $v=(\delta_a-u)T^k$. By~\eqref{eq:error}, $v$ is the error in the difference distribution after $k$ steps. Since the entries of $v$ sum to zero, the positive entries sum to $\TV(\delta_aM^k,u)$, as do the absolute values of the negative entries. Squaring each sum separately gives
+\[
+  \|v\|_2^2\le 2\TV(\delta_aM^k,u)^2.
+\]
+Corollary~\ref{cor:decay} gives $\|v\|_2^2=(N-2)N^{-k}/(N-1)$, proving the first lower bound.
 
 Now let $P$ be a minimizing power permutation in even dimension. We return to the column $f=\one_H-p\one$ from the proof of Theorem~\ref{thm:even}, where $H=\F_h^*$ and $p=1/(h+1)$. Since $\|T\|_2=\alpha$, the inequalities in that proof become
 \[
@@ -584,14 +570,14 @@ Equality in Cauchy--Schwarz gives $Mf=Tf=\alpha f$. Thus from difference $1$ the
 \[
   (\delta_1M^k-u)\one_H=\delta_1M^kf=(1-p)\alpha^k.
 \]
-This is a lower bound on $D_{k,1}$. For $P(x)=x^d$, the substitution $z=cw$ gives $M(cx,c^dy)=M(x,y)$ for $c\ne0$. Induction gives $M^k(a,a^{d^k}y)=M^k(1,y)$. The same test with $a^{d^k}H$ therefore works for every $a$.
+The statistical distance is at least this large, since it bounds the difference in probability of any event. For $P(x)=x^d$, the substitution $z=cw$ gives $M(cx,c^dy)=M(x,y)$ for $c\ne0$. Induction gives $M^k(a,a^{d^k}y)=M^k(1,y)$. Thus the event $a^{d^k}H$ gives the same lower bound for every $a\ne0$.
 
 In each case the lower bound has the form $c\,\sigma(P)^k$ with $c>0$ independent of $k$. Taking $k$-th roots in~\eqref{eq:radius} therefore gives $\rho(P)=\sigma(P)$. \qed
 \end{proof}
 
 \section{A Construction for Fast Mixing}\label{sec:fast}
 
-We now use $k$ for the number of steps of the difference chain and $r=2^{\lfloor n/2\rfloor}$ for the size of the word alphabet $X=\F_r$. Write $X^*=X\setminus\{0\}$. Let $I$ be the trivial group for even $n$ and $\F_2$ for odd $n$. Put $l=|I|$, so $N=lr^2$. We write a block as $(x,v,b)\in X\times X\times I$. We call $x$ the data word and $v$ the tag. The coordinate $b$ accounts for the extra bit in odd dimension.
+We now reserve $r=2^{\lfloor n/2\rfloor}$ for the size of the word alphabet $X=\F_r$. Write $X^*=X\setminus\{0\}$. Let $I$ be the trivial group for even $n$ and $\F_2$ for odd $n$. Put $l=|I|$, so $N=lr^2$. We write a block as $(x,v,b)\in X\times X\times I$. We call $x$ the data word and $v$ the tag. The coordinate $b$ accounts for the extra bit in odd dimension.
 
 Choose a tag permutation $F$ of $X$, a function $g:X\to I$, invertible $\F_2$-linear maps $A$ on $X$ and $L$ on $G$, a nonzero tag $a$ and an offset $c\in X$. Define
 \begin{equation}\label{eq:construction}
@@ -603,7 +589,7 @@ Given the output, undo $L$ and recover $v$ from $F(v)$. Since $d_v\ne0$, we can 
 \begin{theorem}[Fast mixing]\label{thm:fast}
 Every permutation in~\eqref{eq:construction} has $\sigma(P_L)=1$. For every sufficiently large $n$ we can choose the parameters so that, simultaneously for all $k\ge1$,
 \begin{equation}\label{eq:fast}
- D_k(P_L)\le C r^{(l+3)/2}\bigl(Cr^{-1-1/(2d)}\bigr)^k,
+ \varepsilon_{k+1}(P_L)\le C r^{(l+3)/2}\bigl(Cr^{-1-1/(2d)}\bigr)^k,
  \qquad d=\begin{cases}6&n\text{ even},\\9&n\text{ odd}.\end{cases}
 \end{equation}
 Here $C$ is an absolute constant. In particular $\rho(P_L)=O(N^{-1/2-1/(4d)})$.
@@ -629,21 +615,23 @@ To prove the decay bound we first choose the tag permutation and the extra bit. 
 
 \subsection{Choosing the tag and the extra bit}\label{sec:signs}
 
-Let $\Tr:X\to\F_2$ be the absolute trace on the word field. Write $s=\sqrt r$, $\delta=1/s$ and $\psi(x)=(-1)^{\Tr(x)}$. Fix $e$ of trace one and put
+To make the leading terms cancel we will need to control just a few sums involving $F$ and $g$. For even $n$ there is only one such sum. For odd $n$ we must also account for the extra bit, both before and after applying the tag permutation.
+
+Let $\Tr:X\to\F_2$ be the absolute trace on the word field. Put $s=\sqrt r$ and $\psi(x)=(-1)^{\Tr(x)}$. We will single out one bit of a word, namely $\ell(x)=\Tr(ex)$ for a choice of $e$ with $\Tr(e)=1$. Write
 \[
- \ell(x)=\Tr(ex),\qquad \chi(x)=\psi(ex),\qquad \pi x=x+e\ell(x).
+  \chi(x)=(-1)^{\ell(x)},\qquad C(x)=\chi(F(x)),\qquad \tau(x)=(-1)^{g(x)}.
 \]
-Since $\ell(e)=\Tr(e^2)=1$, $\pi$ projects onto $\ker\ell$ along $e$. A sign function $f:X\to\{1,-1\}$ is balanced if it takes both values equally often. Write $\mathcal A(f)=\sum_x f(x)f(x+e)$ for its autocorrelation at shift $e$, and apply $\mathcal A$ componentwise to tuples. We use the signs $C=\chi\circ F$ and $\tau=(-1)^g$, with $\tau\equiv1$ when $l=1$. We take products of signs pointwise. In this subsection $\simeq$ means equality up to an additive $O(1)$ in each entry.
+Thus $\chi$ and $C$ each take both signs equally often, and $\tau\equiv1$ for even $n$. To compare signs at inputs differing by $e$, write $\mathcal A(f)=\sum_x f(x)f(x+e)$. For a tuple of functions we apply $\mathcal A$ to each separately.
 
 For odd $n$ we require $F(x)+F(x+e)\ne e$ for all $x$ and
 \begin{align}
  \sum_x(\chi C,\tau,\chi\tau,C\tau,\chi C\tau)(x)
-       &\simeq s(1,1,1,1,1),\notag\\
- \mathcal A(C,\tau,C\tau)&\simeq s(1,1,1),\label{eq:targets}\\
+       &= s(1,1,1,1,1)+O(1),\notag\\
+ \mathcal A(C,\tau,C\tau)&= s(1,1,1)+O(1),\label{eq:targets}\\
  \mathcal A\bigl((\chi,\tau,\chi\tau)\circ F^{-1}\bigr)
-       &\simeq s(0,-1/2,-1/2).\notag
+       &= s(0,-1/2,-1/2)+O(1).\notag
 \end{align}
-For even $n$ we need only $\sum_x\chi(x)C(x)\simeq s$. The first line determines the entries of a small submatrix of the Walsh transform. The other two lines determine the effect of the extra bit in the forward and reverse directions.
+Here the error is bounded in each entry. For even $n$ we need only $\sum_x\chi(x)C(x)=s+O(1)$. We will see in Lemma~\ref{lem:leading} how the first line determines a few entries of the transition matrix in Walsh coordinates. The other two lines determine how the extra bit affects the corresponding rows and columns.
 
 In both cases we start with a multiple of inversion and change $O(s)$ images. We will use this bound on the number of changes to control the rest of the Walsh matrix.
 
@@ -651,9 +639,9 @@ For even $n$ we start with $F(x)=x^{-1}$, with $F(0)=0$, and choose $e$ by avera
 \[
  S(e)=\sum_j\psi(j^{-1}+e^2j).
 \]
-Squaring permutes $X$, so Parseval gives $\sum_e S(e)^2=r^2$. Among the $r/2$ choices with trace one, some $e$ satisfies $|S(e)|\le 2s$. Substituting $j=(ex)^{-1}$ gives $S(e)=\sum_x\chi(x)C(x)$.
+Expanding $\sum_e S(e)^2$, the terms indexed by $j,j'$ contain the sum $\sum_e\psi(e^2(j+j'))$. Since squaring permutes $X$, this sum is zero for $j\ne j'$ and $r$ for $j=j'$. Thus $\sum_e S(e)^2=r^2$. Among the $r/2$ choices with trace one, some $e$ satisfies $|S(e)|\le 2s$. Substituting $j=(ex)^{-1}$ gives $S(e)=\sum_x\chi(x)C(x)$.
 
-As long as the current correlation has magnitude less than $r$, all four sign pairs $(\chi,C)$ occur, since $\chi$ and $C$ are balanced. Swapping two images with opposite signs in both coordinates changes the correlation by $4$ or $-4$, as desired. At most $\lceil s\rceil$ swaps bring it within four of $s$. The correlation stays strictly between $-r$ and $r$ for large $r$. This completes the even case.
+As long as the current correlation has magnitude less than $r$, all four sign pairs $(\chi,C)$ occur, since each sign occurs $r/2$ times in each coordinate. Swapping two images with opposite signs in both coordinates changes the correlation by $4$ or $-4$, as desired. At most $\lceil s\rceil$ swaps bring it within four of $s$. The correlation stays strictly between $-r$ and $r$ for large $r$. This completes the even case.
 
 For odd $n$ fix any $e$ of trace one. We start with $F(x)=\lambda x^{-1}$ and $\tau(x)=\psi(\gamma x^3)$. We choose $\lambda,\gamma\ne0$ so that every pattern of the five signs
 \begin{equation}\label{eq:patterns}
@@ -676,16 +664,16 @@ To choose $\gamma$, we split each of these eight classes once more. We use $p(x)
 \]
 Each value has at most $3\cdot4+2$ preimages. We can therefore choose the same $\gamma$ for all eight classes and both directions. This gives the claimed pattern counts.
 
-Each sum in~\eqref{eq:targets} has mean zero under the uniform distribution on the corresponding 32 patterns. Hence it starts within $O(s)$ of its target. Changing an image or a bit affects only a bounded number of terms in the counts. Throughout $O(s)$ changes, each pattern still occurs $\gg r$ times and every error remains $O(s)$.
+Each sum in~\eqref{eq:targets} has mean zero under the uniform distribution on the corresponding 32 patterns. Hence it starts within $O(s)$ of its target. Changing an image or a bit affects only a bounded number of terms in the counts. Throughout $O(s)$ changes, each pattern still occurs $r/32+O(s)$ times and every error remains $O(s)$.
 
-Before adjusting the sums in~\eqref{eq:targets}, we ensure that $F(x)+F(x+e)\ne e$ for every $x$. Call $\{x,x+e\}$ an $e$-pair. Only a bounded number of $e$-pairs violate the condition, since $\lambda(x^{-1}+(x+e)^{-1})=e$ has at most two solutions away from $0,e$. For each such pair we swap one image with the image of another input. We exclude the original pair and at most two other inputs, one for each way the swap could introduce a new violation. We make the same exclusions in all subsequent swaps.
+Before adjusting the sums in~\eqref{eq:targets}, we ensure that $F(x)+F(x+e)\ne e$ for every $x$. Only a bounded number of pairs $\{x,x+e\}$ violate this condition, since $\lambda(x^{-1}+(x+e)^{-1})=e$ has at most two solutions away from $0,e$. For each such pair we swap one image with the image of another input. We exclude the original pair and at most two other inputs, one for each way the swap could introduce a new violation. We make the same exclusions in all subsequent swaps.
 
-The two sums that depend only on $C$ can be adjusted together. Suppose we swap the images at two inputs in distinct $e$-pairs with opposite values of $C$. At both inputs we prescribe $\chi(x)C(x)=\alpha$ and $C(x)C(x+e)=\beta$. The swap negates $C$ at the two inputs, so $\sum_x\chi(x)C(x)$ changes by $-4\alpha$ and $\mathcal A(C)$ by $-8\beta$. Since all the patterns in~\eqref{eq:patterns} occur, we can choose $\alpha,\beta$ independently to move both sums towards $s$. Once either error is at most eight it stays within eight, so $O(s)$ swaps suffice.
+The two sums that depend only on $C$ can be adjusted together. Suppose we swap the images at two inputs with opposite values of $C$ whose difference is not $e$. At both inputs we prescribe $\chi(x)C(x)=\alpha$ and $C(x)C(x+e)=\beta$. The swap negates $C$ at the two inputs, so $\sum_x\chi(x)C(x)$ changes by $-4\alpha$ and $\mathcal A(C)$ by $-8\beta$. Since all the patterns in~\eqref{eq:patterns} occur, we can choose $\alpha,\beta$ independently to move both sums towards $s$. Once either error is at most eight it stays within eight, so $O(s)$ swaps suffice.
 
-With $C$ fixed, we turn to the six sums involving $\tau$ in the first two lines of~\eqref{eq:targets}. The four in the first line are the Walsh transform of the sums of $\tau$ over the four classes specified by $(\chi,C)$. Similarly, the two forward correlations are the sum and difference of the contributions from the two classes specified by $C(x)C(x+e)$. It therefore suffices to arrange
+With $C$ fixed, we turn to the six sums involving $\tau$ in the first two lines of~\eqref{eq:targets}. In the first line, group the inputs by the values of $\chi(x)$ and $C(x)$. Within each group the four sums use the same $\tau(x)$, with signs $1,\chi(x),C(x),\chi(x)C(x)$. If the group with both signs positive contributes $s+O(1)$ and the other groups contribute $O(1)$ each, all four sums have the desired value. The same reasoning applies to the two sums in the second line, grouping by $C(x)C(x+e)$. Thus it suffices to arrange
 \begin{align*}
- \sum_{\chi(x)=a,\,C(x)=b}\tau(x)&\simeq s[a=b=1],\\
- \sum_{C(x)C(x+e)=c}\tau(x)\tau(x+e)&\simeq s[c=1].
+ \sum_{\chi(x)=a,\,C(x)=b}\tau(x)&=s[a=b=1]+O(1),\\
+ \sum_{C(x)C(x+e)=c}\tau(x)\tau(x+e)&=s[c=1]+O(1).
 \end{align*}
 Flipping $\tau(x)$ changes exactly one sum in each line. The changes are $-2\tau(x)$ and $-4\tau(x)\tau(x+e)$, respectively. The patterns in~\eqref{eq:patterns} let us prescribe the two affected sums and both signs independently. As before, we reduce each error in turn, always moving the other affected sum towards its target. This takes $O(s)$ flips.
 
@@ -693,9 +681,9 @@ It remains to adjust the three inverse correlations while preserving all the sum
 \[
  -2(u_j-u'_j)(v_j-v'_j).
 \]
-Any two distinct triples differ in exactly two coordinates. For a given $j$, we choose the left triples to differ at $j$ and one other coordinate, and the right triples to differ at $j$ and the remaining coordinate. The swap then changes only the $j$-th sum, by $\pm8$. Reversing the initial pairing gives the other sign. Each pattern still occurs $\gg r$ times, so we can avoid the bounded number of forbidden partners at each swap. This proves~\eqref{eq:targets}.
+Any two distinct triples differ in exactly two coordinates. For a given $j$, we choose the left triples to differ at $j$ and one other coordinate, and the right triples to differ at $j$ and the remaining coordinate. The swap then changes only the $j$-th sum, by $\pm8$. Reversing the initial pairing gives the other sign. Each pattern still occurs $r/32+O(s)$ times, so we can avoid the bounded number of forbidden partners at each swap. This proves~\eqref{eq:targets}.
 
-For either parity we can now choose the tag $a\ne0$ that shares its multiplier with zero so that $\ell(a)=\ell(t)=0$, where $t=F(0)+F(a)$. Indeed both $\chi$ and $C$ are balanced, and the number of $x$ with $\chi(x)=1$ and $C(x)=C(0)$ is $(r+C(0)\sum_x\chi(x)C(x))/4$. This exceeds one for large $r$.
+For either parity we can now choose the tag $a\ne0$ that shares its multiplier with zero so that $\ell(a)=\ell(t)=0$, where $t=F(0)+F(a)$. Indeed $\sum_x\chi(x)=\sum_x C(x)=0$, so the number of $x$ with $\chi(x)=1$ and $C(x)=C(0)$ is $(r+C(0)\sum_x\chi(x)C(x))/4$. This exceeds one for large $r$.
 
 \subsection{The mean-centered matrix in Walsh coordinates}
 
@@ -720,7 +708,7 @@ For the permutation $(v,b)\mapsto(F(v),b+g(v))$, summation over the bit forces t
  U_b(i,j)=\left(\frac1r\sum_x\tau(x)^b\psi(iF(x)+jx)\right)^2,
  \qquad i,j\in I_b,\qquad I_0=X^*,\quad I_1=X .
 \]
-We use $b=1$ only for $l=2$. Orthogonality gives row and column sums one. We extend each block by zero outside its domain. We claim that
+We use $b=1$ only for $l=2$. Orthogonality gives row and column sums one. We extend each block by zero outside its domain. To estimate the effect of the tag we subtract $1/r$ from each entry in the block. Writing $\delta=1/s=1/\sqrt r$, we claim that
 \begin{equation}\label{eq:small}
   \|\Delta_b\|_2=O(\delta),\qquad
   \Delta_b=U_b-r^{-1}\one_{I_b}\one_{I_b}^{\mathsf T}.
@@ -731,7 +719,7 @@ We first treat the initial choices of $F,g$. Scaling the output word by $\lambda
 \[
  D_b(i,j)=\sum_{x:\,F(x+i)+F(x)=j}(\tau(x)\tau(x+i))^b,\qquad i,j\in X^*.
 \]
-For these initial choices with $\lambda=1$, $D_0$ is the DDT of inversion. The derivative calculation of Lemma~\ref{lem:inv} gives the same count formula in either parity of $\log_2 r$. Only the value of $\Tr(1)$ changes. The character matrix has norm at most $\sqrt r$ and the exceptional permutation matrix has coefficient two. Thus $D_0/r$ is within $(\sqrt r+2)/r$ of averaging on $X^*$ in operator norm.
+For $\lambda=1$ the initial $D_0$ is the DDT of inversion. The derivative calculation of Lemma~\ref{lem:inv} gives the same count formula in either parity of $\log_2 r$. Only the value of $\Tr(1)$ changes. The character matrix has norm at most $\sqrt r$ and the exceptional permutation matrix has coefficient two. Thus $\|D_0-\one\one^{\mathsf T}\|_2\le\sqrt r+2$.
 
 For $b=1$ each input $x$ has weight $\tau(x)\tau(x+i)$. For $i,j\ne0$ and $x\notin\{0,i\}$ the derivative equation gives
 \[
@@ -745,22 +733,27 @@ Adding the contributions from $0,i$ gives
 \]
 Each row of either of the first two matrices is, up to sign, a Walsh character evaluated at $1/j$ for $j\ne0$. Each character occurs at most three times, since $\gamma i^2+1/i=z$ gives a cubic in $i$. Their norms are at most $\sqrt{3r}$ each. The last matrix has bounded norm. Thus $D_1/r$ has norm $O(\delta)$.
 
-For an explicit bound, put $B_b=D_b-[b=0]\one\one^{\mathsf T}$. The calculations above give $\|B_b\|_2^2\le30r$ initially. Changing $F$ or $g$ at $m$ inputs affects at most $2m$ summands in any row. Each contributes at most two to the absolute row sum of the change. Applying the same argument to the inverse permutation gives the same bound on the absolute column sums. The change has norm at most $4m$, so $\|B_b\|_2^2\le60r+32m^2$.
+It remains to check that the changes to $F$ and $g$ preserve the $O(\sqrt r)$ bounds on $D_0-\one\one^{\mathsf T}$ and $D_1$ (when present). Changing $F$ or $g$ at $m$ inputs affects at most $2m$ summands in any row. Each contributes at most two to the absolute row sum of the change. Applying the same argument to the inverse permutation gives the same bound on the absolute column sums. The change therefore has norm at most $4m=O(\sqrt r)$, since we changed only $O(\sqrt r)$ inputs.
 
 To see the effect of deleting the zero mask, let $f$ be supported on $I_b$, and set $p=Wf$. By Walsh conjugation,
 \[
  (W\Delta_b f)(j)=
  \begin{cases}
    [b=0]p(0)/r,&j=0,\\
-   r^{-1}\sum_{i\ne0}p(i)B_b(i,j),&j\ne0 .
+   r^{-1}\sum_{i\ne0}p(i)\bigl(D_b(i,j)-[b=0]\bigr),&j\ne0 .
  \end{cases}
 \]
-Indeed, the full transition matrix fixes the origin. For $b=0$, $\sum_{i\ne0}p(i)=-p(0)$ since $f(0)=0$. This accounts for the subtraction of one in $B_0$. Orthogonality now gives $\|\Delta_b\|_2^2\le (1+60r+32m^2)/r^2$. Since $m=O(s)$, this proves~\eqref{eq:small}. \qed
+Indeed, the full transition matrix fixes the origin. For $b=0$, $\sum_{i\ne0}p(i)=-p(0)$ since $f(0)=0$. This accounts for the subtraction of one from every entry of $D_0$. Since $W$ preserves lengths, the bounds just proved give
+\[
+  \|\Delta_b f\|_2=\|W\Delta_b f\|_2
+  \le \frac{1+O(\sqrt r)}{r}\|p\|_2=O(\delta)\|f\|_2,
+\]
+as claimed. \qed
 \end{proof}
 
 \subsection{An exact recurrence}\label{sec:recurrence}
 
-For any linear map $B$ write $B^*$ for its adjoint with respect to the pairings above, so $i\cdot Bx=(B^*i)\cdot x$. Choose $A=B^*$, $c=B^*k_0$ and $L=S^*$, where
+We choose $L$ to exchange one bit of the two words in Walsh coordinates. Since $\ell(e)=\Tr(e^2)=1$, each word $i$ splits as $i=\pi i+e\ell(i)$, where $\pi i=i+e\ell(i)$ lies in $\ker\ell$. For any linear map $B$ write $B^*$ for its adjoint with respect to the pairings above, so $i\cdot Bx=(B^*i)\cdot x$. Choose $A=B^*$, $c=B^*k_0$ and $L=S^*$, where
 \[
  S(i,j,b)=\bigl(\pi i+e\ell(j),\,\pi j+e\ell(i),\,b+\ell(j)\bigr).
 \]
@@ -797,13 +790,15 @@ Set $p_{0b}=q_{0b}=h_{00}=0$, write $h_b=(h_{\alpha b})_{\alpha\in X}$ and put $
 \[
   \|v\|^2=\frac1r\sum_{i,b}|v_{ib}|^2,\qquad \|x\|^2=\|p\|^2+\|q\|^2.
 \]
-For a single column the sum runs over $i$ alone. For $j=0,1$ define
+For a single column the sum runs over $i$ alone.
+
+The sums $R_{ib}$ and $R^a_{ib}$ in~\eqref{eq:walsh} use $p$ and $q$ only through their averages over each value of $\ell(z)$, with and without the sign $\psi(az)$. For $j=0,1$ put
 \[
  (P_j,Q_j,P_j^a,Q_j^a)=\frac2{lr}\sum_{\ell(z)=j,\,b}
   (p_{zb},q_{zb},\psi(az)p_{zb},\psi(az)q_{zb}),\qquad
  P_*=\tfrac12(P_0+P_1).
 \]
-With $\mathbf e_i$ the point mass at $i$, define
+The column $z=0$ requires separate treatment. In particular, the two entries at $0$ and $e$ will appear together because $\pi$ sends both indices to zero. With $\mathbf e_i$ the point mass at $i$, write
 \begin{align*}
  H_b&=h_{0b}\mathbf e_0+h_{e,b+1}\mathbf e_e,&
  \omega_b&=P_0+Q_0+\one^{\mathsf T}H_b,\\
@@ -851,13 +846,13 @@ We isolate the coordinates of~\eqref{eq:update} whose coefficients remain of con
   (P_*,h_{e1},h_{01},h_{e0},A_*,E)^{\mathsf T},&l=2.
  \end{cases}
 \]
-Define $G_0x=(\Delta_b C_bx)_b$ and $Rf(z)=f(Bz)$. Let $v=Yx$ collect the values of the following linear functionals on $x$ (which we call tests),
+Define $G_0x=(\Delta_b C_bx)_b$ and $Rf(z)=f(Bz)$. To compute $Z'$ from $Z$, we also need a few quantities from the arrays $x$. Collect them in the vector $v=Yx$ given by
 \begin{gather*}
  P_0-P_*,\quad Q_j,\quad P_j^a,\quad Q_j^a\quad(j=0,1),\\
  (G_0x)_{ib}\quad(i\in\{0,e\}\cap I_b),\qquad
  s^{-1}\chi^{\mathsf T}\Delta_b C_bx.
 \end{gather*}
-The number of tests is independent of $n$. Write $w=(Z,v)$ and use Euclidean norms for these fixed-size vectors.
+The number of entries of $v$ is independent of $n$. Write $w=(Z,v)$ and use Euclidean norms for these fixed-size vectors.
 
 \begin{lemma}\label{lem:leading}
 Let $M_*$ denote $M_{\rm even}$ or $M_{\rm odd}$ below according to the parity of $n$. There are linear maps of bounded norm, independent of $B$, such that
@@ -884,7 +879,7 @@ They satisfy $M_{\rm even}^2=0$ and $M_{\rm odd}^5=0$.
 \begin{proof}
 We first separate the terms that depend on the full arrays $x,h$ from those that depend only on $w$. In the formulas for $p'$ and $q'$ in~\eqref{eq:update}, the terms involving $u_{ib}$ give $L_0h$ and the remaining terms give $\Phi w$, before reindexing by $B$. Both arrays vanish at word zero. In the formula for $h'_b$, write $U_b$ as the sum of its averaging term and $\Delta_b$. The averaging term applied to $C_bx$ gives $P_0+Q_0$ on $I_b$. Together with the columns involving $E,H_b$, this contributes $\Gamma w$, leaving precisely $G_0x$.
 
-Each index occurs at most twice in $C_bx$, so $C_b$ has bounded norm and~\eqref{eq:small} gives $\|G_0\|=O(\delta)$. The same estimate bounds the scaled Euclidean norms of the columns $sU_bJ_e$ and $rU_b\mathbf e_i$, since $\sum J_e=0$ and $\|\mathbf e_i\|=\delta$. The tests in $Y$ are bounded as well. In fact a point evaluation of $G_0x$ costs at most $s\|G_0x\|$, and $\chi^{\mathsf T}\Delta_b$ has ordinary Euclidean norm $O(1)$ by~\eqref{eq:small}.
+Each index occurs at most twice in $C_bx$, so $C_b$ has bounded norm and~\eqref{eq:small} gives $\|G_0\|=O(\delta)$. The same estimate bounds the scaled Euclidean norms of the columns $sU_bJ_e$ and $rU_b\mathbf e_i$, since $\sum J_e=0$ and $\|\mathbf e_i\|=\delta$. The rows of $Y$ have bounded norm as well. In fact a point evaluation of $G_0x$ costs at most $s\|G_0x\|$, and $\chi^{\mathsf T}\Delta_b$ has ordinary Euclidean norm $O(1)$ by~\eqref{eq:small}.
 
 We can now read off the leading coefficients of $Z'$. The formula for $P_*'$ gives the first row of either matrix, with error $O(|v|)$. For $i,j\in\{0,e\}\cap I_b$ the first line of~\eqref{eq:targets} gives
 \[
@@ -934,31 +929,38 @@ We will choose $B$ and $k_0$ at random and bound the expected square of each ent
 \[
   \frac1r\sum_{z\in X} y(z)f(Bz),\qquad y(0)=f(0)=0 .
 \]
-Both scaled Euclidean norms are bounded, since we represent the row by its vector for the normalized inner product. Write $\bar y=r^{-1}\sum_z y(z)$, and likewise for $f$.
+Here $y$ represents the row in the scaled inner product, so $\|y\|$ and $\|f\|$ are both bounded by Lemma~\ref{lem:leading}. Write $\bar y=r^{-1}\sum_z y(z)$, and likewise for $f$.
 
-On each $p$ component, $\bar y=O(\delta)$. For $P_0-P_*$ this follows by counting. For the character tests it follows from $a\ne0,e$, since the sum of $\psi(az)$ over $\{z:\ell(z)=j\}$ vanishes for each $j$ before we exclude $z=0$. For a selected row of $G_0$, applying $C_b$ to a constant component selects one of these sets, or the whole field if $l=1$, with $0,e$ removed. The full row sum of $\Delta_b$ is $O(1/r)$. For $l=2$ we also need its sum against $\chi$, which is $O(\delta)$ by~\eqref{eq:autocorrelation}. Removing the special positions costs $O(1/r)$. For the last tests, $\chi^{\mathsf T}\Delta_b$ has bounded sum by stochasticity and bounded entries by~\eqref{eq:small}. For $l=2$ its sum against $\chi$ is bounded by the calculation of $\chi^{\mathsf T}U_b\chi$ in Lemma~\ref{lem:leading}, since centering costs at most $1/r$. The factor $1/s$ gives the required bound.
-
-For the $q$ components this argument breaks down, since the tests $Q_j$ can have constant mean. This is where we use the offset $c=B^*k_0$. On each such component the column has the form $f(i)=\psi(k_0 i)f_0(i)$ with $f_0$ independent of $k_0$. This follows from the second line of~\eqref{eq:update}, since $\Gamma$ is independent of $k_0$. For a uniform $k_0$, orthogonality gives
+Choose $k_0,b_0,b_1,b_2$ independently and uniformly in $X$, and set
 \[
- \EE_{k_0}|\bar f|^2=\frac1{r^2}\sum_i |f_0(i)|^2=\frac{\|f_0\|^2}r .
+ Bz=b_0z+b_1z^2+b_2z^4.
 \]
+This gives an $\F_2$-linear map. For any two distinct nonzero words $z,z'$, the images $Bz,Bz'$ are independent and uniform. Indeed, for fixed $b_2$, prescribing both images determines $b_0,b_1$ uniquely since $zz'^2-z'z^2=zz'(z+z')\ne0$.
 
-Independently of $k_0$, choose $b_0,b_1,b_2$ uniformly and independently in $X$ and set $Bz=b_0z+b_1z^2+b_2z^4$. This map is $\F_2$-linear. At distinct nonzero $z,z'$ the pair $(Bz,Bz')$ is uniform on $X^2$, since the determinant of the first two columns of the evaluation matrix is $zz'(z+z')\ne0$. For fixed $k_0$ the off-diagonal covariances vanish. Consequently
-\begin{align*}
+Fix $k_0$ for the moment. On expanding the square below, each pair $z\ne z'$ of nonzero words contributes a factor $|\bar f|^2$, while each diagonal term contributes $\|f\|^2$. Since $y(0)=0$, we obtain
+\[
  \EE_B\left|\frac1r\sum_z y(z)f(Bz)\right|^2
- &=|\bar y\bar f|^2+\frac{\|y\|^2}{r}\bigl(\|f\|^2-|\bar f|^2\bigr).
-\end{align*}
-Averaging over $k_0$ gives $O(1/r)$ in both cases.
+ =|\bar y\bar f|^2+\frac{\|y\|^2}{r}\bigl(\|f\|^2-|\bar f|^2\bigr).
+\]
+The second term is already $O(1/r)$. For the first term it suffices to make one of the two means small. Which one we use depends on whether the component comes from $p$ or $q$.
 
-To conclude, we need the probability that $B$ is invertible to be bounded away from zero. Let $J_0$ count the nonzero roots of $B$. Pairwise uniformity gives
+On a $p$ component we have $\bar y=O(\delta)$. To see this, apply the row of $Y$ to the array that is one on this component away from zero and zero elsewhere. For $P_0-P_*$ the two averages cancel up to the missing zero. For $P_j^a$ the sign $\psi(az)$ sums to zero over $\{z:\ell(z)=j\}$ before zero is removed, since $a\notin\{0,e\}$. The rows involving only $q$ contribute nothing.
+
+For the remaining rows, $C_b$ selects one of the sets $\{z:\ell(z)=j\}$, or the whole field if $l=1$, with $0,e$ removed. For an entry of $G_0x$ we therefore need a sum over part of a row of $\Delta_b$. The full sum is $O(1/r)$. For $l=2$ the indicator of either set is $(1\pm\chi)/2$, and the sum against $\chi$ is $O(\delta)$ by~\eqref{eq:autocorrelation}. Removing $0,e$ costs $O(1/r)$ by the bounds on the selected entries in Lemma~\ref{lem:leading}. For the final rows of $Y$, the vector $\chi^{\mathsf T}\Delta_b$ has bounded sum by the row sums of $U_b$ and bounded entries by~\eqref{eq:small}. For $l=2$ its sum against $\chi$ is also bounded by the calculation of $\chi^{\mathsf T}U_b\chi$ in Lemma~\ref{lem:leading}. The factor $1/s$ now gives the required bound.
+
+On a $q$ component, $\bar y$ can be large, for instance for $Q_j$. Here we use the offset $c=B^*k_0$ to make $\bar f$ small on average. By the second line of~\eqref{eq:update}, the column has the form $f(i)=\psi(k_0 i)f_0(i)$ with $f_0$ independent of $k_0$, since $\Gamma$ is independent of $k_0$. On squaring and averaging over $k_0$, only equal indices survive, so
 \[
- \EE J_0=(r-1)/r,\qquad \EE J_0(J_0-1)=(r-1)(r-2)/r^2 .
+ \EE_{k_0}|\bar f|^2=\frac1{r^2}\sum_i |f_0(i)|^2=\frac{\|f_0\|^2}r=O(1/r).
 \]
-A nonzero polynomial of this form has at most three nonzero roots. Thus $(J_0-1)(J_0-3)\le 3[J_0=0]$ except for the zero polynomial, which occurs with probability $r^{-3}$ and contributes at most $r^2$ before averaging. Taking expectations gives
+Thus in both cases the expected square of the contribution is $O(1/r)$.
+
+We still need $B$ to be invertible. Count the coefficient triples for which $Bz=0$ for some $z\ne0$. Summing over $z$ gives $(r-1)r^2$ triples with repetitions. To see how much this overcounts, fix two distinct nonzero roots $z,z'$. Exactly $r-1$ nonzero polynomials in our family have these roots, one for each $b_2\ne0$. Each also vanishes at $z+z'$ by linearity, and has no further nonzero root since its degree is four and it vanishes at zero. Thus there are $(r-1)^2(r-2)/6$ polynomials with three nonzero roots, since each gives six ordered pairs of roots. We counted each of these three times instead of once. Consequently
 \[
- 3\Pr[B\text{ invertible}]\ge 1+2/r^2-1/r\ge 3/4\qquad(r\ge4).
+ \Pr[B\text{ invertible}]
+ \ge 1-\frac{(r-1)r^2}{r^3}+\frac{(r-1)^2(r-2)}{3r^3}
+ \ge\frac14\qquad(r\ge4).
 \]
-The sum of squares of all component pairings has expectation $O(1/r)$. Conditioning on invertibility multiplies this bound by at most a constant. Some choice therefore makes every component $O(\delta)$, which proves the claim. \qed
+Restricting to invertible $B$ increases the expected sum of squares by at most a factor of four. There are only a bounded number of contributions, so some choice makes their sum of squares $O(1/r)$. Each is then $O(\delta)$, as required. \qed
 \end{proof}
 
 \subsection{From a block of steps to the spectral radius}
@@ -988,7 +990,7 @@ To pass from $u_i$ to the error in the original coordinates, observe that the or
 \]
 The orthogonal changes of coordinates preserve this norm. After $k$ steps we divide by $r^k$ to undo the scaling of $T^{\mathsf T}$ and multiply by at most $\sqrt{N-1}/2$ to bound statistical distance. After the first step there are $\lfloor(k-1)/d\rfloor$ full blocks and fewer than $d$ extra steps. Thus
 \[
- D_k(P_L)\le C_1r^{1+l/2-k}(C_0\delta)^{\lfloor(k-1)/d\rfloor}.
+ \varepsilon_{k+1}(P_L)\le C_1r^{1+l/2-k}(C_0\delta)^{\lfloor(k-1)/d\rfloor}.
 \]
 Since $\lfloor(k-1)/d\rfloor\ge k/d-1$ and $C_0\delta<1$ for large $r$, this proves~\eqref{eq:fast}. For fixed $n$, take $k$-th roots and use~\eqref{eq:radius}. Substituting $N=lr^2$ gives the stated bound on $\rho$. \qed
 \end{proof}
@@ -996,17 +998,17 @@ Since $\lfloor(k-1)/d\rfloor\ge k/d-1$ and $C_0\delta<1$ for large $r$, this pro
 \section{Comparison with the One-Step Minimizers}\label{sec:compare}
 
 \begin{corollary}\label{cor:compare}
-For all sufficiently large $n$, some $P$ with $\sigma(P)=1$ satisfies the following inequalities for each $a\ne0$.
+Write $M_Q$ for the transition matrix of $Q$. For all sufficiently large $n$, some $P$ with $\sigma(P)=1$ satisfies the following inequalities for each $a\ne0$.
 \begin{enumerate}
-\item For odd $n$, $D_k(P)<D_{k,a}(Q)$ for every $Q$ satisfying $\st$ and every $k\ge46$.
-\item For even $n$, $D_k(P)<D_{k,a}(Q)$ for every power permutation $Q$ minimizing spectral uniformity among power permutations and every $k\ge25$.
+\item For odd $n$, $\varepsilon_{k+1}(P)<\TV(\delta_a M_Q^k,u)$ for every $Q$ satisfying $\st$ and every $k\ge46$.
+\item For even $n$, $\varepsilon_{k+1}(P)<\TV(\delta_a M_Q^k,u)$ for every power permutation $Q$ minimizing spectral uniformity among power permutations and every $k\ge25$.
 \end{enumerate}
 \end{corollary}
 
 \begin{proof}
 Choose $P$ from Theorem~\ref{thm:fast}. Dividing~\eqref{eq:fast} by the corresponding lower bounds of Proposition~\ref{prop:slow} gives
 \[
- \frac{D_k(P)}{D_{k,a}(Q)}\le
+ \frac{\varepsilon_{k+1}(P)}{\TV(\delta_a M_Q^k,u)}\le
  \begin{cases}
   C' r^{5/2}(C'r^{-1/18})^k,& n\text{ odd},\\
   C' r^2(C'r^{-1/12})^k,& n\text{ even}.
