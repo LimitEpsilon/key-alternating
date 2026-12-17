@@ -365,50 +365,48 @@ In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N
 
 When $n$ is odd, $N\equiv2\pmod3$, so the same count is consistent with equality. Carlet gives a related obstruction~\cite[Cor.~3.4]{Car18}.
 
-\subsection{A signed form of the centered matrix}\label{sec:stare}
+\subsection{Support and multiplicities of the DDT}\label{sec:stare}
 
-We now ask how close we can come to the bound in even dimension. On mean-zero vectors we can replace $NT$ by the integer matrix $D-J$. Indeed, $N\Pi=J+\Pi$, so
+How close can we come to the bound in even dimension? Recall that for each $a\ne0$, the inputs $z$ and $z+a$ give the same output difference. For each $b\in S_a$, we count the first such pair separately from any additional pairs. This gives the decomposition
 \[
-  D-J=NT+\Pi.
+  \boxed{D=J+H+2R},\quad
+  H(a,b)=2[b\in S_a]-1,\quad
+  R(a,b)=\max\{D(a,b)/2-1,0\}.
 \]
-The extra $\Pi$ acts only on constants. For an APN permutation the left-hand side is a sign matrix.
+Thus the signs of $H$ tell us which output differences are possible, and $R$ counts the additional pairs. Since $vJ=v\Pi=0$ for $v\in\one^\perp$, we have
+\[
+  NvT=vD=vH+2vR.
+\]
 
-\begin{proposition}[Signed form]\label{prop:sign}
-  Let $P$ be APN and put $H=D-J$. Then $H$ has entries $\pm1$ and row and column sums one. The permutation $P$ satisfies $\st$ if and only if
-  \[
-    HH^{\mathsf T}=NI-J.
-  \]
-\end{proposition}
+The permutation $P$ is APN precisely when $R=0$. In this case $H=D-J$, so the row and column sums of $D$ give $HH^{\mathsf T}=DD^{\mathsf T}-(N+1)J$. By Theorem~\ref{thm:opt}(ii), condition $\st$ therefore amounts to
+\[
+  HH^{\mathsf T}=NI-J\qquad\text{and}\qquad R=0.
+\]
+In even dimension we cannot have both. Can we retain the same orthogonality on $\one^\perp$ while distributing the additional pairs uniformly?
 
-\begin{proof}
-  The assertions about the entries and sums follow from the APN property and the row and column sums of $D$. Since $T\Pi=\Pi T=0$, we have
-  \[
-    HH^{\mathsf T}=N^2TT^{\mathsf T}+\Pi.
-  \]
-  Now $NI-J=N(I-\Pi)+\Pi$, so the claimed equivalence follows from Theorem~\ref{thm:opt}(ii). \qed
-\end{proof}
-
-This suggests a way to relax $\st$. What if we could recover such a sign matrix by subtracting two from just one entry in each row of $D$? If the selected entries also lie in distinct columns, the correction is twice a permutation matrix. Its contribution to the spectral uniformity is then at most two.
+Suppose each row and each column of $R$ sums to $t$. Then each row and each column of $H$ sums to $1-2t$. Since $HH^{\mathsf T}=NI-J$ fixes $\one$, we must have $(1-2t)^2=1$. The case $t=0$ gives $\st$, which we have ruled out. This leaves $t=1$. As the entries of $R$ are nonnegative integers, $R$ must be a permutation matrix.
 
 \begin{definition}[Condition $\ste$]
-  A permutation $P$ satisfies condition $\ste$ if there is a permutation $\pi$ of $G^*$ such that, writing $R(a,b)=[b=\pi(a)]$ and $H=D-J-2R$, we have
+  A permutation $P$ satisfies condition $\ste$ if
   \[
-    D(a,\pi(a))=4\quad(a\ne0),\qquad HH^{\mathsf T}=NI-J.
+    HH^{\mathsf T}=NI-J\qquad\text{and}\qquad R\text{ is a permutation matrix}.
   \]
 \end{definition}
 
-Each row of $H$ has $N-1$ odd entries whose squares sum to $N-1$, so each entry is $\pm1$. Thus each row of $D$ has exactly one four and all its other entries are zero or two. On $\one^\perp$ the identity $NT=H+2R-\Pi$ gives
+Thus each row and each column of $D$ contains a single four, and all other entries are zero or two. On $\one^\perp$, $H$ multiplies lengths by $\sqrt N$ and $R$ preserves them. Hence
 \begin{equation}\label{eq:evenupper}
-  N\|vT\|_2\le\|vH\|_2+2\|vR\|_2=(\sqrt N+2)\|v\|_2.
+  N\|vT\|_2=\|vH+2vR\|_2\le\|vH\|_2+2\|vR\|_2=(\sqrt N+2)\|v\|_2.
 \end{equation}
-In particular, every permutation satisfying $\ste$ has spectral uniformity at most $\sqrt N+2$. For inversion the required correction has a simple origin. The two inputs $0,a$ always give the same output difference $a^{-1}$. Write $\Tr(w)=w+w^2+\dots+w^{2^{n-1}}$ for the absolute trace from $\F_N$ to $\F_2$.
+In particular, every permutation satisfying $\ste$ has spectral uniformity at most $\sqrt N+2$.
+
+For inversion, the additional pair in row $a$ comes from the inputs $0,a$, which both give output difference $a^{-1}$. Write $\Tr(w)=w+w^2+\dots+w^{2^{n-1}}$ for the absolute trace from $\F_N$ to $\F_2$.
 
 \begin{lemma}[The inverse map satisfies $\ste$]\label{lem:inv}
-  Let $n$ be even and let $P(x)=x^{-1}$ on $\F_N$, with $0\mapsto0$. For $a,b\ne0$,
+  Let $n$ be even and let $P(x)=x^{-1}$ on $\F_N$, with $0\mapsto0$. For $a,b\ne0$, the decomposition $D=J+H+2R$ is given by
   \[
-    D(a,b)=1+(-1)^{\Tr((ab)^{-1})}+2[ab=1],\qquad\text{i.e.}\qquad NM=J+C+2R,
+    H(a,b)=(-1)^{\Tr((ab)^{-1})},\qquad R(a,b)=[ab=1].
   \]
-  with $C(a,b)=(-1)^{\Tr((ab)^{-1})}$ and $R(a,b)=[ab=1]$. Moreover $CC^{\mathsf T}=NI-J$, so $P$ satisfies $\ste$ with $\pi(a)=a^{-1}$ and $H=C$.
+  Moreover $HH^{\mathsf T}=NI-J$, so $P$ satisfies $\ste$.
 \end{lemma}
 
 \begin{proof}
@@ -418,11 +416,11 @@ In particular, every permutation satisfying $\ste$ has spectral uniformity at mo
     \iff z^2+az+\frac ab=0
     \iff t^2+t+\frac1{ab}=0,
   \end{align*}
-  which has two solutions if $\Tr\bigl((ab)^{-1}\bigr)=0$ and none otherwise. These solutions avoid $t\in\{0,1\}$. This gives the formula for $D$. By orthogonality of additive characters,
-  \begin{align*}
-    (CC^{\mathsf T})(a,a')=\sum_{w\in\F_N^*}(-1)^{\Tr(w(a^{-1}+a'^{-1}))}=N[a=a']-1,
-  \end{align*}
-  so $CC^{\mathsf T}=NI-J$. Since $\Tr(1)=0$ in even dimension, $D(a,a^{-1})=1+1+2=4$, and $H=D-J-2R=C$. \qed
+  which has two solutions if $\Tr\bigl((ab)^{-1}\bigr)=0$ and none otherwise. These solutions avoid $t\in\{0,1\}$. Since $n$ is even, $\Tr(1)=0$, so we already have two solutions when $b=a^{-1}$. Thus $0,a$ give an additional pair in precisely this column, proving the formulas for $H$ and $R$. Finally, by orthogonality of additive characters,
+  \[
+    (HH^{\mathsf T})(a,a')=\sum_{w\in\F_N^*}(-1)^{\Tr(w(a^{-1}+a'^{-1}))}=N[a=a']-1.
+  \]
+  This gives $HH^{\mathsf T}=NI-J$. \qed
 \end{proof}
 
 \subsection{Inversion is optimal among power permutations}\label{sec:powers}
