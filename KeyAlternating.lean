@@ -111,6 +111,7 @@ import KeyAlternating.InverseNorm
 import KeyAlternating.EditSpace
 import KeyAlternating.NearInvolution
 import KeyAlternating.Minimizers
+import KeyAlternating.ErrorRatio
 import KeyAlternating.Relabel
 import KeyAlternating.RepeatedTV
 import KeyAlternating.GeometricReversal

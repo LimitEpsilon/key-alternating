@@ -13,40 +13,36 @@ outputs are within statistical distance `ε` of the outputs of a uniform random 
 The method is the difference chain. The difference of two blocks changes from one round to the
 next as a Markov chain. Its kernel is the difference table of `P`, divided by `N = |G|`.
 
-## Compact permutations and finite rounds
+## Limits of the spectral bound
 
-The [three-page proof](docs/three-pages.pdf) gives the construction, the bound for every
-round count and the examples showing why fewer rounds fail. The
-[full paper](docs/main.pdf) gives a second proof using Walsh coordinates.
-Write $N=2^n$ for the number of blocks. The error is the maximum statistical distance
-over distinct input pairs from the output of a uniform random permutation.
+The [full paper](docs/main.pdf) and [three-page proof](docs/three-pages.pdf) follow
+the differences directly. At every sufficiently large width the construction has
+one-step norm $\sigma(P)=1$, so the spectral bound gives no decay. Yet the
+worst-pair error of $P$ divided by that of $Q$ tends to zero exponentially in
+the number of rounds for each competitor below. Here $N=2^n$.
 
-| Width | First round with vanishing error | Error at that round | Error one round earlier |
-|---|---:|---:|---:|
-| Even | 3 | $O(N^{-1/12})$ | At least $1-(\sqrt N-1)/(N-1)$ |
-| Odd | 4 | $O(N^{-1/3})$ | At least $1-N/(4(N-1))$ |
+| Width | Competitor $Q$ | Rate of $Q$ | Upper bound on the rate of $P$ |
+|---|---|---:|---:|
+| Odd | Any minimizer of spectral uniformity | $N^{-1/2}$ | $O(N^{-1/2-1/36})$ |
+| Even | Any minimizer among power permutations | $(\sqrt N+2)/N$ | $O(N^{-1/2-1/24})$ |
 
-These estimates hold for all sufficiently large widths, with the same public
-permutation at every round count. The thresholds are asymptotic. They do not
-certify a particular practical width.
+The [error ratio](KeyAlternating/ErrorRatio.lean) has limiting root
+$\rho(P)/\rho(Q)$. The comparison with all minimizers in even dimension remains open.
 
-The two words are a data word and a tag. An odd width also needs a bit. The tag
-uses inversion and the bit uses eight signed cutoffs. One further cutoff for the tag
-avoids the external character sum theorem. Either version uses $O(n)$ stored bits.
-Evaluation and inversion take polynomial time. Searching for parameters can take
-exponential time.
+## Further results in Lean
+
+The formal proof uses a different recurrence in character coordinates. It also
+verifies a compact version of the construction and stronger finite-round results.
+The two words are a data word and a tag. In odd dimension the extra bit uses eight
+signed cutoffs. One more cutoff for the tag gives an elementary alternative to the
+Kloosterman sum theorem.
 
 | Lean entry point | Result |
 |---|---|
-| [`CompactWidths.eventually_both`](KeyAlternating/Compact/Widths.lean) | Unconditional choice of coefficients and cutoffs for both parities, with one constant for the decay and all-step bounds |
-| [`CompactWidths.finite_rounds`](KeyAlternating/Compact/FiniteRounds.lean) | Full-round pair error bounds and matching round counts |
-| [`CompactMultiplier.odd_worst_two`](KeyAlternating/Compact/Obstruction.lean) | The odd-width three-round obstruction, for any final linear map |
-| [`switch_local` and `bit_local`](KeyAlternating/Compact/LocalEvaluation.lean) | Evaluation using a six-word orbit and the eight fixed bit tests |
-| [`even_of_kloosterman`](KeyAlternating/Compact/FastEven.lean) and [`odd_of_kloosterman`](KeyAlternating/Compact/FastOdd.lean) | The shorter version conditional on [one Kloosterman value](KeyAlternating/Compact/Kloosterman.lean) |
-
-The formalization proves the needed trace congruence and uses a separate elementary
-argument for unconditional existence. The time and bit complexity estimates are in
-the paper. The proofs below also remain available for the earlier construction.
+| [Compact permutations](KeyAlternating/Compact/Widths.lean) | Coefficients and cutoffs for both parities with one constant for the rate and all-step bounds |
+| [Finite rounds](KeyAlternating/Compact/FiniteRounds.lean) | Full-round pair error bounds and matching round counts |
+| [Local evaluation](KeyAlternating/Compact/LocalEvaluation.lean) | The tag and bit rules use a bounded number of tests on field words |
+| [Even](KeyAlternating/Compact/FastEven.lean) and [odd](KeyAlternating/Compact/FastOdd.lean) scaled inversion | The unchanged inversion rule needs [one Kloosterman value](KeyAlternating/Compact/Kloosterman.lean) |
 
 ## The fast mixing theorem
 
