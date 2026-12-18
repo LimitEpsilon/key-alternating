@@ -70,11 +70,19 @@ Taking the maximum over all pairs of distinct inputs, we define the distance fro
 where $U_{\rm pair}$ is the uniform distribution on the ${|G|}({|G|}-1)$ ordered pairs of distinct blocks.
 Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r}(P)\le\varepsilon$.
 
-For distinct inputs $x,x'$, let $\Delta_i=F^i(x)+F^i(x')$ be their difference after $i$ rounds, with $F^0$ the identity. The differences form a Markov chain on $G^*=G\setminus\{0\}$ with transition matrix $M=D/|G|$~\cite{LMM91}, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
+To analyze $\varepsilon_{r+1}(P)$, it suffices to ask how close the difference after $r$ rounds is to uniform on $G^*=G\setminus\{0\}$.
+Indeed, apply $P^{-1}$ to both outputs and record the first block and the difference.
+This bijection preserves statistical distance and sends $U_{\rm pair}$ to $U_G\times U_{G^*}$.
+For the cipher, XORing the same fresh key into both blocks leaves their difference unchanged and makes the first block uniform and independent of it.
+Thus the first coordinate cancels in the sum defining statistical distance~\cite[Lemma~2.7]{LTV21}, \cite[Lemma~4]{BLS26}.
+
+It remains to track the difference $\Delta_i=F^i(x)+F^i(x')$ for distinct inputs $x,x'$, with $F^0$ the identity.
+Conditional on the first $i$ keys, $Y_i=F^i(x)+K_{i+1}$ is uniform on $G$.
+The two inputs to $P$ are $Y_i$ and $Y_i+\Delta_i$ (Fig.~\ref{fig:rounds}), so the law of $\Delta_{i+1}$ depends on the past only through $\Delta_i$.
+Thus the differences form a Markov chain on $G^*$ with transition matrix $M=D/|G|$~\cite{LMM91}, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
 \[
   D(d,d'):=|\{z\in G\mid P(z)+P(z+d)=d'\}|,\qquad d,d'\in G^*.
 \]
-Conditional on the first $i$ keys, the fresh key $K_{i+1}$ makes $Y_i=F^i(x)+K_{i+1}$ uniform on $G$. The two inputs to $P$ are $Y_i$ and $Y_i+\Delta_i$ (Fig.~\ref{fig:rounds}), so the conditional probability of $\Delta_{i+1}=d'$ is $M(\Delta_i,d')$.
 
 \begin{figure}[!htb]
   \centering
@@ -108,8 +116,6 @@ Conditional on the first $i$ keys, the fresh key $K_{i+1}$ makes $Y_i=F^i(x)+K_{
   \end{tikzpicture}
   \caption{Two rounds with shared keys. The middle row gives the transitions of the difference between the two blocks.}\label{fig:rounds}
 \end{figure}
-
-After $r+1$ rounds, applying $P^{-1}$ to both outputs and recording the first block and the difference gives $(Y_r,\Delta_r)$. This bijection sends a uniform pair of distinct blocks to independent uniform elements of $G$ and $G^*$. In both cases the first coordinate is uniform and independent of the second, so it cancels in the sum defining statistical distance~\cite[Lemma~2.7]{LTV21}, \cite[Lemma~4]{BLS26}.
 
 Let $\delta_d$ denote the point mass at $d$, $\one$ the all-ones column on $G^*$, $u=\one^{\mathsf T}/|G^*|$ the uniform row and $\Pi=\one u$. For $\Delta_0=d$, the law of $\Delta_r$ is $\delta_dM^r$. Hence
 \begin{equation}\label{eq:rowdistance}
