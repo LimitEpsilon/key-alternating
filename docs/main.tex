@@ -26,9 +26,10 @@
 \begin{abstract}
   We study key-alternating ciphers on $G=\F_2^n$ for $n\ge2$ and their statistical indistinguishability from a random permutation for each pair of inputs.
   The cipher proceeds in rounds, where each round independently samples a uniform key and XORs it with the input, followed by a \emph{fixed} public permutation $P$.
-  More concretely, we bound the \emph{statistical distance} $\TV$ between the two distributions on $G\times G$ by analyzing the \emph{spectral uniformity} $|G|\sigma(P)$ as in \cite{BLS26}.
+  More concretely, we bound the \emph{statistical distance} $\TV$ between the two distributions on $G\times G$ by analyzing the \emph{spectral uniformity} of $P$ as in \cite{BLS26}.
   Such an analysis is possible since the problem reduces to analysis of the Markov chain on \emph{nonzero differences} of the inputs for each round in $G^*=G\setminus\{0\}$.
-  The transition matrix is the difference distribution table (DDT) of $P$ restricted to nonzero differences and divided by $|G|$. We write $\sigma(P)$ for its second-largest singular value (the largest being 1).
+  The transition matrix is the difference distribution table (DDT) of $P$ restricted to nonzero differences and divided by $|G|$.
+  We write $\sigma(P)$ for its second-largest singular value (the largest being 1); the spectral uniformity is simply $|G|\sigma(P)$.
 
   We prove that $\sigma(P)\ge |G|^{-1/2}$ for every permutation, with equality exactly under an integer condition $\st$ on the DDT.
   When $n$ is odd, this bound is attained, and we prove that the permutations satisfying $\st$ \emph{strictly contain} the crooked permutations: there are non-crooked permutations that satisfy $\st$.
@@ -180,7 +181,7 @@ The sum of row $a$ of $D$ therefore does not miss any $z\in G$ and adds up to $N
 Each column $b$ also sums to $N$ since it counts each $z\in G$ once: for fixed $z$ and $b\ne0$, the equation $D_aP(z)=b$ has the unique solution $a=P^{-1}(P(z)+b)+z\ne0$.
 
 Thus $M=D/N$ is doubly stochastic.
-It fixes $\langle\one\rangle$ and preserves their orthogonal complement $\one^\perp$.
+It fixes vectors in $\langle\one\rangle$ and preserves their orthogonal complement $\one^\perp$.
 With $J=\one\one^{\mathsf T}$, the matrix $\Pi=J/(N-1)$ is the orthogonal projection onto $\langle\one\rangle$.
 Consequently $T=M-\Pi$ vanishes on $\langle\one\rangle$ and agrees with $M$ on $\one^\perp$.
 Since $uM=u$ and $\delta_a-u$ is centered (i.e. in $\one^\perp$),
@@ -225,7 +226,7 @@ To minimize $\sigma(P)=\|T\|_2$, we recall that
 \]
 where $\sigma_i$ are the singular values of $T$ and $\sigma_{N-1}=0$ corresponds to the singular vector $\one$.
 Equality holds when all singular values on $\one^\perp$ are equal.
-Thus we aim to simultaneously minimize $\tr(TT^{\mathsf T})$, or the sum of the squared row lengths of $T$, while attaining equality of the singular values.
+Thus we aim to simultaneously minimize $\tr(TT^{\mathsf T})$, or the sum of the squared row lengths of $T$, while attaining equality among the singular values.
 
 \subsection{Equality in the norm bound}
 
