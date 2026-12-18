@@ -487,12 +487,13 @@ However, the exact exponential rate is the spectral radius $\rho(P)$ of $T$ by G
   \lim_{r\to\infty}{(2\varepsilon_{r+1}(P))^{1/r}}=\lim_{r\to\infty}{\|T^r\|_\infty^{1/r}}=\max\{|\lambda|\mid\lambda\text{ an eigenvalue of }T\}=:\rho(P).
 \]
 
-Let $Q$ be the permutation that minimizes spectral uniformity among all permutations when $n$ is odd or among power permutations when $n$ is even.
+Let $Q$ be a permutation that minimizes spectral uniformity among all permutations when $n$ is odd or among power permutations when $n$ is even.
 Write $T_Q$ for its centered transition matrix.
 In both cases $\rho(Q)=\sigma(Q)\ge N^{-1/2}$.
-In odd dimension $\st$ makes $T_Q$ a scaled isometry on $\one^\perp$.
-For a minimizing power permutation in even dimension, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} gives $T_Qf=\sigma(Q)f$ for the centered subfield indicator $f$.
+In odd dimension it follows from $\st$ making $T_Q$ a scaled isometry on $\one^\perp$.
+For even dimensions, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} implies $T_Qf=\sigma(Q)f$ for the centered subfield indicator $f$.
 
+In this section, we present a general construction for $P$ in both even and odd powers that has the worst $\sigma(P)$ of $1$ yet is strictly better than $1/\sqrt{N}$ for $\rho(P)$.
 \begin{theorem}\label{thm:fast}
 For every sufficiently large $n$ there is a permutation $P$ on $N=2^n$ blocks satisfying
 \[
@@ -502,19 +503,24 @@ For every sufficiently large $n$ there is a permutation $P$ on $N=2^n$ blocks sa
 If $\rho(Q)\ge N^{-1/2}$, then $\varepsilon_{r+1}(P)<\varepsilon_{r+1}(Q)$ for every $r\ge25$ in even dimension and every $r\ge46$ in odd dimension.
 \end{theorem}
 
-The error ratio has limiting $r$th root $\rho(P)/\rho(Q)=O(N^{-\eta})$. To see when $P$ beats $Q$, we bound $T^r$. Recall that $r$ steps correspond to $r+1$ rounds.
-
-In even dimension $P$ beats every minimizing power permutation, including inversion, from round~26 on for every pair of distinct inputs. Indeed, for $Q(x)=x^d$, scaling the input difference by $\lambda\ne0$ scales the next difference in law by $\lambda^d$. Iterating gives the same distance from uniform for every nonzero initial difference.
+That is, the minimal spectral radius is not achievable by minimizing the spectral norm.
 
 \subsection{The form of the permutation}\label{sec:fast}
 
-To obtain $\|T\|_2=1$, we make the output difference reveal whether the inputs agree in one word. To make $T^r$ decay quickly, we move this information to a different word, where the next step can average it away.
+To obtain $\|T\|_2=1$, we choose a subspace (an ``input word'') that gets preserved in norm (shifted to an ``output word'') for the first step.
+To make $T^r$ decay quickly, we average away that output word rapidly in subsequent steps.
 
-Put $h=2^{\lfloor n/2\rfloor}$ and $X=\F_h$. Write a block as $(x,v,b)$, with data word $x$ and tag $v$ in $X$. In odd dimension we have an extra bit $b\in I=\F_2$. In even dimension put $I=\{0\}$ and omit all terms specific to the bit. We identify $G$ with $X\times X\times I$ by a binary linear bijection. Our permutation has the form
+Let $h=2^{\lfloor n/2\rfloor}$ and $X=\F_h$.
+Write a block as $(x,v,b)$, with data word $x$ and tag $v$ in $X$.
+We identify $G$ with $X\times X\times I$ by a binary linear bijection, where $I$ corresponds to the extra bit $b\in\F_2$ when $n$ is odd and is $\{0\}$ when $n$ is even.
+Our permutation has the form $P=L\circ\Phi$:
 \[
  \boxed{(x,v,b)\ \xrightarrow{\ \Phi\ }\ \bigl(\theta(v),A_v(x),b+g(v)\bigr)\ \xrightarrow{\ L\ }\ P(x,v,b)}.
 \]
-Thus $P=L\circ\Phi$. Here $\theta$ and each $A_v$ are permutations of $X$, $g:X\to I$ and $L$ is an invertible binary linear map. The map $\Phi$ moves the tag into the data word and uses the data to form the next tag. We can invert it by recovering $v$ first. The last map $L$ will exchange one bit between the two words.
+Here $\theta$ and each $A_v$ are permutations of $X$, $g:X\to I$ and $L$ is an invertible binary linear map.
+The map $\Phi$ moves the tag into the data word and uses the data to form the next tag.
+We can invert it by recovering $v$ first: the structure is so that a random $v$ would randomize the other regions as well.
+The last map $L$ exchanges one bit between the data and tag.
 
 \paragraph{The one-step norm is already one.}
 Since $L$ is linear and invertible, we can undo it on differences. Before $L$ the first word difference vanishes exactly when the input tags agree. Put
@@ -525,19 +531,25 @@ Since $L$ is linear and invertible, we can undo it on differences. Before $L$ th
 Then $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$. Both sets have size $h|I|-1$, so $T$ maps one centered indicator to another of the same nonzero norm. Hence $\sigma(P)=1$ for every choice of the components.
 
 \paragraph{What remains to prove.}
-Since $N=h^2$ or $2h^2$, the rate to beat is of order $1/h$. Put $s=\sqrt h$. We will show that after the first step, each group of $d$ steps of $hT$ contracts by a factor $O(1/s)$ in a norm specified in Section~\ref{sec:contract}, where $d=6$ for even $n$ and $d=9$ for odd $n$. This gives a rate $O(1/(hs^{1/d}))$ for $T$, hence the exponent $\eta=1/(4d)$ in Theorem~\ref{thm:fast}. To get the round counts we will also bound the cost of passing to and from this norm.
+Since $N=h^2$ or $2h^2$, the rate to beat is of order $1/h$.
+Put $s=\sqrt h$.
+We will show that after the first step, each group of $d$ steps of $hT$ contracts by a factor $O(1/s)$ in a norm specified in Section~\ref{sec:contract}, where $d=6$ for even $n$ and $d=9$ for odd $n$. This gives a rate $O(1/(hs^{1/d}))$ for $T$, hence the exponent $\eta=1/(4d)$ in Theorem~\ref{thm:fast}.
+To get the round counts we will also bound the cost of passing to and from this norm.
 
-The bound on $T^r$ places three requirements on $P$.
+To calculate the number of rounds it takes to eventually dominate in $\varepsilon_{r+1}$, we need to establish a sharp bound on $T^r$ by imposing three requirements.
 \begin{enumerate}
  \item \emph{Average over the data.} We choose $A_v$ so the second word difference before $L$ is uniform for all but two tag differences (Section~\ref{sec:action}).
  \item \emph{Cancel what survives averaging.} Exchanging one bit lets us describe the leading terms by two numbers in even dimension and six in odd dimension. Section~\ref{sec:exchange} specifies what $\theta,g$ must do to make these terms cancel.
  \item \emph{Control the two exceptions.} Section~\ref{sec:contract} shows how small their contribution must be for the cancellation to give the desired bound on $T^r$.
 \end{enumerate}
-For any tag and bit maps meeting these requirements, Section~\ref{sec:datachoice} completes the choice of $A_v$. Sections~\ref{sec:signs}--\ref{sec:oddchoice} construct the required maps.
+For any tag and bit maps meeting these requirements, Section~\ref{sec:datachoice} completes the choice of $A_v$.
+Sections~\ref{sec:signs}--\ref{sec:oddchoice} construct the remaining components.
 
 \subsection{Averaging over the data word}\label{sec:action}
 
-Write $(w,i,b)$ for an input difference. Extend a centered column $f$ on $G^*$ by zero at the origin and put $f'=hTf=hMf$. Thus $f'(w,i,b)/h$ is the average of $f$ over the next difference. We keep $L$ arbitrary for now.
+Write $(w,i,b)$ for an input difference.
+Extend a centered column $f$ on $G^*$ by zero at the origin and put $f'=hTf=hMf$.
+Thus $f'(w,i,b)/h$ is the average of $f$ over the next difference.
 
 For a difference $(j,z,\beta)$ before $L$, write
 \[
