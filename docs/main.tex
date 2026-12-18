@@ -604,24 +604,24 @@ Suppose that $k$ is uniform in $x$ for every $v$.
 Averaging over $x$ and then over $v$ gives
 \begin{equation}\label{eq:ideal}
  f'(w,i,b)=h(K\bar f)(i,b),\qquad
- f_{j,\beta}(k)=f(L(j,k,\beta)),\quad
- \bar f(j,\beta)=\EE_k f_{j,\beta}(k).
+ \bar f(j,\beta)=\EE_k\, f(L(j,k,\beta)).
 \end{equation}
-This identity is the reason for the form of $\Phi$, and we read two things from it.
+Equation~\eqref{eq:ideal} highlights why $\Phi$ is of the current form:
 \begin{itemize}
  \item \emph{A step writes only on the tag.} The dependence on $w$ disappears, so $f'$ is a function of the tag difference $(i,b)$ alone.
  \item \emph{A step reads only averages over the tag.} It uses $f$ only through $\bar f$. If $L$ were the identity, $k$ would be the tag difference of the output.
 \end{itemize}
-Thus with $L$ the identity, the second step would average a function of the tag difference over all tag differences. In even dimension the result is the mean of a centered function, so two steps would give zero, apart from the effects listed below.
-This is how a matrix of norm one can have a spectral radius far below $N^{-1/2}$: it is far from normal, and to leading order it is nilpotent.
+Thus with $L$ the identity, the second step would average a function of the tag difference over all tag differences.
+In even dimension the result is the mean of a centered function, so two steps would give zero, apart from the effects listed below.
+This is how a matrix of spectral norm one can have a spectral radius far below $N^{-1/2}$: it is far from normal, and to leading order it is nilpotent.
 
-\paragraph{What spoils this picture.}
+\paragraph{Discrepancies from the ideal picture.}
 Four effects prevent $T^2$ from vanishing. Each is assigned to one component of $P$.
 \begin{enumerate}
- \item \emph{Exceptional tag differences.} The uniformity of $k$ must fail at $i=0$, where both inputs use the same $A_v$ and $k\ne0$ for $w\ne0$. With our data maps it fails at exactly one more tag difference $a$. There $f'$ still depends on $w$, through individual values of $f$ at points determined by the $A_v$. We record this dependence in two lists $p,q$.
+ \item \emph{Exceptional tag differences.} The uniformity of $k$ must fail at $i=0$, where both inputs use the same $A_v$ and $k\ne0$ for $w\ne0$. With our data maps it fails at exactly one more tag difference $a$. There $f'$ still depends on $w$, through individual values of $f$ at points determined by the $A_v$. We record this dependence in two functions $p,q$ of $w$, the \emph{deviations} of $f'$ from its average over $w$ at these two tag differences.
  \item \emph{The missing difference.} The origin is not a difference, so the average $\bar f(0,0)$ omits one term. With $L$ the identity this leaves a multiple of the mean of $f$ over $D_{\rm in}$, which $hT$ returns with the opposite sign at every step. Then $T$ would have an eigenvalue near $-1/h$ and $P$ would not beat $Q$. The term lives on the same set $D_{\rm in}$ that gives $\sigma(P)=1$. We let $L$ exchange one bit between the data word and the tag. A step then reads the average over half of the tags, which retains one more linear functional of $f$, the difference of the two half averages. For a suitable $\theta$ this functional and the mean over $D_{\rm in}$ cancel each other within two steps.
  \item \emph{The extra bit.} In odd dimension the data maps do not average the bit difference. If $g$ were constant then $\beta=b$ would be preserved. The difference $(0,0,1)$ is moved without any averaging, so $L$ must not fix it. Hence $g$ depends on the tag, $L$ adds $\beta$ to the new tag bit, and four more functionals of $f$ survive a step: its value at $(0,0,1)$, the value that will move there next, and two more signed averages that involve the bit.
- \item \emph{The remainder.} Whatever these functionals do not capture returns only through the lists, and passes through $K$ on the way. We need $K$ to contract centered functions by $O(1/s)$. By Theorem~\ref{thm:opt} applied to $\theta$ this is the best possible order, and inversion attains it, as in Lemma~\ref{lem:inv}.
+ \item \emph{The remainder.} Whatever these functionals do not capture returns only through the deviations, and passes through $K$ on the way. We need $K$ to contract centered functions by $O(1/s)$. By Theorem~\ref{thm:opt} applied to $\theta$ this is the best possible order, and inversion attains it, as in Lemma~\ref{lem:inv}.
 \end{enumerate}
 
 \paragraph{Requirements on the components.}
@@ -634,14 +634,15 @@ Component & Role & Requirement & Proof\\
 multipliers $\mu_v$ & average the new tag & $k$ uniform for $i\ne0,a$ & \S\ref{sec:action}\\
 exchange $L$ & pair the missing difference & none, $L$ is explicit & \S\ref{sec:exchange}\\
 tag maps $\theta,g$ & damp, make $\mathcal B$ nilpotent & Lemma~\ref{lem:tag} & \S\ref{sec:signs}, \S\ref{sec:oddchoice}\\
-$A,c$ in $A_v$ & keep lists off $\mathbf u$ & two-step estimate & \S\ref{sec:datachoice}\\
+$A,c$ in $A_v$ & keep $p,q$ off $\mathbf u$ & two-step estimate & \S\ref{sec:datachoice}\\
 \bottomrule
 \end{tabular}
 \end{center}
 The remaining sections follow this division.
 \begin{itemize}
  \item Section~\ref{sec:recurrence} turns one step into an exact recurrence on a small state. It chooses the multipliers (Section~\ref{sec:action}), defines $L$ and computes $\bar f$ on this state (Section~\ref{sec:exchange}), and reads off what the tag maps must satisfy, which is Lemma~\ref{lem:tag} (Section~\ref{sec:tagreq}).
- \item Section~\ref{sec:contract} proves Theorem~\ref{thm:fast} from Lemma~\ref{lem:tag}. Along the way it finds what the lists must satisfy, the two-step estimate.
+ \item Section~\ref{sec:contract} proves Theorem~\ref{thm:fast} from Lemma~\ref{lem:tag}.
+   Along the way it finds what the deviations must satisfy, what we call the two-step estimate.
  \item Section~\ref{sec:components} constructs the components that are still open. It completes the data maps to meet the two-step estimate (Section~\ref{sec:datachoice}) and constructs the tag maps of Lemma~\ref{lem:tag} (Sections~\ref{sec:signs}--\ref{sec:oddchoice}).
 \end{itemize}
 
@@ -672,30 +673,40 @@ It is uniform for $i\notin\{0,a\}$ for every choice of $A,c$, so~\eqref{eq:ideal
 \paragraph{The two exceptions.}
 Differences do not see a translation of $\theta$, so we may assume $\theta(0)=0$. In $hM$ each $v$ has weight one.
 \begin{itemize}
-\item For $i=a$, the coefficient of $x$ vanishes only for $v=0,a$. Put $t=\theta(a)$ and $\zeta=g(0)+g(a)$. Both tags give the difference $(t,Aw+c,b+\zeta)$ before $L$. Compared with~\eqref{eq:ideal}, each of two copies of $\bar f(t,b+\zeta)$ is replaced by $f_{t,b+\zeta}(Aw+c)$.
-\item For $i=0$ we have $j=0$, $\beta=b$ and $k=\mu_vAw$. If $w\ne0$, then $k$ takes each value in $X^*$ once and $Aw$ once more. Thus $f'(w,0,b)=\sum_{k\ne0}f_{0,b}(k)+f_{0,b}(Aw)$. For $w=0$ there is no averaging at all, and $f'(0,0,b)=h f_{0,b}(0)$.
+\item For $i=a$, the coefficient of $x$ vanishes only for $v=0,a$. Put $t=\theta(a)$ and $\zeta=g(0)+g(a)$. Both tags give the difference $(t,Aw+c,b+\zeta)$ before $L$. Compared with~\eqref{eq:ideal}, each of two copies of $\bar f(t,b+\zeta)$ is replaced by $f(L(t,Aw+c,b+\zeta))$.
+\item For $i=0$ we have $j=0$, $\beta=b$ and $k=\mu_vAw$. If $w\ne0$, then $k$ takes each value in $X^*$ once and $Aw$ once more. Thus $f'(w,0,b)=\sum_{k\ne0}f(L(0,k,b))+f(L(0,Aw,b))$. For $w=0$ there is no averaging at all, and $f'(0,0,b)=h f(L(0,0,b))$.
 \end{itemize}
 
 \paragraph{The resulting recurrence.}
-After one step a function depends on $w$ only at $i=0,a$. We can therefore describe it by a function $y$ of the tag difference and two lists of deviations $p,q$, one for each exception.
+After one step a function depends on $w$ only at $i=0,a$. We therefore split it into its average over the data difference and what is left at the two exceptions.
 In odd dimension we also keep the value at $(0,0,1)$ apart, since its update above carries the full factor $h$.
-Put $y(i,b)=h^{-1}\sum_{w:(w,i)\ne(0,0)} f(w,i,b)$ and write
+Let
+\[
+ y(i,b)=\frac1h\sum_{w:(w,i)\ne(0,0)} f(w,i,b)
+\]
+be the \emph{data average} of $f$, and write
 \begin{equation}\label{eq:state}
  f(w,i,b)=\begin{cases}
  b\,hsR &(w,i)=(0,0),\\
  y(i,b)+[i=0]p(w,b)+[i=a]q(w,b)&\text{otherwise}.
  \end{cases}
 \end{equation}
-Here $R=f(0,0,1)/(hs)$ in odd dimension. Set $p(0,b)=0$. At $i=0$ we divide the sum of $h-1$ terms by $h$, so $\sum_w p(w,b)=y(0,b)$. At $i=a$ we have $\sum_w q(w,b)=0$.
+Here $R=f(0,0,1)/(hs)$ in odd dimension.
+Thus $f=y$ wherever the tag difference is not exceptional, and
+\[
+ p(w,b)=f(w,0,b)-y(0,b)\quad(w\ne0),\qquad q(w,b)=f(w,a,b)-y(a,b)
+\]
+measure how far $f$ is from its data average at the tag differences $0$ and $a$. We call $p,q$ the \emph{deviations} of $f$. They are functions of the data difference $w$ and carry all of the dependence on $w$ that a step leaves behind.
+Set $p(0,b)=0$. At $i=0$ we divide the sum of $h-1$ terms by $h$, so $\sum_w p(w,b)=y(0,b)$. At $i=a$ we have $\sum_w q(w,b)=0$.
 The state of the recurrence is $(y,p,q,R)$.
 
-Since $A$ permutes $X^*$, summing the formula for $f'(w,0,b)$ over $w\ne0$ gives $y'(0,b)=\sum_{k\ne0}f_{0,b}(k)$. Thus $y'(0,b)=h\bar f(0,b)-f_{0,b}(0)$, with $f_{0,0}(0)=0$. At $i=a$ the correction has mean zero since $Aw+c$ ranges over $X$. With point indicators $E_{ib}$ at $(i,b)$ the update is
+Since $A$ permutes $X^*$, summing the formula for $f'(w,0,b)$ over $w\ne0$ gives $y'(0,b)=\sum_{k\ne0}f(L(0,k,b))$. Thus $y'(0,b)=h\bar f(0,b)-f(L(0,0,b))$, where $f(L(0,0,0))=f(0)=0$. At $i=a$ the correction has mean zero since $Aw+c$ ranges over $X$. With point indicators $E_{ib}$ at $(i,b)$ the update is
 \begin{align}
- y'&=hK\bar f-f_{0,1}(0)E_{01},& R'&=f_{0,1}(0)/s,\label{eq:step}\\
- p'(w,b)&=[w\ne0]f_{0,b}(Aw),&
- q'(w,b)&=2(f_{t,b+\zeta}(Aw+c)-\bar f(t,b+\zeta)).\notag
+ y'&=hK\bar f-f(L(0,0,1))E_{01},\qquad R'=f(L(0,0,1))/s,\label{eq:step}\\
+ p'(w,b)&=[w\ne0]\,f(L(0,Aw,b)),\notag\\
+ q'(w,b)&=2\bigl(f(L(t,Aw+c,b+\zeta))-\bar f(t,b+\zeta)\bigr).\notag
 \end{align}
-This is~\eqref{eq:ideal} with its exceptions. The main term is still $hK\bar f$. The lists sample the two functions $f_{0,b}$ and $f_{t,b+\zeta}$ at points chosen by $A,c$.
+This is~\eqref{eq:ideal} with its exceptions. The main term is still $hK\bar f$. The deviations are samples of $f\circ L$ along the two lines $(0,\cdot,b)$ and $(t,\cdot,b+\zeta)$, at points chosen by $A,c$.
 
 \subsection{The bit exchange}\label{sec:exchange}
 
@@ -713,7 +724,7 @@ Select a bit of the data word and of the tag by the same binary linear form $\el
 \]
 We can undo $L$ since it retains $\beta$ and both components in $\ker\ell$.
 In even dimension this exchanges the two selected bits. In odd dimension it also adds $\beta$ to the new tag bit, so that $(0,0,1)$ is not fixed, as the plan requires.
-To keep the exceptions simple we require $\ell(a)=\ell(t)=0$. The exceptional tag differences $0,a$ then lie in the same half, and so do the data differences $j=0,t$ of the two functions sampled by the lists.
+To keep the exceptions simple we require $\ell(a)=\ell(t)=0$. The exceptional tag differences $0,a$ then lie in the same half, and so do the data differences $j=0,t$ of the two functions that the deviations sample.
 
 \paragraph{The averages that remain.}
 From now on we use uniform inner products and root mean square norms for functions. For vectors with a bounded number of entries we use the maximum norm. For fixed $j,b$, each tag difference $i$ with $\ell(i)=\ell(j)+b$ occurs twice in $L(j,k,b)$ as $k$ varies, once with each data difference $j,j+e$. With $\chi(i)=(-1)^{\ell(i)}$ and $\xi(b)=(-1)^b$, the mean of $y$ on this half is
@@ -730,7 +741,7 @@ To account for the exceptions in~\eqref{eq:state}, observe that the selected hal
  \quad\text{($Z=u_2\chi$ for even $n$)},\notag\\
  (\mathcal Jp)(j,b)&=[\ell(j)=b]\bigl(p(j,b)+p(j+e,b)\bigr).\notag
 \end{align}
-The three groups of terms correspond to the plan. The function $Z$ is what the exchange retains, $-u_0E_{00}$ is the missing difference, and the lists enter with a factor $1/h$.
+The three groups of terms correspond to the plan. The function $Z$ is what the exchange retains, $-u_0E_{00}$ is the missing difference, and the deviations enter with a factor $1/h$.
 For odd $n$, $L(0,0,1)=(0,e,1)$ and $a\ne e$, so $R'=y(e,1)/s$ by~\eqref{eq:step}. We write $\hat R=y(e,1)/s$ for this value, the next $R$.
 
 \subsection{Requirements on the tag maps}\label{sec:tagreq}
@@ -748,7 +759,7 @@ If $h\langle\chi,K\chi\rangle=1$, the two coordinates become equal and a second 
 \paragraph{The requirements.}
 We can now say what $K$, and hence $\theta,g$, must provide.
 \begin{itemize}
- \item \emph{Damping.} The lists enter $y'$ through $K\mathcal J(p+q)$, and $Z$ enters through $hKZ$. To bound both we need $K$ to contract centered functions by $O(1/s)$. Since $K$ fixes tag difference zero, we ask this on $X^*\times I$.
+ \item \emph{Damping.} The deviations enter $y'$ through $K\mathcal J(p+q)$, and $Z$ enters through $hKZ$. To bound both we need $K$ to contract centered functions by $O(1/s)$. Since $K$ fixes tag difference zero, we ask this on $X^*\times I$.
  \item \emph{Cancellation, even $n$.} We need $h\langle\chi,K\chi\rangle=1+O(1/s)$.
  \item \emph{Cancellation, odd $n$.} Here $\mathbf u$ consists of $u_0$, of the coefficients $u_1,u_2,u_3$ and $R$ of $Z$, and of $\hat R$. To project $y'=hKZ+\dots$ onto $\phi$ we need the projections of $K\phi$ and of $KE_{e1}$. The latter are values of $K^{\mathsf T}\phi$ at $(e,1)$. Updating $\hat R$ calls for the values of $K\phi$ and $KE_{e1}$ at $(e,1)$. The large entry at $(0,0,1)$ contributes $sRE_{e1}$ to $Z$. To prevent its return to $(e,1)$ we require $(KE_{e1})(e,1)=0$.
 \end{itemize}
@@ -771,12 +782,12 @@ Here $\langle\phi^{\mathsf T},K\phi\rangle$ is the matrix of inner products of t
 \section{From the Recurrence to Fast Mixing}\label{sec:contract}
 %=====================================================================
 
-We prove Theorem~\ref{thm:fast} assuming Lemma~\ref{lem:tag}. The proof has four parts. We define the norm $\mathcal H$ and split the $d$ steps into three phases. We show that the surviving coordinates follow a nilpotent recursion, up to contributions of the lists. We isolate the finitely many ways in which the lists can interfere, which gives the requirement on $A,c$. Finally we show that the surviving coordinates and the lists control the rest of the state, iterate, and compare with $Q$.
+We prove Theorem~\ref{thm:fast} assuming Lemma~\ref{lem:tag}. The proof has four parts. We define the norm $\mathcal H$ and split the $d$ steps into three phases. We show that the surviving coordinates follow a nilpotent recursion, up to contributions of the deviations. We isolate the finitely many ways in which these can interfere, which gives the requirement on $A,c$. Finally we show that the surviving coordinates and the deviations control the rest of the state, iterate, and compare with $Q$.
 
-Fix $\theta,g,a,e,\ell$ as in Lemma~\ref{lem:tag}. Only the linear map $A$ and the offset $c$ in the data maps remain to be chosen. By~\eqref{eq:step} they enter only through $p',q'$. To see how much control we need over these lists, substitute~\eqref{eq:exchange} into~\eqref{eq:step}. Writing $W=\mathcal J(p+q)$ gives
+Fix $\theta,g,a,e,\ell$ as in Lemma~\ref{lem:tag}. Only the linear map $A$ and the offset $c$ in the data maps remain to be chosen. By~\eqref{eq:step} they enter only through $p',q'$. To see how much control we need over these deviations, substitute~\eqref{eq:exchange} into~\eqref{eq:step}. Writing $W=\mathcal J(p+q)$ gives
 \begin{equation}\label{eq:hupdate}
  y'=\underbrace{hKZ-hu_0E_{00}}_{\text{terms to cancel}}
-    +\underbrace{KW}_{\text{from the lists}}
+    +\underbrace{KW}_{\text{from the deviations}}
     -y(0,1)KE_{e1}-s\hat RE_{01}.
 \end{equation}
 The last two terms occur only in odd dimension. We will bound them directly.
@@ -784,7 +795,7 @@ The last two terms occur only in odd dimension. We will bound them directly.
 \subsection{The contraction we need}\label{sec:norm}
 
 Collect the surviving coordinates of Section~\ref{sec:plan}. These are the values that determine $Z$, the missing difference and, in odd dimension, the next value of $R$. Put $\mathbf u=(u_0,u_2)$ in even dimension and $\mathbf u=(u_0,u_1,u_2,u_3,\hat R,R)$ in odd dimension.
-The rest of the state is larger than $\mathbf u$ by a factor $s$. Indeed, surviving coordinates of size one give a term $hKZ$ of norm about $h/s=s$ in~\eqref{eq:hupdate}, and the lists are samples of $y$. Likewise an entry of size $h$ at a single tag contributes order $s$ to the root mean square. We therefore measure $f$ by
+The rest of the state is larger than $\mathbf u$ by a factor $s$. Indeed, surviving coordinates of size one give a term $hKZ$ of norm about $h/s=s$ in~\eqref{eq:hupdate}, and the deviations are samples of $y$. Likewise an entry of size $h$ at a single tag contributes order $s$ to the root mean square. We therefore measure $f$ by
 \[
  \mathcal H(f)=|\mathbf u|+(\sqrt{|I|}\,\|y\|+\|p\|+\|q\|)/s.
 \]
@@ -795,7 +806,7 @@ For $\mathcal H(f)=1$ our goal is
    \underbrace{m}_{\text{cancel $\mathbf u$}}+
    \underbrace{2}_{\text{bound $y,p,q$}},
 \]
-where $m=2$ in even dimension and $m=5$ in odd dimension. The middle phase is the nilpotent recursion. The first phase makes the lists harmless to it, and the last lets the rest of the state follow $\mathbf u$. We begin with the middle phase and identify the terms that could prevent the cancellation. This will tell us what to require of $A,c$ in the first two steps.
+where $m=2$ in even dimension and $m=5$ in odd dimension. The middle phase is the nilpotent recursion. The first phase makes the deviations harmless to it, and the last lets the rest of the state follow $\mathbf u$. We begin with the middle phase and identify the terms that could prevent the cancellation. This will tell us what to require of $A,c$ in the first two steps.
 
 \subsection{Cancellation of the surviving coordinates}\label{sec:cancel}
 
@@ -828,18 +839,18 @@ To see which combinations vanish at successive steps, set $\Delta=u_0-2u_3-\hat 
 \]
 After four steps these quantities vanish, forcing $u_1+u_2=u_3=u_0/2$. Substitution gives zero at the next step, so $\mathcal B^5=0$.
 
-\subsection{The contribution of the two lists}\label{sec:lists}
+\subsection{The contribution of the deviations}\label{sec:deviations}
 
-The nilpotent recursion~\eqref{eq:lead} is useful only if the lists do not disturb it. There are two ways they can interfere. They enter $\mathbf u$ through $\mathcal Y(p,q)$ in~\eqref{eq:lead}. They also enter the next lists through the two functions $f_{j,b}$ with $j=0,t$ in~\eqref{eq:step}. Since $\ell(j)=0$, the tag difference in $L(j,k,b)$ is $\pi k+eb$. It equals $0$ or $a$ only for $b=0$ and $k\in\{0,e,a,a+e\}$. Elsewhere $f_{j,b}(k)=y(\pi k+eb,b)$. At those four points the data difference is either $j$ or $j+e$.
+The nilpotent recursion~\eqref{eq:lead} is useful only if the deviations do not disturb it. There are two ways they can interfere. They enter $\mathbf u$ through $\mathcal Y(p,q)$ in~\eqref{eq:lead}. They also enter the next deviations, which by~\eqref{eq:step} are samples of the functions $k\mapsto f(L(j,k,b))$ with $j=0,t$. Since $\ell(j)=0$, the tag difference in $L(j,k,b)$ is $\pi k+eb$. It equals $0$ or $a$ only for $b=0$ and $k\in\{0,e,a,a+e\}$. Elsewhere $f(L(j,k,b))=y(\pi k+eb,b)$. At those four points the data difference is either $j$ or $j+e$.
 
 Thus it suffices to control a fixed number of linear functionals. Let $\mathcal D(p,q)$ collect $\mathcal Y(p,q)$ and the values of $p/h,q/h$ at $0,e,t,t+e$ for each bit. Each tag occurs at most twice, and a correction of size $h|\mathcal D(p,q)|$ at one point contributes $s|\mathcal D(p,q)|$ to the norm. The omitted value $y(0,0)$ costs at most $O(\|y\|)$, so
-\begin{equation}\label{eq:lists}
- \|f_{j,b}\|=O\bigl(\|y\|+s|\mathcal D(p,q)|\bigr).
+\begin{equation}\label{eq:deviations}
+ \|f(L(j,\cdot,b))\|=O\bigl(\|y\|+s|\mathcal D(p,q)|\bigr).
 \end{equation}
 
 Each of these linear functionals has norm $O(1/s)$. For point evaluations this follows from $\max|p|=O(s)\|p\|$, and similarly for $q$. For $\mathcal Y$ we may take $\|W\|=1$ since $\mathcal J$ has bounded norm. On $X^*\times I$, subtracting the mean of $W$ and applying Lemma~\ref{lem:tag} writes $KW$ as a bounded constant plus a function of norm $O(1/s)$. The latter is $O(1)$ pointwise. At tag difference zero $KW=W$ is $O(s)$. Thus $W(0,0)/h$ and $(KW)(e,1)/s$ are $O(1/s)$. The projections $\langle\phi,KW\rangle$ satisfy the same bound since $\phi$ is centered and tag difference zero has mass $1/h$.
 
-Since $\|p\|+\|q\|$ can be of order $s$, this gives only $|\mathcal D(p,q)|=O(1)$, the same order as $\mathbf u$ itself. This is not enough, and no estimate on the tag maps can improve it. The gain must come from where the lists sample. This is the requirement on the rest of the data maps announced in Section~\ref{sec:plan}. We require a single choice of $A,c$ such that for every $f$ with $\mathcal H(f)=1$,
+Since $\|p\|+\|q\|$ can be of order $s$, this gives only $|\mathcal D(p,q)|=O(1)$, the same order as $\mathbf u$ itself. This is not enough, and no estimate on the tag maps can improve it. The gain must come from the points at which the deviations sample. This is the requirement on the rest of the data maps announced in Section~\ref{sec:plan}. We require a single choice of $A,c$ such that for every $f$ with $\mathcal H(f)=1$,
 \[
  \boxed{|\mathcal D(p'',q'')|=O(1/s)}.
 \]
@@ -847,9 +858,9 @@ We call this the \emph{two-step estimate}. Section~\ref{sec:datachoice} proves i
 
 \subsection{From the surviving coordinates to the whole function}\label{sec:lift}
 
-Once $|\mathbf u|$ and $|\mathcal D(p,q)|$ are $O(1/s)$, we need $\|y'\|=O(1)$. This in turn bounds the next lists by~\eqref{eq:lists} and~\eqref{eq:step}. We next bound $y'$ away from tag difference zero. Write $\|\cdot\|_*$ for the root mean square on $X^*\times I$. We claim that
+Once $|\mathbf u|$ and $|\mathcal D(p,q)|$ are $O(1/s)$, we need $\|y'\|=O(1)$. This in turn bounds the next deviations by~\eqref{eq:deviations} and~\eqref{eq:step}. We next bound $y'$ away from tag difference zero. We claim that, in root mean square on $X^*\times I$,
 \begin{equation}\label{eq:lift}
- \|y'-hKZ\|_*=O(1),\qquad \|hKZ\|_*=O(s)|\mathbf u|.
+ \|y'-hKZ\|=O(1),\qquad \|hKZ\|=O(s)|\mathbf u|.
 \end{equation}
 Indeed, $Z$ has norm $O(|\mathbf u|)$ and is centered on the full domain. Its entries at tag difference zero are $O(|\mathbf u|)$, so its mean on $X^*\times I$ is $O(|\mathbf u|/h)$. Lemma~\ref{lem:tag} contracts the centered part by $O(1/s)$ and $K$ preserves the mean. Multiplying by $h=s^2$ gives the second estimate.
 
@@ -859,7 +870,7 @@ At tag difference zero, $KZ=Z$ and $KW=W$. Since $W(0,1)=0$ and $s\hat RE_{01}$ 
 \[
  y'=hKZ+(W(0,0)-hu_0)E_{00}+O_{\rm rms}(1),\qquad \|hKZ\|=O(s)|\mathbf u|.
 \]
-Here the error has bounded root mean square. Together with~\eqref{eq:step}, \eqref{eq:lead} and~\eqref{eq:lists} this gives the one-step bound $\mathcal H(f')=O(1)$.
+Here the error has bounded root mean square. Together with~\eqref{eq:step}, \eqref{eq:lead} and~\eqref{eq:deviations} this gives the one-step bound $\mathcal H(f')=O(1)$.
 
 \subsection{Iteration and comparison of the errors}\label{sec:iterate}
 
@@ -869,15 +880,15 @@ We now run the three phases. Choose $A,c$ as in Section~\ref{sec:datachoice}. Ma
  \mathbf u^{(r)}=\mathcal B^m\mathbf u^{(r-m)}+O(1/s)=O(1/s)
  \qquad(m+2\le r\le d).
 \]
-By~\eqref{eq:lift} and the correction at tag difference zero, both $\|y^{(m+3)}\|$ and $\|y^{(d)}\|$ are then $O(1)$. By~\eqref{eq:lists} and~\eqref{eq:step} we also have $\|p^{(d)}\|+\|q^{(d)}\|=O(1)$. Thus $\mathcal H((hT)^df)=O(1/s)$.
+By~\eqref{eq:lift} and the correction at tag difference zero, both $\|y^{(m+3)}\|$ and $\|y^{(d)}\|$ are then $O(1)$. By~\eqref{eq:deviations} and~\eqref{eq:step} we also have $\|p^{(d)}\|+\|q^{(d)}\|=O(1)$. Thus $\mathcal H((hT)^df)=O(1/s)$.
 
 \paragraph{Comparison of the errors.}
 It remains to pass between $\mathcal H$ and $\|\cdot\|_\infty$, which measures $\varepsilon_{r+1}$ by~\eqref{eq:rowdistance}.
-The recurrence applies after one step. For an arbitrary column $f$ on $G^*$ put $f_0=f-\Pi f$ and extend $f_0$ by zero. Then $hT f=hMf_0$ has the form~\eqref{eq:state}. We claim that
+The recurrence applies after one step. For an arbitrary column $f$ on $G^*$ we have $hTf=hM(f-\Pi f)$, which has the form~\eqref{eq:state}, and $f-\Pi f$ is centered with entries at most $2\|f\|_\infty$. We claim that
 \[
  \mathcal H(hT f)=O(s)\|f\|_\infty .
 \]
-Suppose $\|f\|_\infty=1$. Then $|f_0|\le2$ pointwise, and $\bar f_0$ is centered on $X\times I$ since $L$ is a bijection. Its mean on $X^*\times I$ is therefore $O(1/h)$. By Lemma~\ref{lem:tag}, $hK\bar f_0$ has norm $O(s)$ there. The entries at tag difference zero are $O(h)$ and have total weight $1/h$, so the same norm bound holds on the whole domain. By~\eqref{eq:step} the new $y$ has norm $O(s)$, the two lists are bounded pointwise and $R'=O(1/s)$. Cauchy--Schwarz bounds the projections by $O(s)$, and even a single entry of $y$ is $O(h)$. This proves the claim.
+By homogeneity let $\|f\|_\infty=1$. Replacing $f$ by $f-\Pi f$, we may then suppose that $f$ is centered and $|f|\le2$ pointwise. Then $\bar f$ is centered on $X\times I$ since $L$ is a bijection. Its mean on $X^*\times I$ is therefore $O(1/h)$. By Lemma~\ref{lem:tag}, $hK\bar f$ has norm $O(s)$ there. The entries at tag difference zero are $O(h)$ and have total weight $1/h$, so the same norm bound holds on the whole domain. By~\eqref{eq:step} the new $y$ has norm $O(s)$, the two deviations are bounded pointwise and $R'=O(1/s)$. Cauchy--Schwarz bounds the projections by $O(s)$, and even a single entry of $y$ is $O(h)$. This proves the claim.
 
 Conversely, on the image of $T$, the entries of $y,p,q$ are $O(h)\mathcal H(f)$. Only in odd dimension do we also have the entry $hsR$. Thus $\|f\|_\infty=O(s^{|I|+1})\mathcal H(f)$, recalling that $|I|=1$ in even dimension and $|I|=2$ in odd dimension. Applying the contraction to each group of $d$ steps after the first and the one-step bound to the remaining steps gives, for $r\ge1$,
 \[
@@ -907,13 +918,13 @@ Two debts remain from Section~\ref{sec:contract}: the two-step estimate for $A,c
 
 \subsection{Choosing the data maps}\label{sec:datachoice}
 
-We now prove the two-step estimate of Section~\ref{sec:lists}. We need $|\mathcal D(p'',q'')|=O(1/s)$ for every $f$ with $\mathcal H(f)=1$, using the same $A,c$ for all $f$.
+We now prove the two-step estimate of Section~\ref{sec:deviations}. We need $|\mathcal D(p'',q'')|=O(1/s)$ for every $f$ with $\mathcal H(f)=1$, using the same $A,c$ for all $f$.
 
-Recall the roles. By~\eqref{eq:step}, the lists $p'',q''$ are the functions $(f')_{j,b}$ for $j=0,t$, sampled at points determined by $A,c$. The functionals in $\mathcal D$ are fixed. If the sample points were random, a functional of norm $O(1/s)$ would typically be much smaller on the samples than its norm allows. We therefore draw $A,c$ at random and bound a second moment.
+Recall the roles. By~\eqref{eq:step}, the deviations $p'',q''$ are samples of the functions $k\mapsto f'(L(j,k,b))$ for $j=0,t$, at points determined by $A,c$. The functionals in $\mathcal D$ are fixed. If the sample points were random, a functional of norm $O(1/s)$ would typically be much smaller on the samples than its norm allows. We therefore draw $A,c$ at random and bound a second moment.
 One choice must serve every $f$, so we cannot average for each $f$ separately. This is why the estimate concerns two steps: after one step the functions to be sampled lie, up to a bounded error, in a fixed space of bounded dimension.
 
 \paragraph{The functions to be sampled.}
-For $j=0,t$ the function $(f')_{j,b}$ equals $y'(\pi k+eb,b)$ outside four points $k$. Substituting the estimate for $y'$ following~\eqref{eq:lift} gives, up to an error of bounded norm, a bounded linear combination of a fixed number of functions of norm $O(s)$. These are the coefficients of $\mathbf u$ in $h(KZ)(\pi k+eb,b)$ and $h$ times the four point indicators. Indeed, the substitution has fibers of size at most two, and all corrections at the four points are $O(h)$ since $\mathcal H(f')=O(1)$. The functions themselves are independent of $A,c,f$.
+For $j=0,t$ we have $f'(L(j,k,b))=y'(\pi k+eb,b)$ outside four points $k$. Substituting the estimate for $y'$ following~\eqref{eq:lift} gives, up to an error of bounded norm, a bounded linear combination of a fixed number of functions of norm $O(s)$. These are the coefficients of $\mathbf u$ in $h(KZ)(\pi k+eb,b)$ and $h$ times the four point indicators. Indeed, the substitution has fibers of size at most two, and all corrections at the four points are $O(h)$ since $\mathcal H(f')=O(1)$. The functions themselves are independent of $A,c,f$.
 
 By~\eqref{eq:step}, $p''$ samples these functions at $Aw$ on $X^*$ and $q''$ at $Aw+c$ on $X$. Center each function before substitution. For $q''$ the subtraction in~\eqref{eq:step} already does this. For $p''$ center on $X^*$ and extend by zero. This costs only $O(1)$ in the combination since $\EE_{w\ne0}p''(w,b)=y''(0,b)/(h-1)=O(1)$ by the one-step bound applied twice.
 
@@ -924,19 +935,19 @@ Each functional in $\mathcal D$ has norm $O(1/s)$ and each of the fixed function
 \]
 Taking fourth roots is an $\F_2$-linear permutation of $X$. For distinct nonzero $w,w'$ the images $Aw,Aw'$ are independent and uniform, since for fixed $\lambda_2$ the two equations determine $\lambda_0,\lambda_1$ uniquely. Adding $c$ gives the same assertion for any distinct $w,w'$, including zero.
 
-Thus for one of the centered functions $F$ above and a row $\omega$ representing one of the functionals in $\mathcal D$, the cross terms vanish when we expand the square. For the list $q$ we have
+Thus for one of the centered functions $F$ above and a row $\omega$ representing one of the functionals in $\mathcal D$, the cross terms vanish when we expand the square. For the deviation $q$ we have
 \[
  \EE\left|\frac1h\sum_w \omega(w)F(Aw+c)\right|^2
  \le\frac{\|\omega\|^2\|F\|^2}{h}=O(1/h),
 \]
-using $\|\omega\|=O(1/s)$ and $\|F\|=O(s)$. For the list $p$ the sample points are $Aw$, and the same bound holds since the term at $w=0$ vanishes by $F(0)=0$.
+using $\|\omega\|=O(1/s)$ and $\|F\|=O(s)$. For the deviation $p$ the sample points are $Aw$, and the same bound holds since the term at $w=0$ vanishes by $F(0)=0$.
 
 It remains to ensure that $A$ is invertible. Fix $\lambda_2\ne0$. On average the polynomial has $(h-1)/h$ nonzero roots and $(h-1)(h-2)/h^2$ ordered pairs of distinct nonzero roots. If it has two such roots then their sum is a third, and there cannot be a fourth since zero is also a root. Thus the number of nonzero roots is $0,1$ or $3$. Subtracting one third of the number of ordered pairs from the number of roots gives exactly the indicator of a nontrivial kernel. Hence
 \[
  \Pr[A\text{ invertible}\mid \lambda_2\ne0]
  =1-\frac{h-1}h+\frac{(h-1)(h-2)}{3h^2}\ge\frac13.
 \]
-In particular the probability of invertibility is bounded below by a constant. The expected sum of squares over our bounded number of tests and lists is still $O(1/h)$ when restricted to invertible $A$. Some choice therefore makes every pairing $O(1/s)$. The errors of norm $O(1)$ also cost only $O(1/s)$, proving the two-step estimate.
+In particular the probability of invertibility is bounded below by a constant. The expected sum of squares over our bounded number of functionals and functions is still $O(1/h)$ when restricted to invertible $A$. Some choice therefore makes every pairing $O(1/s)$. The errors of norm $O(1)$ also cost only $O(1/s)$, proving the two-step estimate.
 
 \subsection{Choosing the tag permutation}\label{sec:signs}
 
@@ -1161,7 +1172,7 @@ Tag tests \eqref{eq:tests} &
 \code{Difference.even\_test}, \code{Difference.tests}, \code{Difference.no\_return}\\
 Update of $\mathbf u$ \eqref{eq:hupdate}--\eqref{eq:lead} &
 \code{Difference.expand}, \code{Difference.even\_update}, \code{Difference.odd\_projection}, \code{Difference.odd\_entries}, \code{Difference.even\_square}, \code{Difference.fifth}\\
-Norm bounds \eqref{eq:lists}--\eqref{eq:lift} &
+Norm bounds \eqref{eq:deviations}--\eqref{eq:lift} &
 \code{Difference.slice\_energy}, \code{Difference.tag\_bound}, \code{Difference.even\_lift}, \code{Difference.odd\_lift}\\
 Choice of the tag &
 \code{Tag.choose\_orbit}, \code{Tag.conjugate\_changes}\\
