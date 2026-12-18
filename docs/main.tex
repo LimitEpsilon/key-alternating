@@ -458,22 +458,20 @@ How much do we lose by using the triangle inequality in~\eqref{eq:evenupper}? Fo
 \end{theorem}
 
 \begin{proof}
-  The fixed field of $z\mapsto z^h$ is $\F_h$. Write $B=\F_h^*$ and fix $a\in B$. We claim that the probability of returning to $B$ in one step from $a$ is at least $2/h$.
-
-  Indeed, for each of the $h$ inputs $z\in\F_h$, both $P(z)$ and $P(z+a)$ are fixed by Frobenius, so $D_aP(z)\in B$. We get another $h$ inputs by solving $z+z^h=a$. Indeed, $(z+z^h)^h=z^h+z$, so the sum lies in $\F_h$. Two inputs give the same sum exactly when their difference lies in $\F_h$. Each value attained therefore occurs $h$ times, so all $h$ values occur. Since $a\ne0$, its $h$ preimages lie outside $\F_h$. For each such $z$,
+  To lower-bound $\|T\|_2$, we look for a set $B$ of nonzero differences such that whenever the current difference belongs to $B$, the next one is unusually likely to belong to $B$ as well. Let $\one_B$ be its indicator column and $p=|B|/(N-1)$ its probability under the uniform distribution on $\F_N^*$. For $f=\one_B-p\one$ we have
   \[
-    D_aP(z)=P(z^h)+P(z)=P(z)^h+P(z)\in B,
+    (Tf)(a)=\sum_{b\in B}M(a,b)-p
+    =\Pr_{z\leftarrow U_{\F_N}}[D_aP(z)\in B]-p.
   \]
-  where injectivity excludes zero. This proves the claim since $2h/N=2/h$.
 
-  Under the uniform distribution the probability of $B$ is $p=(h-1)/(N-1)=1/(h+1)$. Write $\one_S$ for the indicator column of a set $S$. Subtracting the mean from $\one_B$ gives $f=\one_B-p\one\in\one^\perp$. Since $T\one=0$,
-  \[
-    (Tf)(a)=\sum_{b\in B}M(a,b)-p\ge\frac2h-p\qquad(a\in B).
-  \]
-  Also $\one^{\mathsf T}T=0$, so $f^{\mathsf T}Tf=\one_B^{\mathsf T}Tf$. Using $\|f\|_2^2=(h-1)(1-p)$ we obtain
+  Since $P$ commutes with Frobenius, we take $B$ to be the set $\F_h^*$ of nonzero fixed points of Frobenius. Fix $a\in B$. Whenever Frobenius preserves the unordered pair $\{z,z+a\}$, it also preserves $\{P(z),P(z+a)\}$. Their sum $D_aP(z)$ is then fixed by Frobenius and is nonzero by injectivity, so it belongs to $B$.
+
+  Frobenius can preserve the input pair in two ways. It fixes both elements exactly when $z\in\F_h$, giving $h$ choices. It exchanges them exactly when $z^h=z+a$, giving another $h$ choices. Indeed, the map $z\mapsto z^h+z$ is additive, takes values in $\F_h$ since $(z^h+z)^h=z+z^h$, and has kernel $\F_h$. Its image therefore has size $N/h=h$, so every $a\in\F_h$ has $h$ preimages. The two cases are disjoint since $a\ne0$.
+
+  Thus for every $a\in B$ the probability above is at least $2h/N=2/h$, whereas $p=(h-1)/(N-1)=1/(h+1)$. Since $\one^{\mathsf T}T=0$, we have $f^{\mathsf T}Tf=\sum_{a\in B}(Tf)(a)$. Using $\|f\|_2^2=|B|(1-p)$ and Cauchy--Schwarz gives
   \[
     \|T\|_2\ge\frac{f^{\mathsf T}Tf}{\|f\|_2^2}
-    \ge\frac{2/h-p}{1-p}=\frac{h+2}{N}.
+    \ge\frac{|B|(2/h-p)}{|B|(1-p)}=\frac{h+2}{N}.
   \]
   Every power map commutes with Frobenius. For inversion, Lemma~\ref{lem:inv} and~\eqref{eq:evenupper} give the matching upper bound. \qed
 \end{proof}
