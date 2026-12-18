@@ -6,6 +6,7 @@
 \usepackage[hidelinks]{hyperref}
 \newcommand{\F}{\mathbb F}
 \newcommand{\TV}{\Delta_{TV}}
+\newcommand{\tr}{\operatorname{tr}}
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\one}{\mathbf 1}
 \newcommand{\st}{(\star)}
@@ -47,7 +48,7 @@
 Block ciphers are widely used in practice due to their uniform structure, which makes them relatively simple to implement.
 In this paper, we study key-alternating ciphers, the class that includes AES, and ask how statistically secure they are when the round keys are independent.\par\endgroup
 
-Concretely, let $G:=\F_2^n$ with $n\ge2$ and write $U_S$ for the uniform distribution on a finite nonempty set $S$.
+Concretely, let $G:=\F_2^n$ with $n\ge2$, write $N=|G|$, and write $U_S$ for the uniform distribution on a finite nonempty set $S$.
 A single round of a key-alternating cipher given a fixed public permutation $P$ can be written as:
 \[
   F(x):=K\leftarrow U_G;P(x+K)
@@ -59,15 +60,15 @@ When we encrypt two messages, both are encrypted under the same $r$ keys.
 We measure statistical security by considering this scenario: given two distinct messages $x$ and $x'$, can one distinguish between the output of $F^r$ and the output of a permutation $\pi$ chosen truly at random?
 That is, we measure the statistical distance $\TV$ between the distribution $(F^r(x), F^r(x'))$ and $(\pi(x), \pi(x'))$, where $\TV$ is defined by:
 \[
-  \TV(p,q):=\frac12\sum_{z\in\Omega}|p(z)-q(z)|,
+  \TV(p,q):=\frac12\sum_{z\in\mathrm\Omega}|p(z)-q(z)|,
 \]
-where $p$ and $q$ are probability mass functions on a finite sample space $\Omega$.
+where $p$ and $q$ are probability mass functions on a finite sample space $\mathrm\Omega$.
 
 Taking the maximum over all pairs of distinct inputs, we define the distance from pairwise independence after $r$ rounds as:
 \[
   \varepsilon_{r}(P):=\max_{x\ne x'}\TV\bigl(\Pr[(F^{r}(x),F^{r}(x'))=\cdot],U_{\rm pair}\bigr),
 \]
-where $U_{\rm pair}$ is the uniform distribution on the ${|G|}({|G|}-1)$ ordered pairs of distinct blocks.
+where $U_{\rm pair}$ is the uniform distribution on the ${N}(N-1)$ ordered pairs of distinct blocks.
 Following \cite{BLS26}, the cipher is \emph{almost $\varepsilon$-pairwise independent} if $\varepsilon_{r}(P)\le\varepsilon$.
 
 To analyze $\varepsilon_{r+1}(P)$, it suffices to ask how close the difference after $r$ rounds is to uniform on $G^*=G\setminus\{0\}$.
@@ -79,7 +80,7 @@ Thus the first coordinate cancels in the sum defining statistical distance~\cite
 It remains to track the difference $\Delta_i=F^i(x)+F^i(x')$ for distinct inputs $x,x'$, with $F^0$ the identity.
 Conditional on the first $i$ keys, $Y_i=F^i(x)+K_{i+1}$ is uniform on $G$.
 The two inputs to $P$ are $Y_i$ and $Y_i+\Delta_i$ (Fig.~\ref{fig:rounds}), so the law of $\Delta_{i+1}$ depends on the past only through $\Delta_i$.
-Thus the differences form a Markov chain on $G^*$ with transition matrix $M=D/|G|$~\cite{LMM91}, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
+Thus the differences form a Markov chain on $G^*$ with transition matrix $M=D/N$~\cite{LMM91}, where $D$ is the difference distribution table (DDT) of $P$ restricted to nonzero differences,
 \[
   D(d,d'):=|\{z\in G\mid P(z)+P(z+d)=d'\}|,\qquad d,d'\in G^*.
 \]
@@ -124,25 +125,25 @@ Let $\delta_d$ denote the point mass at $d$, $\one$ the all-ones column on $G^*$
 \end{equation}
 The last norm is the maximum absolute row sum. Since $M$ is doubly stochastic (Section~\ref{sec:reduction}), $M\Pi=\Pi M=\Pi$. Thus for $T=M-\Pi$ and $r\ge1$ we have $T^r=M^r-\Pi$ and $2\varepsilon_{r+1}(P)=\|T^r\|_\infty$.
 
-The first part of our paper bounds $\|T^r\|_\infty$ by $\sqrt{|G|-2}\|T\|_2^r$ and explores criteria under which $\|T\|_2$ is minimized.
-Following Beyne, Leander and Sch\"utt (BLS), we write $\sigma(P)$ for $\|T\|_2$ and call $|G|\sigma(P)$ the \emph{spectral uniformity} of $P$ \cite{BLS26}.
+The first part of our paper bounds $\|T^r\|_\infty$ by $\sqrt{N-2}\|T\|_2^r$ and explores criteria under which $\|T\|_2$ is minimized.
+Following Beyne, Leander and Sch\"utt (BLS), we write $\sigma(P)$ for $\|T\|_2$ and call $N\sigma(P)$ the \emph{spectral uniformity} of $P$ \cite{BLS26}.
 The actual long-run rate is the \emph{spectral radius} $\rho(P)$ of $T$, the largest modulus of its eigenvalues. In the second part we show that $\sigma(P)$ can give the wrong ordering of permutations by this rate.
 
 Our paper makes the following contributions:
 \begin{itemize}
   \item \textbf{The exact condition to minimize the spectral uniformity, which is attained when $n$ is odd (Section~\ref{sec:star}).}
-    We prove that every permutation has $\sigma(P)\ge|G|^{-1/2}$, that is, spectral uniformity at least $\sqrt{|G|}$.
+    We prove that every permutation has $\sigma(P)\ge N^{-1/2}$, that is, spectral uniformity at least $\sqrt{N}$.
     We present an integer condition $\st$ on the DDT that holds if and only if this bound is attained.
     The bound is tight when $n$ is odd. Every crooked permutation, i.e., one for which the possible output differences form an affine hyperplane for each $d\ne0$, satisfies $\st$.
     This includes the Gold permutations $x\mapsto x^{2^k+1}$ on $\F_{2^n}$ for odd $n$ and $\gcd(k,n)=1$. We also exhibit a non-crooked permutation satisfying $\st$.
   \item \textbf{A corresponding condition when $n$ is even (Section~\ref{sec:even}).}
-    The trace argument behind $\st$ shows that equality requires the permutation to be almost perfect nonlinear (APN), meaning that every entry of $D$ is zero or two. Moreover, $D-J$, where $J$ is the all-ones matrix, must act on the space of mean-zero vectors as $\sqrt{|G|}$ times an orthogonal map.
+    The trace argument behind $\st$ shows that equality requires the permutation to be almost perfect nonlinear (APN), meaning that every entry of $D$ is zero or two. Moreover, $D-J$, where $J$ is the all-ones matrix, must act on the space of mean-zero vectors as $\sqrt{N}$ times an orthogonal map.
     In even dimension a counting argument modulo~3 rules out $\st$. We ask whether subtracting two from one entry in each row and each column of $D$ can restore this orthogonality.
     This gives condition $\ste$, which we do not prove optimal but which is satisfied by the inverse map.
-    We prove that inversion is optimal among power permutations $x\mapsto x^d$ of $\F_{2^n}$, with $|G|\sigma=\sqrt{|G|}+2$.
+    We prove that inversion is optimal among power permutations $x\mapsto x^d$ of $\F_{2^n}$, with $N\sigma=\sqrt{N}+2$.
   \item \textbf{Limits of the spectral bound (Section~\ref{sec:beyond}).}
-    For every sufficiently large $n$ we construct a permutation $P$ with the largest possible one-step norm $\sigma(P)=1$, yet $\rho(P)$ is polynomially smaller than $|G|^{-1/2}$.
-    Every minimizer in odd dimension and every minimizing power permutation in even dimension, including inversion, has $\rho\ge |G|^{-1/2}$. Our error is smaller from round~26 on in even dimension and round~47 on in odd dimension, and the ratio tends to zero exponentially.
+    For every sufficiently large $n$ we construct a permutation $P$ with the largest possible one-step norm $\sigma(P)=1$, yet $\rho(P)$ is polynomially smaller than $N^{-1/2}$.
+    Every minimizer in odd dimension and every minimizing power permutation in even dimension, including inversion, has $\rho\ge N^{-1/2}$. Our error is smaller from round~26 on in even dimension and round~47 on in odd dimension, and the ratio tends to zero exponentially.
   \item \textbf{Lean~4 formalization (Appendix~\ref{app:lean}).}
     Lean~4 verifies the main results, including the construction and the long-run comparison. The formalization is available at
     \begin{center}
@@ -166,30 +167,36 @@ Kyureghyan classified the crooked power maps \cite{Kyu07}. Dillon and Dobbertin 
 \section{The Spectral Bound for Pairwise Independence}\label{sec:reduction}
 %=====================================================================
 
-Let $N=|G|$. To bound the absolute row sums in~\eqref{eq:rowdistance}, we first estimate the Euclidean length of each row of $M^r-\Pi$.
+In this section, we make concrete the argument that derives the upper bound of $\|T^r\|_\infty$ using the spectral norm.
 
 \paragraph{The centered transition matrix.}
-For $a\ne0$, injectivity of $P$ ensures that the derivative $D_aP(z)=P(z+a)+P(z)$ never vanishes. Each row of $D$ therefore sums to $N$. Each column also sums to $N$ since, for fixed $z$ and $b\ne0$, the equation $D_aP(z)=b$ has the unique solution $a=P^{-1}(P(z)+b)+z\ne0$.
+For $a\ne0$, injectivity of $P$ ensures that the derivative
+\[
+  D_aP(z):=P(z+a)+P(z)
+\]
+is nonzero.
+Recall that $D(a,b)=|\{z\in G\mid D_aP(z)=b\}|\:(a,b\neq 0)$.
+The sum of row $a$ of $D$ therefore does not miss any $z\in G$ and adds up to $N$.
+Each column $b$ also sums to $N$ since it counts each $z\in G$ once: for fixed $z$ and $b\ne0$, the equation $D_aP(z)=b$ has the unique solution $a=P^{-1}(P(z)+b)+z\ne0$.
 
-Thus $M=D/N$ is doubly stochastic. It fixes the constants and preserves their orthogonal complement $\one^\perp$. With $J=\one\one^{\mathsf T}$, the matrix $\Pi=J/(N-1)$ is the orthogonal projection onto the constants. Consequently $T=M-\Pi$ vanishes on constants and agrees with $M$ on $\one^\perp$. Since $uM=u$ and $\delta_a-u$ is centered,
+Thus $M=D/N$ is doubly stochastic.
+It fixes $\langle\one\rangle$ and preserves their orthogonal complement $\one^\perp$.
+With $J=\one\one^{\mathsf T}$, the matrix $\Pi=J/(N-1)$ is the orthogonal projection onto $\langle\one\rangle$.
+Consequently $T=M-\Pi$ vanishes on $\langle\one\rangle$ and agrees with $M$ on $\one^\perp$.
+Since $uM=u$ and $\delta_a-u$ is centered (i.e. in $\one^\perp$),
 \begin{equation}\label{eq:error}
   \delta_a M^r-u=(\delta_a-u)M^r=(\delta_a-u)T^r\qquad(r\ge0).
 \end{equation}
-Thus $M$ evolves the distribution and $T$ evolves its error from uniform. For $r\ge1$ this error is row $a$ of $T^r$. For $r=0$ we have $\varepsilon_1(P)=\TV(\delta_a,u)=(N-2)/(N-1)$.
+Thus $M$ evolves the distribution and $T$ evolves its error from uniform.
+For $r\ge1$ this error is row $a$ of $T^r$.
 
 \paragraph{Spectral uniformity.}
-The Euclidean operator norm of $T$ is
+The Euclidean operator norm of $T$ is therefore
 \[
-  \sigma(P)=\|T\|_2=\max_{0\ne v\in\one^\perp}\frac{\|vM\|_2}{\|v\|_2}.
+  \|T\|_2=\max_{0\ne v}\frac{\|vT\|_2}{\|v\|_2}=\max_{0\ne v\in\one^\perp}\frac{\|vM\|_2}{\|v\|_2}=\max\{\text{singular value of }M<1\}=\sigma(P).
 \]
-By Cauchy--Schwarz and the column and row sums of $M$,
-\[
-  \|vM\|_2^2
-  =\sum_b\left|\sum_a M(a,b)v(a)\right|^2
-  \le\sum_b\sum_a M(a,b)|v(a)|^2=\|v\|_2^2.
-\]
-Equality holds for constants. The orthogonal decomposition above therefore gives the two largest singular values of $M$ as $1$ and $\sigma(P)$. Including the zero difference adds a separate $1\times1$ block $[N]$ to $D=NM$. Hence the third singular value of the full DDT is $N\sigma(P)$, the spectral uniformity of BLS~\cite[Sec.~7]{BLS26}.
 
+Now we can prove the main result of this section.
 \begin{theorem}[Reduction to spectral uniformity]\label{thm:reduction}
   For every permutation $P$ and every $r\ge0$,
   \[
@@ -198,12 +205,12 @@ Equality holds for constants. The orthogonal decomposition above therefore gives
 \end{theorem}
 
 \begin{proof}
-  Fix an initial difference $a\ne0$. By~\eqref{eq:error} and Cauchy--Schwarz,
+  Fix an initial difference $a\ne0$. Then:
   \begin{align*}
     2\TV(\delta_aM^r,u)
-      &=\|(\delta_a-u)T^r\|_1\\
-      &\le\sqrt{N-1}\,\|(\delta_a-u)T^r\|_2\\
-      &\le\sqrt{N-1}\,\|\delta_a-u\|_2\,\sigma(P)^r.
+      &=\|(\delta_a-u)T^r\|_1&(\because\eqref{eq:error})\\
+      &\le\sqrt{N-1}\,\|(\delta_a-u)T^r\|_2&(\because\text{Cauchy--Schwarz})\\
+      &\le\sqrt{N-1}\,\|\delta_a-u\|_2\,\sigma(P)^r&(\because\text{submultiplicativity}).
   \end{align*}
   Since $\|\delta_a-u\|_2^2=1-1/(N-1)=(N-2)/(N-1)$, taking the maximum over $a$ gives the stated bound by~\eqref{eq:rowdistance}. \qed
 \end{proof}
@@ -212,28 +219,45 @@ Equality holds for constants. The orthogonal decomposition above therefore gives
 \section{The Sharp Bound in Odd Dimension}\label{sec:star}
 %=====================================================================
 
-How small can $\|T\|_2$ be? Recall that $\|T\|_2$ is the largest of the $N-2$ singular values of $T$ on $\one^\perp$. Its square is at least the average of their squares, with equality precisely when all these singular values are equal. How small can we make this average?
-
-Since $T$ vanishes on constants, the sum of these squares is the trace of $TT^{\mathsf T}$, which is also the sum of the squared lengths of the rows of $T$. Can we make each row as short as possible and still have all the singular values on $\one^\perp$ equal?
+To minimize $\sigma(P)=\|T\|_2$, we recall that
+\[
+  \tr(TT^{\mathsf T})=\sum_{i=1}^{N-1}\sigma_i^2=\sum_{i=1}^{N-2}\sigma_i^2\le (N-2)\sigma(P)^2,
+\]
+where $\sigma_i$ are the singular values of $T$ and $\sigma_{N-1}=0$ corresponds to the singular vector $\one$.
+Equality holds when all singular values on $\one^\perp$ are equal.
+Thus we aim to simultaneously minimize $\tr(TT^{\mathsf T})$, or the sum of the squared row lengths of $T$, while attaining equality of the singular values.
 
 \subsection{Equality in the norm bound}
 
-For $a\ne0$, let $S_a=D_aP(G)=\{b\mid D(a,b)>0\}$ be the set of possible output differences. The inputs $z$ and $z+a$ give the same output difference, so $D(a,b)/2$ counts the pairs $\{z,z+a\}$ giving $b$. For each $b\in S_a$, count the first such pair separately from any additional pairs. Writing $[A]$ for one if $A$ holds and zero otherwise, we obtain
+To this end, we attempt to decompose $T$ in a way that is easy to control the length of each row.
+First let
+\[
+  S_a:=D_aP(G)=\{b\mid \exists z.D_aP(z)=b\}=\{b\mid D(a,b)>0\}
+\]
+be the set of possible output differences.
+The inputs $z$ and $z+a$ give the same output difference, so $D(a,b)/2$ counts the pairs $\{z,z+a\}$ giving $b$.
+For each $b\in S_a$, count the first such pair ($J+H$) separately from remaining pairs ($R$):
 \[
   \boxed{D=J+H+2R},\quad
   H(a,b)=2[b\in S_a]-1,\quad
-  R(a,b)=\max\{D(a,b)/2-1,0\}.
+  R(a,b)=\max\{D(a,b)/2-1,0\},
 \]
-Thus the signs of $H$ tell us which output differences are possible, and $R$ counts the additional pairs. A permutation is \emph{almost perfect nonlinear} (APN) if every entry of $D$ is zero or two, i.e., if $R=0$.
+where $[A]:=\textbf{if }A\textbf{ then }1\textbf{ else }0$.
+The signs of $H$ tell us whether $b\in S_a$ or not, and $R$ counts the additional pairs, if any.
+A permutation is \emph{almost perfect nonlinear} (APN) if every entry of $D$ is zero or two, i.e., if $R=0$.
 
-What does an additional pair cost us? Since $N\Pi=J+\Pi$, we have $NT+\Pi=H+2R$. Each row of $T$ has mean zero, so it is orthogonal to the corresponding row of $\Pi$. Taking the squared length of row $a$ gives
+What does an additional pair cost us?
+Since $D-J=NM-(N-1)\Pi=NT+\Pi$, we have $NT+\Pi=H+2R$.
+Each row of $T$ has mean zero, so it is orthogonal to the corresponding row of $\Pi$.
+Taking the squared length of row $a$:
 \begin{equation}\label{eq:rowlength}
   N^2\|\delta_a T\|_2^2+\frac1{N-1}
-  =\sum_{b\in G^*}\bigl(H(a,b)+2R(a,b)\bigr)^2\ge N-1.
+  =\sum_{b\in G^*}\bigl(H(a,b)+2R(a,b)\bigr)^2\ge \sum_{b\in G^*}1 = N-1.
 \end{equation}
-Indeed, each entry of $H$ is $\pm1$, and we add pairs only where it is $+1$. Thus each additional pair strictly increases the squared row length.
+Each entry of $H$ is $\pm1$, and we add pairs only where it is $+1$ (when $b\in S_a$).
+Thus each additional pair strictly increases the squared row length $\|\delta_a T\|_2^2$.
 
-Summing~\eqref{eq:rowlength} over the $N-1$ rows and bounding each squared singular value by $\|T\|_2^2$ gives
+Summing~\eqref{eq:rowlength} over the $N-1$ rows (over $a$) gives
 \begin{equation}\label{eq:tracebound}
   N(N-2)\le N^2\operatorname{tr}(TT^{\mathsf T})\le (N-2)N^2\|T\|_2^2.
 \end{equation}
@@ -296,7 +320,9 @@ The trace argument is the same as the one Høholdt and Janwa use for regular inc
 \end{proof}
 
 \subsection{Crooked permutations satisfy $\st$}\label{sec:gold}
-Theorem~\ref{thm:opt}(iii) lets us check the inner products of the rows of $T$ by looking at the geometry of the derivative images. A particularly simple case is when these images are affine hyperplanes. A permutation is \emph{crooked} if, for each $a\ne0$, the image set $S_a$ of the derivative $D_aP$ is the complement of a linear hyperplane, that is, $S_a=\{b\mid\phi_a(b)=1\}$ for a nonzero linear form $\phi_a$.
+Theorem~\ref{thm:opt}(iii) lets us check the inner products of the rows of $T$ by looking at the geometry of the derivative images.
+A particularly simple case is when these images are affine hyperplanes.
+A permutation is \emph{crooked} if, for each $a\ne0$, the image set $S_a$ of the derivative $D_aP$ is the complement of a linear hyperplane, that is, $S_a=\{b\mid\phi_a(b)\neq 0\}=\{b\mid\phi_a(b)=1\}$ for a nonzero linear form $\phi_a$.
 
 \begin{proposition}\label{prop:crooked}
   Every crooked permutation satisfies condition $\st$.
@@ -324,7 +350,7 @@ Identify $G$ with $\F_N$ as an $\F_2$-vector space. Since Gold permutations are 
 In particular, the cube map $x\mapsto x^3$ is the Gold map with $k=1$. BLS computed its spectral uniformity $\sqrt N$~\cite[Lemma~14]{BLS26}. Theorem~\ref{thm:opt} shows that no permutation does better, settling the minimization problem for spectral uniformity~\cite[Sec.~7]{BLS26} in odd dimension.
 
 \subsection{Condition $\st$ is strictly weaker than crookedness}\label{sec:strict}
-The intersection sizes in Theorem~\ref{thm:opt}(iii) determine $TT^{\mathsf T}$. Do they force the sets $S_a$ themselves to be affine hyperplanes? The following example shows that they do not.
+We also present an example of a permutation that satisfies $\st$ yet is not crooked.
 
 \begin{proposition}[A non-crooked optimal map]\label{prop:x11}
   On $\F_{128}=\F_2[\theta]/(\theta^7+\theta+1)$, the map $P(x)=x^{11}$ satisfies condition $\st$ and is not crooked.
@@ -341,7 +367,9 @@ The intersection sizes in Theorem~\ref{thm:opt}(iii) determine $TT^{\mathsf T}$.
 \section{Even Dimension}\label{sec:even}
 %=====================================================================
 
-In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N$. What goes wrong for even $n$? By Theorem~\ref{thm:opt}(ii), this identity forces every pair of distinct rows of $D$ to have inner product $N$. In even dimension we get a contradiction already by considering pairs of rows whose indices differ by a fixed $c$.
+In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N$.
+By Theorem~\ref{thm:opt}(ii), this identity forces every pair of distinct rows of $D$ to have inner product $N$.
+In even dimension we get a contradiction already by considering pairs of rows whose indices differ by a fixed $c$.
 
 \subsection{The obstruction to equality}\label{sec:parity}
 
@@ -362,7 +390,11 @@ In odd dimension we attained the lower bound by making $TT^{\mathsf T}=(I-\Pi)/N
   \]
   with $x_1\ne x_2$ and $x_3\ne x_4$. Indeed, the quadruple determines $a=x_1+x_2$ and $b=P(x_1)+P(x_2)$.
 
-  All four inputs must be distinct. If two coincide, their outputs cancel in the second equation. The remaining two outputs are then equal, so their inputs also coincide, contradicting $c\ne0$. Consequently every ordering of the four inputs is counted. The sum is a multiple of $24$, hence of three.
+  All four inputs must be distinct.
+  If two coincide, their outputs cancel in the second equation.
+  The remaining two outputs are then equal, so their inputs also coincide, contradicting $c\ne0$.
+  Consequently every ordering of the four inputs is counted.
+  The sum is a multiple of $4!=24$, hence of three.
 
   If every inner product were $N$, the sum would be $N(N-2)$. But for even $n$ we have $N=4^{n/2}\equiv1\pmod3$, so $N(N-2)\equiv-1\pmod3$. This contradiction also rules out $\st$ by Theorem~\ref{thm:opt}(ii). \qed
 \end{proof}
