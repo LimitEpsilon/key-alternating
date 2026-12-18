@@ -528,7 +528,7 @@ If $\rho(Q)\ge N^{-1/2}$, then $\varepsilon_{r+1}(P)<\varepsilon_{r+1}(Q)$ for e
 Thus minimizing the spectral norm need not minimize the spectral radius.
 
 \paragraph{Verification.}
-We know that the claims of Theorem~\ref{thm:fast} are correct because we have verified them in Lean~4 (Appendix~\ref{app:lean}). We have not yet had enough time to understand every detail of the proof. We describe the construction and outline the proof here. Appendix~\ref{app:proof} gives the detailed argument.
+We know that the claims of Theorem~\ref{thm:fast} are correct because we have verified them in Lean~4 (Appendix~\ref{app:lean}). We have not yet had enough time to understand every detail of the proof. We describe the construction and outline the proof here. Appendix~\ref{app:proof} gives the full, detailed argument.
 
 \subsection{The form of the permutation}\label{sec:fast}
 
@@ -584,7 +584,7 @@ that is, $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$: a difference in $D_{\rm in}$ m
 
 It remains to bound $\rho(P)$.
 This subsection explains why the form $P=L\circ\Phi$ makes a small spectral radius possible, what stands in the way, and which component is responsible for each repair.
-It ends with the list of requirements on the components. Appendix~\ref{app:proof} discharges them one at a time.
+It ends with the list of requirements on the components. Appendix~\ref{app:proof} proves that the construction meets these requirements.
 
 \paragraph{The target.}
 Since $N=h^2$ or $2h^2$, the rate to beat is of order $1/h$. We therefore study $hT$ and ask that its powers decay.
