@@ -20,6 +20,8 @@
 \titlerunning{Spectral Uniformity and Pairwise Independence}
 \author{Anand John \and Joonhyup Lee}
 \authorrunning{A. John and J. Lee}
+\institute{MIT\\
+\email{anandj@mit.edu, joonhyup@mit.edu}}
 \maketitle
 
 \begin{abstract}
@@ -31,7 +33,7 @@
   We write $\sigma(P)$ for its second-largest singular value (the largest being 1); the spectral uniformity is simply $|G|\sigma(P)$.
 
   We prove that $\sigma(P)\ge |G|^{-1/2}$ for every permutation, with equality exactly under an integer condition $\st$ on the DDT.
-  When $n$ is odd, this bound is attained, and we prove that the permutations satisfying $\st$ \emph{strictly contain} the crooked permutations: there are non-crooked permutations that satisfy $\st$.
+  When $n$ is odd, this bound is attained. We prove that the permutations satisfying $\st$ \emph{strictly contain} the crooked permutations by exhibiting a non-crooked permutation satisfying $\st$ in dimension seven.
   When $n$ is even, no permutation satisfies $\st$.
   We propose a corresponding condition $\ste$ which is not proven to be optimal but is satisfied by the inverse map, which we prove to have minimal spectral uniformity among power permutations.
   Finally, minimizing spectral uniformity need not give the fastest convergence to pairwise independence.
@@ -131,7 +133,7 @@ The actual long-run rate is the \emph{spectral radius} $\rho(P)$ of $T$, the lar
 
 Our paper makes the following contributions:
 \begin{itemize}
-  \item \textbf{The exact condition to minimize the spectral uniformity, which is attained when $n$ is odd (Section~\ref{sec:star}).}
+  \item \textbf{Equality in the lower bound on spectral uniformity, attained when $n$ is odd (Section~\ref{sec:star}).}
     We prove that every permutation has $\sigma(P)\ge N^{-1/2}$, that is, spectral uniformity at least $\sqrt{N}$.
     We present an integer condition $\st$ on the DDT that holds if and only if this bound is attained.
     The bound is tight when $n$ is odd. Every crooked permutation, i.e., one for which the possible output differences form an affine hyperplane for each $d\ne0$, satisfies $\st$.
@@ -141,7 +143,7 @@ Our paper makes the following contributions:
     In even dimension a counting argument modulo~3 rules out $\st$. We ask whether subtracting two from one entry in each row and each column of $D$ can restore this orthogonality.
     This gives condition $\ste$, which we do not prove optimal but which is satisfied by the inverse map.
     We prove that inversion is optimal among power permutations $x\mapsto x^d$ of $\F_{2^n}$, with $N\sigma=\sqrt{N}+2$.
-  \item \textbf{Limits of the spectral bound (Sections~\ref{sec:beyond}--\ref{sec:components}).}
+  \item \textbf{Limits of the spectral bound (Section~\ref{sec:beyond} and Appendix~\ref{app:proof}).}
     For every sufficiently large $n$ we construct a permutation $P$ with the largest possible spectral norm $\sigma(P)=1$, yet $\rho(P)$ is polynomially smaller than $N^{-1/2}$.
     Every minimizer in odd dimension and every minimizing power permutation in even dimension, including inversion, has $\rho\ge N^{-1/2}$. Our error is smaller from round~26 on in even dimension and round~47 on in odd dimension, and the ratio tends to zero exponentially.
   \item \textbf{Lean~4 formalization (Appendix~\ref{app:lean}).}
@@ -158,7 +160,7 @@ We group the prior work by the three ingredients of this paper.
 Lai, Massey and Murphy introduced Markov ciphers and the Markov chain of differences \cite{LMM91}.
 O'Connor and Goli\'c treated differential and linear cryptanalysis in this common framework \cite{OG94}, and O'Connor used the Gram matrix $DD^{\mathsf T}$ of the rows of the DDT to study the convergence of the chain \cite{OC95}.
 The rate of convergence has since been studied through the second-largest eigenvalue of the transition matrix \cite{Xue16,Den21}.
-Our Part~II concerns exactly the gap between this eigenvalue and the singular value that the spectral bound uses.
+Our Part~II concerns the gap between the second-largest eigenvalue modulus and the second-largest singular value, both counted with multiplicity.
 
 \begingroup\emergencystretch=1.5em
 \emph{Pairwise independence of block ciphers.}
@@ -171,7 +173,7 @@ We work in the simplest setting of this line, a single permutation of the whole 
 Nyberg introduced differential uniformity and determined it for the inverse map and for the power maps $x^{2^k+1}$ of Gold~\cite{Nyb93,Gold68}.
 Bending and Fon-Der-Flaass described the geometry of the derivatives of crooked functions \cite{BF98}.
 Kyureghyan classified the crooked power maps \cite{Kyu07}, and Dillon and Dobbertin constructed the related cyclic difference sets \cite{DD04}.
-Spectral uniformity is a finer invariant than differential uniformity: by Theorem~\ref{thm:opt} its minimum requires an APN permutation whose sets of output differences also meet uniformly.
+Spectral uniformity is a finer invariant than differential uniformity: by Theorem~\ref{thm:opt} attaining the lower bound $\sqrt N$ requires an APN permutation whose sets of output differences also meet uniformly.
 H{\o}holdt and Janwa characterized equality in a trace bound for regular incidence matrices \cite{HJ12}.
 Our contribution is to show that equality for an \emph{arbitrary} permutation forces such an incidence structure.
 In even dimension our obstruction is a count modulo~3. Carlet gives a related obstruction through moments of the Walsh transform \cite[Cor.~3.4]{Car18}.
@@ -180,8 +182,8 @@ It does not come from the scarcity of APN permutations, which exist in dimension
 \emph{Mixing by a fixed permutation and random translations.}
 A round of the cipher applies a fixed permutation after a uniformly random translation.
 Random walks of this shape on cyclic groups, where the fixed map is multiplication by a constant, go back to Chung, Diaconis and Graham, and their mixing time was determined by Eberhard and Varj\'u \cite{EV21}.
-Such chains are not reversible, so their transition matrices need not be normal and singular values need not describe the long-run rate.
-Our construction in Part~II exploits this to the extreme: one step does not contract at all, yet the long-run rate beats every minimizer of the spectral norm.
+Such chains need not be reversible, so their transition matrices need not be normal and singular values need not describe the long-run rate.
+Our construction in Part~II exploits this to the extreme: one step does not contract at all, yet the long-run rate beats every minimizer of the spectral norm in odd dimension and every minimizing power permutation in even dimension.
 
 
 \paperpart{Part I. Spectral Uniformity}
@@ -212,9 +214,9 @@ Since $uM=u$ and $\delta_a-u$ is centered (i.e. in $\one^\perp$),
 Thus $M$ evolves the distribution and $T$ evolves its error from uniform.
 For $r\ge1$ this error is row $a$ of $T^r$.
 
-We also connect the spectral norm $\sigma(P)$ --- the second-largest singular value for $M$ --- with the Euclidean operator norm of $T$:
+Since $M$ is doubly stochastic, $\|M\|_2\le\sqrt{\|M\|_1\|M\|_\infty}=1$. The constants account for one singular value equal to one. The second-largest singular value of $M$, counted with multiplicity, is therefore the norm of its restriction to $\one^\perp$. Thus
 \[
-  \|T\|_2=\max_{0\ne v}\frac{\|vT\|_2}{\|v\|_2}=\max_{0\ne v\in\one^\perp}\frac{\|vM\|_2}{\|v\|_2}=\max\{\text{singular value of }M<1\}=\sigma(P).
+  \|T\|_2=\max_{0\ne v}\frac{\|vT\|_2}{\|v\|_2}=\max_{0\ne v\in\one^\perp}\frac{\|vM\|_2}{\|v\|_2}=\sigma(P).
 \]
 
 Now we can prove the main result of this section.
@@ -428,7 +430,7 @@ How close can we come to the bound in even dimension? Recall from Section~\ref{s
 \[
   NvT=vD=vH+2vR.
 \]
-We cannot have both $HH^{\mathsf T}=NI-J$ and $R=0$. Can we retain the same orthogonality on $\one^\perp$ while distributing the additional pairs uniformly?
+We cannot have both $HH^{\mathsf T}=NI-J$ and $R=0$. Can we retain $HH^{\mathsf T}=NI-J$ while distributing the additional pairs uniformly?
 
 Suppose each row and each column of $R$ sums to $t$. Then each row and each column of $H$ sums to $1-2t$. Since $HH^{\mathsf T}=NI-J$ fixes $\one$, we must have $(1-2t)^2=1$. The case $t=0$ gives $\st$, which we have ruled out. This leaves $t=1$. As the entries of $R$ are nonnegative integers, $R$ must be a permutation matrix.
 
@@ -513,7 +515,7 @@ In both cases $\rho(Q)=\sigma(Q)\ge N^{-1/2}$.
 In odd dimension it follows from $\st$ making $T_Q$ a scaled isometry on $\one^\perp$.
 For even dimensions, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} implies $T_Qf=\sigma(Q)f$ for the centered subfield indicator $f$.
 
-In this section, we present a general construction for $P$ in both even and odd powers that has the worst $\sigma(P)$ of $1$ yet is strictly better than $1/\sqrt{N}$ for $\rho(P)$.
+In this section, we present a general construction for $P$ in both even and odd dimensions that has the worst $\sigma(P)$ of $1$ yet is strictly better than $1/\sqrt{N}$ for $\rho(P)$.
 \begin{theorem}\label{thm:fast}
 For every sufficiently large $n$ there is a permutation $P$ on $N=2^n$ blocks satisfying
 \[
@@ -523,7 +525,10 @@ For every sufficiently large $n$ there is a permutation $P$ on $N=2^n$ blocks sa
 If $\rho(Q)\ge N^{-1/2}$, then $\varepsilon_{r+1}(P)<\varepsilon_{r+1}(Q)$ for every $r\ge25$ in even dimension and every $r\ge46$ in odd dimension.
 \end{theorem}
 
-That is, the minimal spectral radius is not achievable by minimizing the spectral norm.
+Thus minimizing the spectral norm need not minimize the spectral radius.
+
+\paragraph{Verification.}
+We know that the claims of Theorem~\ref{thm:fast} are correct because we have verified them in Lean~4 (Appendix~\ref{app:lean}). We have not yet had enough time to understand every detail of the proof. We describe the construction and outline the proof here. Appendix~\ref{app:proof} gives the detailed argument.
 
 \subsection{The form of the permutation}\label{sec:fast}
 
@@ -539,7 +544,7 @@ Our permutation has the form $P=L\circ\Phi$:
 \]
 Here $\theta$ and each $A_v$ are permutations of $X$, $g:X\to I$ and $L$ is an invertible binary linear map.
 The map $\Phi$ moves the tag into the data word and uses the data to form the next tag.
-We can invert it by recovering $v$ first: the structure is so that a random $v$ would randomize the other regions as well.
+We can invert it by recovering $v$ first.
 The last map $L$ exchanges one bit between the data and tag.
 
 \paragraph{The derivative of $P$.}
@@ -579,7 +584,7 @@ that is, $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$: a difference in $D_{\rm in}$ m
 
 It remains to bound $\rho(P)$.
 This subsection explains why the form $P=L\circ\Phi$ makes a small spectral radius possible, what stands in the way, and which component is responsible for each repair.
-It ends with the list of requirements on the components. Sections~\ref{sec:recurrence}--\ref{sec:components} discharge them one at a time.
+It ends with the list of requirements on the components. Appendix~\ref{app:proof} discharges them one at a time.
 
 \paragraph{The target.}
 Since $N=h^2$ or $2h^2$, the rate to beat is of order $1/h$. We therefore study $hT$ and ask that its powers decay.
@@ -618,13 +623,13 @@ This is how a matrix of spectral norm one can have a spectral radius far below $
 Four effects prevent $T^2$ from vanishing. Each is assigned to one component of $P$.
 \begin{enumerate}
  \item \emph{Exceptional tag differences.} The uniformity of $k$ must fail at $i=0$, where both inputs use the same $A_v$ and $k\ne0$ for $w\ne0$. With our data maps it fails at exactly one more tag difference $a$. There $f'$ still depends on $w$, through individual values of $f$ at points determined by the $A_v$. We record this dependence in two functions $p,q$ of $w$, the \emph{deviations} of $f'$ from its average over $w$ at these two tag differences.
- \item \emph{The missing difference.} The origin is not a difference, so the average $\bar f(0,0)$ omits one term. With $L$ the identity this leaves a multiple of the mean of $f$ over $D_{\rm in}$, which $hT$ returns with the opposite sign at every step. Then $T$ would have an eigenvalue near $-1/h$ and $P$ would not beat $Q$. The term lives on the same set $D_{\rm in}$ that gives $\sigma(P)=1$. We let $L$ exchange one bit between the data word and the tag. A step then reads the average over half of the tags, which retains one more linear functional of $f$, the difference of the two half averages. For a suitable $\theta$ this functional and the mean over $D_{\rm in}$ cancel each other within two steps.
+ \item \emph{The missing difference.} The origin is not a difference, so the average $\bar f(0,0)$ omits one term. In even dimension, with $L$ the identity, this leaves a multiple of the mean of $f$ over $D_{\rm in}$. In the leading update, $hT$ returns this contribution with the opposite sign. The term lives on the same set $D_{\rm in}$ that gives $\sigma(P)=1$. We let $L$ exchange one bit between the data word and the tag. A step then reads the average over half of the tags, which retains one more linear functional of $f$, the difference of the two half averages. For a suitable $\theta$ the leading contributions of this functional and the mean over $D_{\rm in}$ cancel within two steps.
  \item \emph{The extra bit.} In odd dimension the data maps do not average the bit difference. If $g$ were constant then $\beta=b$ would be preserved. The difference $(0,0,1)$ is moved without any averaging, so $L$ must not fix it. Hence $g$ depends on the tag, $L$ adds $\beta$ to the new tag bit, and four more functionals of $f$ survive a step: its value at $(0,0,1)$, the value that will move there next, and two more signed averages that involve the bit.
- \item \emph{The remainder.} Whatever these functionals do not capture returns only through the deviations, and passes through $K$ on the way. We need $K$ to contract centered functions by $O(1/s)$. By Theorem~\ref{thm:opt} applied to $\theta$ this is the best possible order, and inversion attains it, as in Lemma~\ref{lem:inv}.
+ \item \emph{The remainder.} The deviations and, in odd dimension, a correction from the extra bit pass through $K$. We need $K$ to contract centered functions on $X^*\times I$ by $O(1/s)$. By Theorem~\ref{thm:opt} applied to $\theta$ this is the best possible order, and inversion attains it for the tag word, as shown in Section~\ref{sec:signs}.
 \end{enumerate}
 
 \paragraph{Requirements on the components.}
-The second and third items single out a few linear functionals of $f$ that a step does not average away: two in even dimension and six in odd dimension. We collect their values in a vector $\mathbf u$, defined precisely in Section~\ref{sec:recurrence}, and call its entries the \emph{surviving coordinates} of $f$. They are the only part of $f$ that a step passes on at full strength: to leading order $hT$ acts on $\mathbf u$ by a fixed matrix $\mathcal B$. The plan succeeds if $\mathcal B$ is nilpotent and everything else is smaller by a factor $1/s$. This divides the work as follows.
+The second and third items single out a few linear functionals of $f$ that a step does not average away: two in even dimension and six in odd dimension. We collect their values in a vector $\mathbf u$, defined precisely in Section~\ref{sec:norm}, and call its entries the \emph{surviving coordinates} of $f$. After two steps the contribution of the deviations to their update is small, and to leading order $hT$ acts on $\mathbf u$ by a fixed matrix $\mathcal B$. The plan succeeds if $\mathcal B$ is nilpotent and everything else is smaller by a factor $1/s$. This divides the work as follows.
 \begin{center}\small
 \begin{tabular}{@{}l@{\ \ }l@{\ \ }l@{\ \ }l@{}}
 \toprule
@@ -637,21 +642,108 @@ $A,c$ in $A_v$ & keep $p,q$ off $\mathbf u$ & two-step estimate & \S\ref{sec:dat
 \bottomrule
 \end{tabular}
 \end{center}
-The remaining sections follow this division.
+The proof in Appendix~\ref{app:proof} follows this division.
 \begin{itemize}
  \item Section~\ref{sec:recurrence} turns one step into an exact recurrence on a small state. It chooses the multipliers (Section~\ref{sec:action}), defines $L$ and computes $\bar f$ on this state (Section~\ref{sec:exchange}), and reads off what the tag maps must satisfy, which is Lemma~\ref{lem:tag} (Section~\ref{sec:tagreq}).
- \item Section~\ref{sec:contract} proves Theorem~\ref{thm:fast} from Lemma~\ref{lem:tag}.
-   Along the way it finds what the deviations must satisfy, what we call the two-step estimate.
+ \item Section~\ref{sec:contract} proves Theorem~\ref{thm:fast} from Lemma~\ref{lem:tag} and a condition on the deviations that we call the two-step estimate.
  \item Section~\ref{sec:components} constructs the components that are still open. It completes the data maps to meet the two-step estimate (Section~\ref{sec:datachoice}) and constructs the tag maps of Lemma~\ref{lem:tag} (Sections~\ref{sec:signs}--\ref{sec:oddchoice}).
 \end{itemize}
 
 %=====================================================================
-\section{The One-Step Recurrence}\label{sec:recurrence}
+\section{Conclusion}\label{sec:conclusion}
+%=====================================================================
+
+We studied how fast the key-alternating cipher with a single public permutation $P$ of $\F_2^n$ and independent round keys approaches pairwise independence, through the difference chain of $P$.
+
+For the spectral norm the picture is complete in odd dimension. Every permutation satisfies $\sigma(P)\ge N^{-1/2}$, with equality exactly under the integer condition $\st$ on the DDT. Crooked permutations satisfy $\st$, and so does the non-crooked map $x^{11}$ on $\F_{128}$. In even dimension a count modulo~3 excludes $\st$. The relaxed condition $\ste$ gives spectral uniformity at most $\sqrt N+2$, the inverse map satisfies it, and this value is the minimum among power permutations.
+
+For the long-run rate the spectral norm is the wrong guide. We constructed permutations with $\sigma(P)=1$, for which the spectral bound gives nothing, whose spectral radius is polynomially smaller than $N^{-1/2}$. After a constant number of rounds their error is below that of every permutation whose spectral radius is at least $N^{-1/2}$, which includes all the minimizers above. The mechanism is non-normality. In the idealized update~\eqref{eq:ideal} a step writes only on the tag difference and reads only averages over it, so the centered transition matrix is nilpotent to leading order although it preserves the length of one vector.
+
+Several questions remain.
+\begin{itemize}
+ \item \emph{Even dimension.} Is $\sqrt N+2$ the minimum spectral uniformity among all permutations, and not only among power permutations? Equivalently, is $\ste$ optimal?
+ \item \emph{Permutations satisfying $\st$.} Crookedness is sufficient but not necessary. We do not have a description of the permutations satisfying $\st$ in terms of known classes.
+ \item \emph{The smallest spectral radius.} We obtain $\rho(P)=O(N^{-1/2-\eta})$ with $\eta=1/24$ or $1/36$. We do not know the smallest possible $\rho(P)$.
+ \item \emph{Few rounds and concrete sizes.} Our comparison starts at round 26 or 47 and holds for sufficiently large $n$, and several components are chosen by averaging arguments. It would be useful to have explicit permutations that are good in both regimes, and bounds for block sizes of practical interest.
+ \item \emph{Beyond pairs and beyond one permutation.} The same questions can be asked for $t$-wise independence with $t>2$, and for round functions built from small S-boxes and a linear layer, where the spectral bound was first applied~\cite{BLS26}.
+\end{itemize}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Formalization}\label{app:lean}
+
+In Lean~4 with mathlib \cite{KA}, \code{centered} extends $T$ by a zero row and column over $\mathbb C$. The predicate \code{Contracts P c} means $\|vM\|_2^2\le c\|v\|_2^2$ for all $v\in\one^\perp$. The least such $c$ is $\sigma(P)^2$.
+
+\begin{center}\small\renewcommand{\arraystretch}{.89}\renewcommand{\code}[1]{{\footnotesize\ttfamily #1}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.64\linewidth}@{}}
+\toprule
+Result & Lean declarations\\
+\midrule
+Pair reduction and upper bound &
+\code{law\_randomPerm\_pair}, \code{tv\_pair\_eq}, \code{tv\_sq\_le\_coll}, \code{contracts\_excess}\\
+Sharp bound and equality &
+\code{one\_div\_le\_of\_contracts}, \code{contracts\_iff\_star}, \code{gram\_eq\_of\_star}, \code{star\_iff\_overlap}, \code{star\_iff\_signed}, \code{excess\_eq\_of\_star}\\
+Attainment and strict containment &
+\code{Crooked.star}, \code{Gold.crooked}, \code{ExamplesFast.star\_not\_crooked}\\
+Parity and inversion &
+\code{exists\_delta\_antidiag}, \code{not\_star\_of\_even}, \code{Even.inv\_starEven}, \code{StarEven.contracts}, \code{Even.frob\_bound}, \code{Even.inv\_optimal}\\
+Long-run rate &
+\code{worst\_root\_tendsto}, \code{poweredNorm\_root\_tendsto}, \code{worst\_ratio\_root}, \code{worst\_ratio\_tendsto}\\
+Spectral norm minimizers &
+\code{minimizer\_iff\_star}, \code{rate\_star}, \code{Even.power\_minimum}, \code{Even.power\_rate}, \code{Even.inv\_isPowerMinimizer}\\
+Two-word permutation &
+\code{repeated}, \code{repeated\_factor}, \code{Fast.DataAdjoint.formula}\\
+Bit exchange &
+\code{Tag.evenOrder\_apply}, \code{Tag.oddOrder\_bit\_apply}\\
+State and step \eqref{eq:state}--\eqref{eq:step} &
+\code{Difference.State.read}, \code{Difference.step}, \code{Difference.centered\_step}, \code{Difference.update\_valid}\\
+Exchange \eqref{eq:exchange} &
+\code{Difference.exchange}, \code{Difference.even\_step}, \code{Difference.odd\_step}\\
+Tag tests \eqref{eq:tests} &
+\code{Difference.even\_test}, \code{Difference.tests}, \code{Difference.no\_return}\\
+Update of $\mathbf u$ \eqref{eq:hupdate}--\eqref{eq:lead} &
+\code{Difference.expand}, \code{Difference.even\_update}, \code{Difference.odd\_projection}, \code{Difference.odd\_entries}, \code{Difference.even\_square}, \code{Difference.fifth}\\
+Norm bounds \eqref{eq:deviations}--\eqref{eq:lift} &
+\code{Difference.slice\_energy}, \code{Difference.tag\_bound}, \code{Difference.even\_lift}, \code{Difference.odd\_lift}\\
+Choice of the tag &
+\code{Tag.choose\_orbit}, \code{Tag.conjugate\_changes}\\
+Choice of the extra bit &
+\code{Tag.choose\_rule}, \code{Tag.correct\_profiles}\\
+Character tests of \eqref{eq:step} &
+\code{Fast.test\_step}, \code{Fast.Channels.read\_state}\\
+Finite powers \eqref{eq:finite} &
+\code{Tag.even\_orbit}, \code{Tag.fast\_switched\_odd}, \code{Fast.eventually\_both}\\
+Theorem~\ref{thm:fast} &
+\code{Fast.after\_blocks}, \code{Fast.six\_blocks}, \code{Fast.uniform\_comparison}\\
+All pairs, minimizing powers for even $n$ &
+\code{Fast.rounds\_even}, \code{Fast.rounds\_inverse}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lean proves \eqref{eq:state}--\eqref{eq:lift} directly on differences. To bound finite powers in~\eqref{eq:finite}, it applies~\eqref{eq:step} to characters and estimates the resulting Walsh coefficients. The proof of Theorem~\ref{thm:fast} uses only Lean's standard axioms. The example in Proposition~\ref{prop:x11} also trusts the native compiler.
+
+\clearpage
+\section{Proof of Theorem~\ref{thm:fast}}\label{app:proof}
+\setcounter{secnumdepth}{3}
+% Keep the numbered subheadings in the proof on separate lines.
+\makeatletter
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-14\p@ \@plus -4\p@ \@minus -4\p@}%
+  {6\p@ \@plus 3\p@ \@minus 3\p@}%
+  {\normalfont\normalsize\bfseries\boldmath}}
+\makeatother
+
+%=====================================================================
+\subsection{The One-Step Recurrence}\label{sec:recurrence}
 %=====================================================================
 
 We keep the notation of Section~\ref{sec:beyond}. This section computes $f'=hTf$ exactly. The result is a recurrence on a small state, together with the list of properties of the tag maps that make its leading part nilpotent.
 
-\subsection{Averaging over the data word}\label{sec:action}
+\subsubsection{Averaging over the data word}\label{sec:action}
 
 We now make~\eqref{eq:ideal} exact. We choose the data maps so that it holds for all but two tag differences, compute $f'$ at these two, and collect the result as a recurrence on a small state. The tag maps and $L$ remain arbitrary in this subsection.
 
@@ -683,7 +775,7 @@ Let
 \[
  y(i,b)=\frac1h\sum_{w:(w,i)\ne(0,0)} f(w,i,b)
 \]
-be the \emph{data average} of $f$, and write
+be the \emph{data average} of $f$, and put $u_0=y(0,0)/h$ in both dimensions. In even dimension we omit $R,\hat R$ and all terms indexed by bit value one. We write
 \begin{equation}\label{eq:state}
  f(w,i,b)=\begin{cases}
  b\,hsR &(w,i)=(0,0),\\
@@ -707,7 +799,7 @@ Since $A$ permutes $X^*$, summing the formula for $f'(w,0,b)$ over $w\ne0$ gives
 \end{align}
 This is~\eqref{eq:ideal} with its exceptions. The main term is still $hK\bar f$. The deviations are samples of $f\circ L$ along the two lines $(0,\cdot,b)$ and $(t,\cdot,b+\zeta)$, at points chosen by $A,c$.
 
-\subsection{The bit exchange}\label{sec:exchange}
+\subsubsection{The bit exchange}\label{sec:exchange}
 
 To close the recurrence we must express the right side of~\eqref{eq:step} through the state~\eqref{eq:state} of $f$. The main task is to compute $\bar f$, and this is where $L$ enters. We first take $L$ to be the identity and exhibit the term that does not decay. We then define the exchange that cancels it and compute $\bar f$ in general.
 
@@ -743,7 +835,7 @@ To account for the exceptions in~\eqref{eq:state}, observe that the selected hal
 The three groups of terms correspond to the plan. The function $Z$ is what the exchange retains, $-u_0E_{00}$ is the missing difference, and the deviations enter with a factor $1/h$.
 For odd $n$, $L(0,0,1)=(0,e,1)$ and $a\ne e$, so $R'=y(e,1)/s$ by~\eqref{eq:step}. We write $\hat R=y(e,1)/s$ for this value, the next $R$.
 
-\subsection{Requirements on the tag maps}\label{sec:tagreq}
+\subsubsection{Requirements on the tag maps}\label{sec:tagreq}
 
 The recurrence is now closed: \eqref{eq:step} and~\eqref{eq:exchange} express the next state through the current one and $K$. We read off what $K$ must do for the leading terms to cancel. The outcome is Lemma~\ref{lem:tag}, the list of requirements on $\theta,g$.
 
@@ -760,12 +852,12 @@ We can now say what $K$, and hence $\theta,g$, must provide.
 \begin{itemize}
  \item \emph{Damping.} The deviations enter $y'$ through $K\mathcal J(p+q)$, and $Z$ enters through $hKZ$. To bound both we need $K$ to contract centered functions by $O(1/s)$. Since $K$ fixes tag difference zero, we ask this on $X^*\times I$.
  \item \emph{Cancellation, even $n$.} We need $h\langle\chi,K\chi\rangle=1+O(1/s)$.
- \item \emph{Cancellation, odd $n$.} Here $\mathbf u$ consists of $u_0$, of the coefficients $u_1,u_2,u_3$ and $R$ of $Z$, and of $\hat R$. To project $y'=hKZ+\dots$ onto $\phi$ we need the projections of $K\phi$ and of $KE_{e1}$. The latter are values of $K^{\mathsf T}\phi$ at $(e,1)$. Updating $\hat R$ calls for the values of $K\phi$ and $KE_{e1}$ at $(e,1)$. The large entry at $(0,0,1)$ contributes $sRE_{e1}$ to $Z$. To prevent its return to $(e,1)$ we require $(KE_{e1})(e,1)=0$.
+ \item \emph{Cancellation, odd $n$.} Here $\mathbf u$ consists of $u_0$, of the coefficients $u_1,u_2,u_3$ and $R$ of $Z$, and of $\hat R$. To project $y'=hKZ+\dots$ onto $\phi$ we need the projections of $K\phi$ and of $KE_{e1}$. The latter are $(K^{\mathsf T}\phi)(e,1)/(2h)$ under the uniform inner product. Updating $\hat R$ calls for the values of $K\phi$ and $KE_{e1}$ at $(e,1)$. The large entry at $(0,0,1)$ contributes $sRE_{e1}$ to $Z$. To prevent its return to $(e,1)$ we require $(KE_{e1})(e,1)=0$.
 \end{itemize}
-In odd dimension the matrix $\mathcal B$ is determined by the matrix and the two vectors in~\eqref{eq:tests} below. Any values making $\mathcal B$ nilpotent would serve. Those stated give $\mathcal B^5=0$, as we verify in Section~\ref{sec:cancel}, and they can be attained by a tag map, as we show in Sections~\ref{sec:signs}--\ref{sec:oddchoice}.
+In odd dimension the matrix $\mathcal B$ is determined by the matrix and the two vectors in~\eqref{eq:tests} below. Any values making $\mathcal B$ nilpotent would serve. Those stated give $\mathcal B^5=0$, as we verify in Section~\ref{sec:cancel}, and a tag map attains them up to $O(1/s)$ per entry, as we show in Sections~\ref{sec:signs}--\ref{sec:oddchoice}.
 
 \begin{lemma}[Tag estimates]\label{lem:tag}
-For all sufficiently large $h$ there exist $\theta,g,a,e,\ell$ as in Sections~\ref{sec:fast}--\ref{sec:exchange} such that $K$ has norm $O(1/s)$ on centered functions on $X^*\times I$. On $X\times I$ we have $h\langle\chi,K\chi\rangle=1+O(1/s)$. For odd $n$, $(KE_{e1})(e,1)=0$ and, up to $O(1/s)$ per entry,
+For all sufficiently large $h$ there exist $\theta,g,a,e,\ell$ as in Sections~\ref{sec:fast}, \ref{sec:action} and~\ref{sec:exchange} such that $K$ has norm $O(1/s)$ on centered functions on $X^*\times I$. On $X\times I$ we have $h\langle\chi,K\chi\rangle=1+O(1/s)$. For odd $n$, $(KE_{e1})(e,1)=0$ and, up to $O(1/s)$ per entry,
 \begin{equation}\label{eq:tests}
  h\langle\phi^{\mathsf T},K\phi\rangle
  \simeq\begin{pmatrix}1&0&1\\0&1&0\\1&0&1\end{pmatrix},\quad
@@ -778,10 +870,10 @@ Here $\langle\phi^{\mathsf T},K\phi\rangle$ is the matrix of inner products of t
 \end{lemma}
 
 %=====================================================================
-\section{From the Recurrence to Fast Mixing}\label{sec:contract}
+\subsection{From the Recurrence to Fast Mixing}\label{sec:contract}
 %=====================================================================
 
-We prove Theorem~\ref{thm:fast} assuming Lemma~\ref{lem:tag}. The proof has four parts. We define the norm $\mathcal H$ and split the $d$ steps into three phases. We show that the surviving coordinates follow a nilpotent recursion, up to contributions of the deviations. We isolate the finitely many ways in which these can interfere, which gives the requirement on $A,c$. Finally we show that the surviving coordinates and the deviations control the rest of the state, iterate, and compare with $Q$.
+We prove Theorem~\ref{thm:fast} assuming Lemma~\ref{lem:tag} and the two-step estimate of Section~\ref{sec:deviations}. The proof has four parts. We define the norm $\mathcal H$ and split the $d$ steps into three phases. We show that the surviving coordinates follow a nilpotent recursion, up to contributions of the deviations. We isolate the finitely many ways in which these can interfere, which gives the requirement on $A,c$. Finally we show that the surviving coordinates and the deviations control the rest of the state, iterate, and compare with $Q$.
 
 Fix $\theta,g,a,e,\ell$ as in Lemma~\ref{lem:tag}. Only the linear map $A$ and the offset $c$ in the data maps remain to be chosen. By~\eqref{eq:step} they enter only through $p',q'$. To see how much control we need over these deviations, substitute~\eqref{eq:exchange} into~\eqref{eq:step}. Writing $W=\mathcal J(p+q)$ gives
 \begin{equation}\label{eq:hupdate}
@@ -791,7 +883,7 @@ Fix $\theta,g,a,e,\ell$ as in Lemma~\ref{lem:tag}. Only the linear map $A$ and t
 \end{equation}
 The last two terms occur only in odd dimension. We will bound them directly.
 
-\subsection{The contraction we need}\label{sec:norm}
+\subsubsection{The contraction we need}\label{sec:norm}
 
 Collect the surviving coordinates of Section~\ref{sec:plan}. These are the values that determine $Z$, the missing difference and, in odd dimension, the next value of $R$. Put $\mathbf u=(u_0,u_2)$ in even dimension and $\mathbf u=(u_0,u_1,u_2,u_3,\hat R,R)$ in odd dimension.
 The rest of the state is larger than $\mathbf u$ by a factor $s$. Indeed, surviving coordinates of size one give a term $hKZ$ of norm about $h/s=s$ in~\eqref{eq:hupdate}, and the deviations are samples of $y$. Likewise an entry of size $h$ at a single tag contributes order $s$ to the root mean square. We therefore measure $f$ by
@@ -807,7 +899,7 @@ For $\mathcal H(f)=1$ our goal is
 \]
 where $m=2$ in even dimension and $m=5$ in odd dimension. The middle phase is the nilpotent recursion. The first phase makes the deviations harmless to it, and the last lets the rest of the state follow $\mathbf u$. We begin with the middle phase and identify the terms that could prevent the cancellation. This will tell us what to require of $A,c$ in the first two steps.
 
-\subsection{Cancellation of the surviving coordinates}\label{sec:cancel}
+\subsubsection{Cancellation of the surviving coordinates}\label{sec:cancel}
 
 Under this normalization each entry of $y,p,q$ is $O(s^2)=O(h)$, so $y(0,b)/h=O(1)$. For cancellation we need the leading linear map $\mathcal B$ on $\mathbf u$ to satisfy $\mathcal B^m=0$. We obtain the update by evaluating~\eqref{eq:hupdate} at zero and projecting onto $\chi$ in even dimension. In odd dimension we also evaluate at $(e,1)$ and use all three signs in $\phi$. In either case
 \begin{equation}\label{eq:lead}
@@ -838,7 +930,7 @@ To see which combinations vanish at successive steps, set $\Delta=u_0-2u_3-\hat 
 \]
 After four steps these quantities vanish, forcing $u_1+u_2=u_3=u_0/2$. Substitution gives zero at the next step, so $\mathcal B^5=0$.
 
-\subsection{The contribution of the deviations}\label{sec:deviations}
+\subsubsection{The contribution of the deviations}\label{sec:deviations}
 
 The nilpotent recursion~\eqref{eq:lead} is useful only if the deviations do not disturb it. There are two ways they can interfere. They enter $\mathbf u$ through $\mathcal Y(p,q)$ in~\eqref{eq:lead}. They also enter the next deviations, which by~\eqref{eq:step} are samples of the functions $k\mapsto f(L(j,k,b))$ with $j=0,t$. Since $\ell(j)=0$, the tag difference in $L(j,k,b)$ is $\pi k+eb$. It equals $0$ or $a$ only for $b=0$ and $k\in\{0,e,a,a+e\}$. Elsewhere $f(L(j,k,b))=y(\pi k+eb,b)$. At those four points the data difference is either $j$ or $j+e$.
 
@@ -855,7 +947,7 @@ Since $\|p\|+\|q\|$ can be of order $s$, this gives only $|\mathcal D(p,q)|=O(1)
 \]
 We call this the \emph{two-step estimate}. Section~\ref{sec:datachoice} proves it after we establish the one-step estimates below, which hold for every invertible $A$ and every $c$.
 
-\subsection{From the surviving coordinates to the whole function}\label{sec:lift}
+\subsubsection{From the surviving coordinates to the whole function}\label{sec:lift}
 
 Once $|\mathbf u|$ and $|\mathcal D(p,q)|$ are $O(1/s)$, we need $\|y'\|=O(1)$. This in turn bounds the next deviations by~\eqref{eq:deviations} and~\eqref{eq:step}. We next bound $y'$ away from tag difference zero. We claim that, in root mean square on $X^*\times I$,
 \begin{equation}\label{eq:lift}
@@ -871,7 +963,7 @@ At tag difference zero, $KZ=Z$ and $KW=W$. Since $W(0,1)=0$ and $s\hat RE_{01}$ 
 \]
 Here the error has bounded root mean square. Together with~\eqref{eq:step}, \eqref{eq:lead} and~\eqref{eq:deviations} this gives the one-step bound $\mathcal H(f')=O(1)$.
 
-\subsection{Iteration and comparison of the errors}\label{sec:iterate}
+\subsubsection{Iteration and comparison of the errors}\label{sec:iterate}
 
 \paragraph{Iteration.}
 We now run the three phases. Choose $A,c$ as in Section~\ref{sec:datachoice}. Mark the state of $(hT)^rf$ by a superscript $(r)$. For $r\le d$, the one-step bound gives $\mathcal H((hT)^rf)=O(1)$ since $f$ is centered. By homogeneity, the two-step estimate applied to $(hT)^{r-2}f$ gives $\mathcal D(p^{(r)},q^{(r)})=O(1/s)$ for $2\le r\le d$. Iterating~\eqref{eq:lead} yields
@@ -910,12 +1002,12 @@ For sufficiently large $n$ the right side decreases with $r$. At $r=1+(|I|+3)d$ 
 This proves Theorem~\ref{thm:fast}, subject to the two-step estimate and Lemma~\ref{lem:tag}.
 
 %=====================================================================
-\section{Construction of the Components}\label{sec:components}
+\subsection{Construction of the Components}\label{sec:components}
 %=====================================================================
 
 Two debts remain from Section~\ref{sec:contract}: the two-step estimate for $A,c$ and Lemma~\ref{lem:tag} for the tag maps. Section~\ref{sec:datachoice} settles the first. Sections~\ref{sec:signs} and~\ref{sec:oddchoice} settle the second, first for $\theta$ and then for $g$.
 
-\subsection{Choosing the data maps}\label{sec:datachoice}
+\subsubsection{Choosing the data maps}\label{sec:datachoice}
 
 We now prove the two-step estimate of Section~\ref{sec:deviations}. We need $|\mathcal D(p'',q'')|=O(1/s)$ for every $f$ with $\mathcal H(f)=1$, using the same $A,c$ for all $f$.
 
@@ -928,7 +1020,7 @@ For $j=0,t$ we have $f'(L(j,k,b))=y'(\pi k+eb,b)$ outside four points $k$. Subst
 By~\eqref{eq:step}, $p''$ samples these functions at $Aw$ on $X^*$ and $q''$ at $Aw+c$ on $X$. Center each function before substitution. For $q''$ the subtraction in~\eqref{eq:step} already does this. For $p''$ center on $X^*$ and extend by zero. This costs only $O(1)$ in the combination since $\EE_{w\ne0}p''(w,b)=y''(0,b)/(h-1)=O(1)$ by the one-step bound applied twice.
 
 \paragraph{The sampling requirement.}
-Each functional in $\mathcal D$ has norm $O(1/s)$ and each of the fixed functions has norm $O(s)$. To gain a factor $1/s$ in their pairing we want only diagonal terms to survive in the expected square. For this it suffices that the sample points be pairwise independent, and $A$ must remain an invertible linear map. We use two coefficients to make images of distinct nonzero words pairwise independent and a fourth-degree term to bound the kernel size. Pick $\lambda_0,\lambda_1,\lambda_2,c$ independently and uniformly in $X$ and set
+Each functional in $\mathcal D$ has norm $O(1/s)$ and each of the fixed functions has norm $O(s)$. To gain a factor $1/s$ in their pairing we want only diagonal terms to survive in the expected square. For this it suffices that the sample points be pairwise independent before we condition on $A$ being invertible. We use two coefficients to make images of distinct nonzero words pairwise independent and a fourth-degree term to bound the kernel size. Pick $\lambda_0,\lambda_1,\lambda_2,c$ independently and uniformly in $X$ and set
 \[
  (Aw)^4=\lambda_0 w+\lambda_1w^2+\lambda_2w^4.
 \]
@@ -948,7 +1040,7 @@ It remains to ensure that $A$ is invertible. Fix $\lambda_2\ne0$. On average the
 \]
 In particular the probability of invertibility is bounded below by a constant. The expected sum of squares over our bounded number of functionals and functions is still $O(1/h)$ when restricted to invertible $A$. Some choice therefore makes every pairing $O(1/s)$. The errors of norm $O(1)$ also cost only $O(1/s)$, proving the two-step estimate.
 
-\subsection{Choosing the tag permutation}\label{sec:signs}
+\subsubsection{Choosing the tag permutation}\label{sec:signs}
 
 It remains to prove Lemma~\ref{lem:tag}. It asks four things of the tag maps:
 \begin{enumerate}
@@ -991,7 +1083,7 @@ The bound is stable in the sense we need. If we change $\theta$ or $g$ at $O(s)$
 From here on we are free to change $\theta$ and $g$ at $O(s)$ tags.
 
 \paragraph{The remaining requirements as sums of signs.}
-We now express the quantities in~\eqref{eq:tests} through the tag maps. These are the projections of $K$ onto the signs in $\phi$ and its values at $(e,1)$ in odd dimension. In even dimension only the projection onto $\chi$ remains. Let $F,F'$ each be $1$ or $\chi$. Then
+We now express the quantities in~\eqref{eq:tests} through the tag maps. These are the projections of $K$ onto the signs in $\phi$ and its values at $(e,1)$ in odd dimension. In even dimension only the projection onto $\chi$ remains. The following identities involving $\xi$ or $(e,1)$ are for odd dimension only. Let $F,F'$ each be $1$ or $\chi$. Then
 \begin{align*}
  h\langle F,KF'\rangle
  &=\frac1h\Bigl(\sum_vF(v)F'(\theta(v))\Bigr)^2,\\
@@ -1065,7 +1157,7 @@ Indeed the list is closed under both operations by the formula for $z_{\rm out}$
 
 Since $U,V$ each sum to zero, there are $(h+\kappa)/4$ words with $U=V=1$. Choose one such $z\ne0$ and put $a=eS(z)$. This gives $\ell(a)=\ell(\theta(a))=0$. This completes the construction for even $n$. In odd dimension the two sums $\mathcal A(\chi\circ\theta)$ and $\mathcal A(\chi\circ \theta^{-1})$ are both $\kappa-4$, as shown above.
 
-\subsection{Choosing the extra bit in odd dimension}\label{sec:oddchoice}
+\subsubsection{Choosing the extra bit in odd dimension}\label{sec:oddchoice}
 
 With $\theta,e,a$ fixed, only $g$ remains, and only in odd dimension. We still need the eight sums in~\eqref{eq:targets} involving $\tau$ and the condition $(KE_{e1})(e,1)=0$. Write $\Xi(z)=\tau(eS(z))$ for the sign to be chosen, in the coordinates of $U,V$. Since $S$ moves only $O(s)$ words, we may start with
 \[
@@ -1113,82 +1205,5 @@ To split each triple into eight classes according to $\Xi,\Xi_{\rm in},\Xi_{\rm 
 Expand the indicators of the last three signs on each triple class. Sum the bounds for the finitely many nonconstant terms, taking their fixed signs and class restrictions as weights. Averaging over the $h/2-1$ allowed coefficients gives the claim.
 
 Take the first eligible words in the fixed ordering for each prescribed flip, and let $(-1)^{g(eS(z))}$ be the resulting sign. This gives~\eqref{eq:targets} and prevents a return to $(e,1)$. The changes of coordinates and the flips together affect only $O(s)$ tags, so the norm bound still holds. This proves Lemma~\ref{lem:tag} and completes the proof of Theorem~\ref{thm:fast}. \qed
-
-%=====================================================================
-\section{Conclusion}\label{sec:conclusion}
-%=====================================================================
-
-We studied how fast the key-alternating cipher with a single public permutation $P$ of $\F_2^n$ and independent round keys approaches pairwise independence, through the difference chain of $P$.
-
-For the spectral norm the picture is complete in odd dimension. Every permutation satisfies $\sigma(P)\ge N^{-1/2}$, with equality exactly under the integer condition $\st$ on the DDT. Crooked permutations satisfy $\st$, and so does the non-crooked map $x^{11}$ on $\F_{128}$. In even dimension a count modulo~3 excludes $\st$. The relaxed condition $\ste$ gives spectral uniformity at most $\sqrt N+2$, the inverse map satisfies it, and this value is the minimum among power permutations.
-
-For the long-run rate the spectral norm is the wrong guide. We constructed permutations with $\sigma(P)=1$, for which the spectral bound gives nothing, whose spectral radius is polynomially smaller than $N^{-1/2}$. After a constant number of rounds their error is below that of every permutation whose spectral radius is at least $N^{-1/2}$, which includes all the minimizers above. The mechanism is non-normality. A step of the chain writes only on the tag difference and reads only averages over it, so the centered transition matrix is nilpotent to leading order although it preserves the length of one vector.
-
-Several questions remain.
-\begin{itemize}
- \item \emph{Even dimension.} Is $\sqrt N+2$ the minimum spectral uniformity among all permutations, and not only among power permutations? Equivalently, is $\ste$ optimal?
- \item \emph{Permutations satisfying $\st$.} Crookedness is sufficient but not necessary. We do not have a description of the permutations satisfying $\st$ in terms of known classes.
- \item \emph{The smallest spectral radius.} We obtain $\rho(P)=O(N^{-1/2-\eta})$ with $\eta=1/24$ or $1/36$. We do not know the smallest possible $\rho(P)$, nor a lower bound on $\rho$ that holds for every permutation.
- \item \emph{Few rounds and concrete sizes.} Our comparison starts at round 26 or 47 and holds for sufficiently large $n$, and several components are chosen by averaging arguments. In the first rounds the permutations of Part~I are better. It would be useful to have explicit permutations that are good in both regimes, and bounds for block sizes of practical interest.
- \item \emph{Beyond pairs and beyond one permutation.} The same questions can be asked for $t$-wise independence with $t>2$, and for round functions built from small S-boxes and a linear layer, where the spectral bound was first applied~\cite{BLS26}.
-\end{itemize}
-
-\bibliographystyle{splncs04}
-\bibliography{references}
-
-\clearpage
-\appendix
-\section{Formalization}\label{app:lean}
-
-In Lean~4 with mathlib \cite{KA}, \code{centered} extends $T$ by a zero row and column over $\mathbb C$. The predicate \code{Contracts P c} means $\|vM\|_2^2\le c\|v\|_2^2$ for all $v\in\one^\perp$. The least such $c$ is $\sigma(P)^2$.
-
-\begin{center}\small\renewcommand{\arraystretch}{.92}\renewcommand{\code}[1]{{\footnotesize\ttfamily #1}}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.64\linewidth}@{}}
-\toprule
-Result & Lean declarations\\
-\midrule
-Pair reduction and upper bound &
-\code{law\_randomPerm\_pair}, \code{tv\_pair\_eq}, \code{tv\_sq\_le\_coll}, \code{contracts\_excess}\\
-Sharp bound and equality &
-\code{one\_div\_le\_of\_contracts}, \code{contracts\_iff\_star}, \code{gram\_eq\_of\_star}, \code{star\_iff\_overlap}, \code{star\_iff\_signed}, \code{excess\_eq\_of\_star}\\
-Attainment and strict containment &
-\code{Crooked.star}, \code{Gold.crooked}, \code{ExamplesFast.star\_not\_crooked}\\
-Parity and inversion &
-\code{exists\_delta\_antidiag}, \code{not\_star\_of\_even}, \code{Even.inv\_starEven}, \code{StarEven.contracts}, \code{Even.frob\_bound}, \code{Even.inv\_optimal}\\
-Long-run rate &
-\code{worst\_root\_tendsto}, \code{poweredNorm\_root\_tendsto}, \code{worst\_ratio\_root}, \code{worst\_ratio\_tendsto}\\
-Spectral norm minimizers &
-\code{minimizer\_iff\_star}, \code{rate\_star}, \code{Even.power\_minimum}, \code{Even.power\_rate}, \code{Even.inv\_isPowerMinimizer}\\
-Two-word permutation &
-\code{repeated}, \code{repeated\_factor}, \code{Fast.DataAdjoint.formula}\\
-Bit exchange &
-\code{Tag.evenOrder\_apply}, \code{Tag.oddOrder\_bit\_apply}\\
-State and step \eqref{eq:state}--\eqref{eq:step} &
-\code{Difference.State.read}, \code{Difference.step}, \code{Difference.centered\_step}, \code{Difference.update\_valid}\\
-Exchange \eqref{eq:exchange} &
-\code{Difference.exchange}, \code{Difference.even\_step}, \code{Difference.odd\_step}\\
-Tag tests \eqref{eq:tests} &
-\code{Difference.even\_test}, \code{Difference.tests}, \code{Difference.no\_return}\\
-Update of $\mathbf u$ \eqref{eq:hupdate}--\eqref{eq:lead} &
-\code{Difference.expand}, \code{Difference.even\_update}, \code{Difference.odd\_projection}, \code{Difference.odd\_entries}, \code{Difference.even\_square}, \code{Difference.fifth}\\
-Norm bounds \eqref{eq:deviations}--\eqref{eq:lift} &
-\code{Difference.slice\_energy}, \code{Difference.tag\_bound}, \code{Difference.even\_lift}, \code{Difference.odd\_lift}\\
-Choice of the tag &
-\code{Tag.choose\_orbit}, \code{Tag.conjugate\_changes}\\
-Choice of the extra bit &
-\code{Tag.choose\_rule}, \code{Tag.correct\_profiles}\\
-Character tests of \eqref{eq:step} &
-\code{Fast.test\_step}, \code{Fast.Channels.read\_state}\\
-Finite powers \eqref{eq:finite} &
-\code{Tag.even\_orbit}, \code{Tag.fast\_switched\_odd}, \code{Fast.eventually\_both}\\
-Theorem~\ref{thm:fast} &
-\code{Fast.after\_blocks}, \code{Fast.six\_blocks}, \code{Fast.uniform\_comparison}\\
-Comparison for every pair &
-\code{Fast.rounds\_even}, \code{Fast.rounds\_inverse}\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Lean proves \eqref{eq:state}--\eqref{eq:lift} directly on differences. To bound finite powers in~\eqref{eq:finite}, it applies~\eqref{eq:step} to characters and estimates the resulting Walsh coefficients. The proof of Theorem~\ref{thm:fast} uses only Lean's standard axioms. The example in Proposition~\ref{prop:x11} also trusts the native compiler.
 
 \end{document}
