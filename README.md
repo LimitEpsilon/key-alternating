@@ -1,7 +1,7 @@
 # Spectral Uniformity and Pairwise Independence in XOR Key-Alternating Ciphers
 
 This Lean 4 formalization accompanies the [paper](docs/main.pdf) by Anand John and Joonhyup Lee.
-The table follows [Appendix A](docs/main.pdf#page=24). All declarations are in the `KeyAlternating` namespace.
+The table follows [Appendix A](docs/main.pdf#page=26). All declarations are in the `KeyAlternating` namespace.
 
 | Result | Lean declarations |
 | --- | --- |

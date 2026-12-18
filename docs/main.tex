@@ -461,71 +461,84 @@ The error ratio has limiting $r$th root $\rho(P)/\rho(Q)=O(N^{-\eta})$. To see w
 
 In even dimension $P$ beats every minimizing power permutation, including inversion, from round~26 on for every pair of distinct inputs. Indeed, for $Q(x)=x^d$, scaling the input difference by $\lambda\ne0$ scales the next difference in law by $\lambda^d$. Iterating gives the same distance from uniform for every nonzero initial difference.
 
-\subsection{Construction of the permutation}\label{sec:fast}
+\subsection{The form of the permutation}\label{sec:fast}
 
-How can $\|T\|_2=1$ if $T^r$ decays so quickly? We will make the output difference reveal whether the inputs agree in one word, then prevent this information from passing unchanged through successive rounds.
+To obtain $\|T\|_2=1$, we make the output difference reveal whether the inputs agree in one word. To make $T^r$ decay quickly, we move this information to a different word, where the next step can average it away.
 
-Put $h=2^{\lfloor n/2\rfloor}$ and $X=\F_h$. Split a block into two words $(x,v)\in X^2$, which we call the data and the tag. For odd $n$ there is also a bit $b\in I=\F_2$. For even $n$ put $I=\{0\}$ and omit all terms specific to the extra bit. We identify $G$ with $X\times X\times I$ by a binary linear bijection.
-
-\paragraph{What should one step preserve?}
-We want to tell from the output difference whether the two input tags were equal. We can do this by putting $\theta(v)$ in the first word, for any permutation $\theta$ of $X$. In the next round this word will be the data. Can we make the new tag difference independent of the data difference?
-
-For a fixed tag $v$, multiply the data by a nonzero $\mu_v\in X$. For input difference $(w,i)$ the two products differ by
+Put $h=2^{\lfloor n/2\rfloor}$ and $X=\F_h$. Write a block as $(x,v,b)$, with data word $x$ and tag $v$ in $X$. In odd dimension we have an extra bit $b\in I=\F_2$. In even dimension put $I=\{0\}$ and omit all terms specific to the bit. We identify $G$ with $X\times X\times I$ by a binary linear bijection. Our permutation has the form
 \[
- \mu_v x+\mu_{v+i}(x+w)=(\mu_v+\mu_{v+i})x+\mu_{v+i}w.
+ \boxed{(x,v,b)\ \xrightarrow{\ \Phi\ }\ \bigl(\theta(v),A_v(x),b+g(v)\bigr)\ \xrightarrow{\ L\ }\ P(x,v,b)}.
 \]
-Whenever the multipliers differ, a uniform $x$ makes this difference uniform for every $w$. There are $h$ tags but only $h-1$ nonzero multipliers. Repeating just one multiplier, at $0$ and $a\ne0$, leaves only two exceptional tag differences, $i=0$ and $i=a$.
+Thus $P=L\circ\Phi$. Here $\theta$ and each $A_v$ are permutations of $X$, $g:X\to I$ and $L$ is an invertible binary linear map. The map $\Phi$ moves the tag into the data word and uses the data to form the next tag. We can invert it by recovering $v$ first. The last map $L$ will exchange one bit between the two words.
 
-\paragraph{Tag and data maps.}
-We can still apply an invertible binary linear map $A$ to $x$ before multiplying, and add an offset $c\in X$ at tag zero. Neither change affects the uniformity just proved. We will use $A$ and $c$ to control the two exceptions. In odd dimension we also add a function $g:X\to I$ of the tag to the extra bit, since leaving that bit unchanged would preserve its difference forever. Taking $\theta(0)=0$, put
+\paragraph{The one-step norm is already one.}
+Since $L$ is linear and invertible, we can undo it on differences. Before $L$ the first word difference vanishes exactly when the input tags agree. Put
 \[
- \Phi(x,v,b)=\bigl(\theta(v),\,\mu_v Ax+c[v=0],\,b+g(v)\bigr),
- \qquad \mu_v=\begin{cases}1&v=0,\\v/a&v\ne0.\end{cases}
+ D_{\rm in}=(X\times\{0\}\times I)\cap G^*,\qquad
+ D_{\rm out}=L(\{0\}\times X\times I)\cap G^*.
 \]
-To invert $\Phi$, first recover $v$ from $\theta(v)$, then $b$ and $x$.
+Then $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$. Both sets have size $h|I|-1$, so $T$ maps one centered indicator to another of the same nonzero norm. Hence $\sigma(P)=1$ for every choice of the components.
 
-\paragraph{Why exchange one bit?}
-Consider even $n$. Averaging a mean-zero function of the tag difference over all $h$ tags gives zero. But when the data difference is zero we must omit the zero tag difference as well, since the chain runs on $G^*$. The omitted value has weight $1/h$, exactly the scale we want to beat. Can we introduce a second term that cancels this one? By exchanging one bit between the words we can average over just half the tags at a time. The two half averages are opposites, and we will use the choice of $\theta$ to control how they enter the next step.
+\paragraph{What remains to prove.}
+Since $N=h^2$ or $2h^2$, the rate to beat is of order $1/h$. Put $s=\sqrt h$. We will show that after the first step, each group of $d$ steps of $hT$ contracts by a factor $O(1/s)$ in a norm specified in Section~\ref{sec:contract}, where $d=6$ for even $n$ and $d=9$ for odd $n$. This gives a rate $O(1/(hs^{1/d}))$ for $T$, hence the exponent $\eta=1/(4d)$ in Theorem~\ref{thm:fast}. To get the round counts we will also bound the cost of passing to and from this norm.
 
-Choose $e\in X$ of absolute trace one and put $\ell(z)=\Tr(ez)$, so $\ell(e)=\Tr(e^2)=1$. Each word splits as $z=\pi z+e\ell(z)$ with $\pi z\in\ker\ell$. We require $\ell(a)=\ell(\theta(a))=0$ so that the exceptional tags $0,a$ and their images all lie in the same half. For $(j,z,\beta)=\Phi(x,v,b)$ define $P=L\circ\Phi$ by
+The bound on $T^r$ places three requirements on $P$.
+\begin{enumerate}
+ \item \emph{Average over the data.} We choose $A_v$ so the second word difference before $L$ is uniform for all but two tag differences (Section~\ref{sec:action}).
+ \item \emph{Cancel what survives averaging.} Exchanging one bit lets us describe the leading terms by two numbers in even dimension and six in odd dimension. Section~\ref{sec:exchange} specifies what $\theta,g$ must do to make these terms cancel.
+ \item \emph{Control the two exceptions.} Section~\ref{sec:contract} shows how small their contribution must be for the cancellation to give the desired bound on $T^r$.
+\end{enumerate}
+For any tag and bit maps meeting these requirements, Section~\ref{sec:datachoice} completes the choice of $A_v$. Sections~\ref{sec:signs}--\ref{sec:oddchoice} construct the required maps.
+
+\subsection{Averaging over the data word}\label{sec:action}
+
+Write $(w,i,b)$ for an input difference. Extend a centered column $f$ on $G^*$ by zero at the origin and put $f'=hTf=hMf$. Thus $f'(w,i,b)/h$ is the average of $f$ over the next difference. We keep $L$ arbitrary for now.
+
+For a difference $(j,z,\beta)$ before $L$, write
 \[
- L(j,z,\beta)=\bigl(\pi j+e\ell(z),\,\pi z+e(\ell(j)+\beta),\,\beta\bigr).
+ f_{j,\beta}(z)=f(L(j,z,\beta)),\qquad
+ \bar f(j,\beta)=\EE_z f_{j,\beta}(z).
 \]
-Thus $L$ exchanges the selected bits and adds $\beta$ to the new tag bit. Without this addition the difference $(0,0,1)$ in odd dimension would be fixed. We can undo $L$ since it retains $\beta$ and both components in $\ker\ell$. By linearity we can also undo it on differences, so we can still tell whether the input tags agreed. Lemma~\ref{lem:tag} supplies $e,\theta,a,g$ and Section~\ref{sec:contract} determines $A,c$.
-
-\paragraph{One-step norm.}
-Among nonzero differences, let $D_{\rm in}$ consist of $(w,0,b)$ and $D_{\rm out}$ of $L(0,z,b)$. Two tags agree exactly when their images under $\theta$ agree, so $M\one_{D_{\rm out}}=\one_{D_{\rm in}}$. Both sets have size $h|I|-1$, hence $T$ maps one centered indicator to another of the same nonzero norm. Thus $\sigma(P)=1$.
-
-\subsection{Reduction to two exceptional tag differences}\label{sec:action}
-
-For a centered column $f$ on $G^*$, the entry $(Mf)(w,i,b)$ averages $f$ over the next difference given $(w,i,b)$. Extend $f$ by zero at the origin. Since $N=h^2$ or $2h^2$, beating the rate $N^{-1/2}$ by a power of $N$ amounts to gaining a power of $h$ beyond $1/h$. We therefore multiply each step by $h$ and look for a contraction over a fixed number of steps. Write
+Let $K$ be the difference transition matrix of $(v,b)\mapsto(\theta(v),b+g(v))$ on $X\times I$, including zero. It fixes every $(0,b)$. For a given input tag $v$ the first word and bit differences are $j=\theta(v)+\theta(v+i)$ and $\beta=b+g(v)+g(v+i)$. If the second word difference
 \[
- f'=hT f=hMf,\qquad f_{j,b}(z)=f(L(j,z,b)),\qquad \bar f(j,b)=\EE_z f_{j,b}(z).
+ A_v(x)+A_{v+i}(x+w)
 \]
-Let $K$ be the difference transition matrix of $(v,b)\mapsto(\theta(v),b+g(v))$ on $X\times I$, including zero. It fixes every $(0,b)$.
+is uniform in $x$ for every $v$, averaging over $x$ gives $\bar f(j,\beta)$ and then averaging over $v$ gives
+\[
+ f'(w,i,b)=h(K\bar f)(i,b).
+\]
+In particular, the dependence on $w$ disappears.
 
-\paragraph{Dependence on the data difference.}
-Apply $\Phi$ to a uniform block $(x,v,b_0)$ and its translate by $(w,i,b)$. The second words differ by
+\paragraph{The data maps.}
+To obtain this uniformity, multiply $x$ by a nonzero field element $\mu_v$ depending on $v$. The coefficient of $x$ in the difference is then $\mu_v+\mu_{v+i}$. There are $h$ tags and only $h-1$ nonzero multipliers. We use each once and repeat one at $0$ and $a\ne0$. This leaves only $i=0,a$ to consider.
+
+We also want to control which values of $f$ are sampled in these two cases. For this we allow a common invertible binary linear map $A:X\to X$ and an offset $c\in X$ at tag zero. Put
+\[
+ A_v(x)=\mu_v Ax+c[v=0],\qquad
+ \mu_v=\begin{cases}1&v=0,\\v/a&v\ne0.\end{cases}
+\]
+The second word difference becomes
 \[
  (\mu_v+\mu_{v+i})Ax+\mu_{v+i}Aw+c\bigl([v=0]+[v+i=0]\bigr).
 \]
-For $i\notin\{0,a\}$ the coefficient of $x$ is invertible for every $v$. Averaging over $x$ thus replaces $f_{j,\beta}$ by $\bar f(j,\beta)$, where $(j,\beta)$ is the difference of the images under the tag and bit map. Averaging over $v$ now gives $f'(w,i,b)=h(K\bar f)(i,b)$.
+As required, it is uniform for $i\notin\{0,a\}$ for every choice of $A,c$.
 
-Since $v$ is uniform on $X$, each $v$ has weight one in the scaled sum $hM$.
+\paragraph{The two exceptions.}
+Translate $\theta$ so $\theta(0)=0$. In $hM$ each $v$ has weight one.
 \begin{itemize}
 \item For $i=a$, the coefficient vanishes only for $v=0,a$. Put $t=\theta(a)$ and $\zeta=g(0)+g(a)$. Both choices give the difference $(t,Aw+c,b+\zeta)$, replacing each of two copies of $\bar f(t,b+\zeta)$ by $f_{t,b+\zeta}(Aw+c)$.
-\item For $i=0$ the data difference is $\mu_vAw$. If $w\ne0$, it takes each value in $X^*$ once and $Aw$ once more. Thus $f'(w,0,b)=\sum_{z\ne0}f_{0,b}(z)+f_{0,b}(Aw)$. For $w=0$ we have $f'(0,0,b)=h f_{0,b}(0)$.
+\item For $i=0$ the second word difference is $\mu_vAw$. If $w\ne0$, it takes each value in $X^*$ once and $Aw$ once more. Thus $f'(w,0,b)=\sum_{z\ne0}f_{0,b}(z)+f_{0,b}(Aw)$. For $w=0$ we have $f'(0,0,b)=h f_{0,b}(0)$.
 \end{itemize}
 
 \paragraph{The resulting recurrence.}
-After one step a function can depend on $w$ only at $i=0,a$. For such a function $f$ put $y(i,b)=h^{-1}\sum_{w:(w,i)\ne(0,0)} f(w,i,b)$ and $s=\sqrt h$. The two lists of deviations $p,q$ and, for odd $n$, the scalar $R$ are defined by
+After one step a function can depend on $w$ only at $i=0,a$. We therefore keep the average over the data and two lists of deviations $p,q$, one for each exception. We separate $(0,0,1)$ in odd dimension because its update above has a factor $h$. Put $y(i,b)=h^{-1}\sum_{w:(w,i)\ne(0,0)} f(w,i,b)$ and write
 \begin{equation}\label{eq:state}
  f(w,i,b)=\begin{cases}
  b\,hsR &(w,i)=(0,0),\\
  y(i,b)+[i=0]p(w,b)+[i=a]q(w,b)&\text{otherwise}.
  \end{cases}
 \end{equation}
-Set $p(0,b)=0$. At $i=0$ we divide the sum of $h-1$ terms by $h$, so $\sum_w p(w,b)=y(0,b)$. At $i=a$ we have $\sum_w q(w,b)=0$.
+Here $R=f(0,0,1)/(hs)$ in odd dimension. Set $p(0,b)=0$. At $i=0$ we divide the sum of $h-1$ terms by $h$, so $\sum_w p(w,b)=y(0,b)$. At $i=a$ we have $\sum_w q(w,b)=0$.
 
 Since $A$ permutes $X^*$, summing the formula for $f'(w,0,b)$ over $w\ne0$ gives $y'(0,b)=\sum_{z\ne0}f_{0,b}(z)$. Thus $y'(0,b)=h\bar f(0,b)-f_{0,b}(0)$, with $f_{0,0}(0)=0$. At $i=a$ the correction has mean zero since $Aw+c$ ranges over $X$. With point indicators $E_{ib}$ at $(i,b)$ the update is
 \begin{align}
@@ -534,7 +547,23 @@ Since $A$ permutes $X^*$, summing the formula for $f'(w,0,b)$ over $w\ne0$ gives
  q'(w,b)&=2(f_{t,b+\zeta}(Aw+c)-\bar f(t,b+\zeta)).\notag
 \end{align}
 
-\paragraph{Averaging over the exchange.}
+\subsection{The bit exchange and the requirements on the tag}\label{sec:exchange}
+
+In~\eqref{eq:step} we must control $hK\bar f$ and, in odd dimension, one further value $f_{0,1}(0)$. The map $L$ determines what survives in $\bar f$. The maps $\theta,g$ determine how $K$ acts on it.
+
+\paragraph{The missing difference.}
+Consider even $n$ and follow just the contribution of $y$ in~\eqref{eq:state}. Its mean over all tags is zero since $f$ is centered. With $L$ the identity, averaging $y$ over the second word would therefore give zero except at $j=0$. There we must omit the origin, subtracting $d_0=y(0,0)/h$. Since $K$ fixes zero, this term alone sends $d_0$ to $-d_0$ in the scaled update. It would survive indefinitely.
+
+We need a second contribution to cancel this one. Exchanging one bit between the words replaces the average over all tags by an average over half the tags. The two half averages are opposites, so this leaves just one more number to control.
+
+\paragraph{The exchange.}
+Select a bit of each word by a binary linear form $\ell:X\to\F_2$. Choose $e\in X$ with $\ell(e)=1$ and write $z=\pi z+e\ell(z)$, where $\pi z\in\ker\ell$. Require $\ell(a)=\ell(t)=0$ so that the exceptional tags $0,a$ and their images $0,t$ all lie in the same half. Set
+\[
+ L(j,z,\beta)=\bigl(\pi j+e\ell(z),\,\pi z+e(\ell(j)+\beta),\,\beta\bigr).
+\]
+In odd dimension we need both the dependence of $b+g(v)$ on the tag and the addition of $\beta$ to the new tag bit. Without the former, the bit difference would be preserved. Without the latter, the difference $(0,0,1)$ would be fixed. We can undo $L$ since it retains $\beta$ and both components in $\ker\ell$.
+
+\paragraph{The averages that remain.}
 From now on we use uniform inner products and root mean square norms for functions. For vectors of scalars we use the maximum norm. For fixed $j,b$, each second word $i$ with $\ell(i)=\ell(j)+b$ occurs twice in $L(j,z,b)$ as $z$ varies, once with each first word $j,j+e$. With $\chi(i)=(-1)^{\ell(i)}$ and $\xi(b)=(-1)^b$, the mean of $y$ on this half is
 \[
  \EE_i y(i,b)+\chi(j)\xi(b)\EE_i[\chi(i)y(i,b)].
@@ -550,20 +579,21 @@ To account for the exceptions in~\eqref{eq:state}, observe that the selected hal
 \end{align}
 For odd $n$, $L(0,0,1)=(0,e,1)$ and $a\ne e$, so $R'=v_*:=y(e,1)/s$ by~\eqref{eq:step}.
 
-\paragraph{What should the tag permutation achieve?}
-Consider even $n$ and follow just the contribution of $y$ to $y'$, leaving the terms from $p,q$ aside. Without the exchange, averaging over $z$ would give zero except at $j=0$, where omitting the origin subtracts $y(0,0)/h=d_0$. Since $K$ fixes zero, this term alone would send $d_0$ to $-d_0$ at every scaled step.
-
-With the exchange, \eqref{eq:exchange} gives $u_2\chi-d_0E_{00}$ for this part of $\bar f$. By~\eqref{eq:step} its contribution to $y'$ is $hu_2K\chi-hd_0E_{00}$. Since $(K\chi)(0,0)=1$ and $\langle\chi,E_{00}\rangle=1/h$, the corresponding update of the two scalars is
+\paragraph{Cancellation in even dimension.}
+Return to the contribution of $y$ alone. With the exchange, \eqref{eq:exchange} gives $u_2\chi-d_0E_{00}$ for this part of $\bar f$. By~\eqref{eq:step} its contribution to $y'$ is $hu_2K\chi-hd_0E_{00}$. Since $(K\chi)(0,0)=1$ and $\langle\chi,E_{00}\rangle=1/h$, the corresponding update of the two scalars is
 \[
  (d_0,u_2)\longmapsto
  \bigl(u_2-d_0,\ h\langle\chi,K\chi\rangle u_2-d_0\bigr).
 \]
-If $h\langle\chi,K\chi\rangle=1$, the two coordinates become equal and a second application gives $(0,0)$. This explains why we want the coefficient close to one. In odd dimension the three signs in $\phi$ and the extra difference $(0,0,1)$ enter the calculation. The estimates below give cancellation of the leading terms after five steps in that case.
+If $h\langle\chi,K\chi\rangle=1$, the two coordinates become equal and a second application gives $(0,0)$. This explains why we want the coefficient close to one.
 
-Put $\delta=1/s$. In Section~\ref{sec:signs} we prove the estimates by choosing $\theta$ to be inversion in a suitable system of coordinates, with $0^{-1}=0$.
+\paragraph{Requirements on the tag and bit maps.}
+Put $\delta=1/s$. To control the error from $p,q$ we need $K$ to contract centered functions on $X^*\times I$ by $O(\delta)$. Cancellation requires more precise estimates.
+
+In odd dimension the large entry at $(0,0,1)$ contributes at $(e,1)$ in~\eqref{eq:exchange}. To prevent its return we require $(KE)(e,1)=0$. Projecting $y'$ onto $\phi$ calls for the projections of $K\phi$ and $KE$. Updating $v_*$ calls for their values at $(e,1)$. This accounts for the matrix and two vectors below. Their entries are chosen so that the leading terms cancel in five steps, as we verify in Section~\ref{sec:contract}.
 
 \begin{lemma}[Tag estimates]\label{lem:tag}
-For all sufficiently large $h$ there exist $e,\theta,a,g$ as in Section~\ref{sec:fast} such that $K$ has norm $O(\delta)$ on centered functions on $X^*\times I$. On $X\times I$ we have $h\langle\chi,K\chi\rangle=1+O(\delta)$. For odd $n$, $(KE)(e,1)=0$ and, up to $O(\delta)$ per entry,
+For all sufficiently large $h$ there exist $\theta,g,a,e,\ell$ as in Sections~\ref{sec:fast}--\ref{sec:exchange} such that $K$ has norm $O(\delta)$ on centered functions on $X^*\times I$. On $X\times I$ we have $h\langle\chi,K\chi\rangle=1+O(\delta)$. For odd $n$, $(KE)(e,1)=0$ and, up to $O(\delta)$ per entry,
 \begin{equation}\label{eq:tests}
  h\bigl(\langle\phi_i,K\phi_j\rangle\bigr)_{ij}
  \simeq\begin{pmatrix}1&0&1\\0&1&0\\1&0&1\end{pmatrix},\quad
@@ -574,31 +604,41 @@ For all sufficiently large $h$ there exist $e,\theta,a,g$ as in Section~\ref{sec
 \end{equation}
 \end{lemma}
 
-\subsection{Contraction over a fixed number of steps}\label{sec:contract}
+\subsection{From the recurrence to fast mixing}\label{sec:contract}
 
 \begin{proof}[Theorem~\ref{thm:fast}]
-Fix $e,\theta,a,g$ as in Lemma~\ref{lem:tag}. Substituting~\eqref{eq:exchange} into~\eqref{eq:step} and writing $W=\mathcal J(p+q)$ gives
+Fix $\theta,g,a,e,\ell$ as in Lemma~\ref{lem:tag}. Only the linear map $A$ and the offset $c$ in the data maps remain to be chosen. By~\eqref{eq:step} they enter only through $p',q'$. To see how much control we need over these lists, substitute~\eqref{eq:exchange} into~\eqref{eq:step}. Writing $W=\mathcal J(p+q)$ gives
 \begin{equation}\label{eq:hupdate}
- y'=hKZ-hd_0E_{00}-hd_1KE+KW-sv_*E_{01}.
+ y'=\underbrace{hKZ-hd_0E_{00}}_{\text{terms to cancel}}
+    +\underbrace{KW}_{\text{from the lists}}
+    -hd_1KE-sv_*E_{01}.
 \end{equation}
-Our goal is to gain a factor $1/s$ over a fixed number of steps of $hT$. The leading terms from $Z$ and $d_0$ will cancel after two steps in even dimension and five in odd dimension. We need four more steps in either case, two at the start to make the contribution of the exceptional differences small and two at the end to pass the gain from the scalars to the whole function.
+The last two terms occur only in odd dimension. We will bound them directly.
 
-\paragraph{Scalar recurrence.}
-Let $\mathbf v=(d_0,u_1,u_2,u_3,v_*,R)$ in odd dimension and $\mathbf v=(d_0,u_2)$ in even dimension. A single entry of size $h$ contributes order $s$ to the root mean square of a function on $X$. We therefore use the norm
+\paragraph{The contraction we need.}
+Track the scalars that determine $Z,d_0$ and, in odd dimension, the next value of $R$. Put $\mathbf v=(d_0,u_2)$ in even dimension and $\mathbf v=(d_0,u_1,u_2,u_3,v_*,R)$ in odd dimension. An entry of size $h$ at a single tag contributes order $s$ to the root mean square, so we measure $f$ by
 \[
  \mathcal H(f)=|\mathbf v|+(\sqrt{|I|}\,\|y\|+\|p\|+\|q\|)/s.
 \]
-Normalize $\mathcal H(f)=1$. Each entry of $y,p,q$ is then $O(s^2)=O(h)$, so $d_b=O(1)$. Evaluating~\eqref{eq:hupdate} at $(0,0),(e,1)$ and projecting onto $\phi$ gives
+For $\mathcal H(f)=1$ our goal is
+\[
+ \mathcal H((hT)^d f)=O(1/s),\qquad
+ d=\underbrace{2}_{\text{control $p,q$}}+
+   \underbrace{m}_{\text{cancel the scalars}}+
+   \underbrace{2}_{\text{bound $y,p,q$}},
+\]
+where $m=2$ in even dimension and $m=5$ in odd dimension. We first identify the terms that could prevent the cancellation in the middle $m$ steps. This will tell us what to require of $A,c$ in the first two steps.
+
+\paragraph{Cancellation of the scalars.}
+Under this normalization each entry of $y,p,q$ is $O(s^2)=O(h)$, so $d_b=O(1)$. For cancellation we need the leading linear map $\mathcal B$ on $\mathbf v$ to satisfy $\mathcal B^m=0$. We obtain the update by evaluating~\eqref{eq:hupdate} at zero and projecting onto $\chi$ in even dimension. In odd dimension we also evaluate at $(e,1)$ and use all three signs in $\phi$. In either case
 \begin{equation}\label{eq:lead}
- \mathbf v'=\mathcal B\mathbf v+\mathcal Y(p,q)+O(\delta),
+ \mathbf v'=\mathcal B\mathbf v+\mathcal Y(p,q)+O(\delta).
 \end{equation}
 Here $\mathcal Y$ collects the contributions of $KW$. In odd dimension it is
 \[
  \mathcal Y(p,q)=\bigl(W(0,0)/h,\ \langle\phi,KW\rangle,\ (KW)(e,1)/s,\ 0\bigr).
 \]
-In even dimension we keep just $W(0,0)/h$ and $\langle\chi,KW\rangle$.
-
-In even dimension, the calculation in Section~\ref{sec:action} and $h\langle\chi,K\chi\rangle=1+O(\delta)$ show that $d_0'$ and $u_2'$ both have leading term $u_2-d_0$, so $\mathcal B^2=0$.
+In even dimension we keep just $W(0,0)/h$ and $\langle\chi,KW\rangle$. The calculation in Section~\ref{sec:exchange} and $h\langle\chi,K\chi\rangle=1+O(\delta)$ show that $d_0'$ and $u_2'$ both have leading term $u_2-d_0$, so $\mathcal B^2=0$.
 
 In odd dimension set $z=u_1+u_2$, $a_0=d_0/2$. Applying the matrix in~\eqref{eq:tests} to the coefficients $(u_1,u_3,u_2)$ of $\phi$ in $Z$ gives the projections $(z,u_3,z)$. The term $-hd_0E_{00}$ subtracts $a_0$ from each. Since $\langle\phi,KE\rangle=(K^{\mathsf T}\phi)(e,1)/(2h)$, the term $hsRKE$ adds $R(-1/4,1/2,1/4)$ to leading order. The terms $-hd_1KE$ and $-sv_*E_{01}$ contribute only $O(\delta)$.
 
@@ -606,21 +646,30 @@ At $(0,0)$, $KZ=Z$ gives the leading term $z+u_3-d_0$ in $d_0'$. At $(e,1)$, $KE
 \[
  \mathcal B\mathbf v=(z+u_3-d_0,\ z-a_0-R/4,\ u_3-a_0+R/2,\ z-a_0+R/4,\ u_3-z-R/2,\ v_*).
 \]
-To verify nilpotence, set $\Delta=d_0-2u_3-v_*$ and $\Gamma=2(u_3-z)-R$. Under $\mathcal B$ alone,
+To see which combinations vanish at successive steps, set $\Delta=d_0-2u_3-v_*$ and $\Gamma=2(u_3-z)-R$. Under $\mathcal B$ alone,
 \[
  \Delta'=0,\qquad \Gamma'=\Delta,\qquad 2v_*'=\Gamma,\qquad R'=v_* .
 \]
 After four steps these quantities vanish, forcing $z=u_3=d_0/2$. Substitution gives zero at the next step, so $\mathcal B^5=0$.
 
-\paragraph{Bounds on the exceptional terms.}
-Let $\mathcal D(p,q)$ collect $\mathcal Y(p,q)$ and the values of $p/h,q/h$ at $0,e,t,t+e$ for each bit. Each of these linear functionals has norm $O(\delta)$. For point evaluations this follows from $\max|p|=O(s)\|p\|$, and similarly for $q$. For $\mathcal Y$ we may take $\|W\|=1$ since $\mathcal J$ has bounded norm. On $X^*\times I$, subtracting the mean of $W$ and applying Lemma~\ref{lem:tag} writes $KW$ as a bounded constant plus a function of norm $O(\delta)$. The latter is $O(s\delta)=O(1)$ pointwise. At word zero $KW=W$ is $O(s)$. Thus $W(0,0)/h$ and $(KW)(e,1)/s$ are $O(\delta)$. The projections $\langle\phi,KW\rangle$ satisfy the same bound since $\phi$ is centered and word zero has mass $1/h$.
+\paragraph{The contribution of the two lists.}
+There are two ways the lists can interfere. They enter the scalars through $\mathcal Y(p,q)$ in~\eqref{eq:lead}. They also enter the next lists through the two functions $f_{j,b}$ with $j=0,t$ in~\eqref{eq:step}. Since $\ell(j)=0$, the second word of $L(j,z,b)$ is $\pi z+eb$. It equals $0$ or $a$ only for $b=0$ and $z\in\{0,e,a,a+e\}$. Elsewhere $f_{j,b}(z)=y(\pi z+eb,b)$. At those four points the first word is either $j$ or $j+e$.
 
-To bound $p',q'$ in~\eqref{eq:step}, take $j=0,t$. Since $\ell(j)=0$, the second word of $L(j,z,b)$ is $\pi z+eb$. It equals $0$ or $a$ only for $b=0$ and $z\in\{0,e,a,a+e\}$. Elsewhere $f_{j,b}(z)=y(\pi z+eb,b)$. Each tag occurs at most twice, and a correction of size $h|\mathcal D(p,q)|$ at one point contributes $s|\mathcal D(p,q)|$ to the norm. The omitted value $y(0,0)$ costs at most $O(\|y\|)$, so
+Thus it suffices to control a fixed number of linear functionals. Let $\mathcal D(p,q)$ collect $\mathcal Y(p,q)$ and the values of $p/h,q/h$ at $0,e,t,t+e$ for each bit. Each tag occurs at most twice, and a correction of size $h|\mathcal D(p,q)|$ at one point contributes $s|\mathcal D(p,q)|$ to the norm. The omitted value $y(0,0)$ costs at most $O(\|y\|)$, so
 \begin{equation}\label{eq:lists}
  \|f_{j,b}\|=O\bigl(\|y\|+s|\mathcal D(p,q)|\bigr).
 \end{equation}
 
-We next bound $y'$ away from tag zero. Write $\|\cdot\|_*$ for the root mean square on $X^*\times I$. We claim that
+Each of these linear functionals has norm $O(\delta)$. For point evaluations this follows from $\max|p|=O(s)\|p\|$, and similarly for $q$. For $\mathcal Y$ we may take $\|W\|=1$ since $\mathcal J$ has bounded norm. On $X^*\times I$, subtracting the mean of $W$ and applying Lemma~\ref{lem:tag} writes $KW$ as a bounded constant plus a function of norm $O(\delta)$. The latter is $O(s\delta)=O(1)$ pointwise. At word zero $KW=W$ is $O(s)$. Thus $W(0,0)/h$ and $(KW)(e,1)/s$ are $O(\delta)$. The projections $\langle\phi,KW\rangle$ satisfy the same bound since $\phi$ is centered and word zero has mass $1/h$.
+
+Since $\|p\|+\|q\|$ can be of order $s$, this gives only $|\mathcal D(p,q)|=O(1)$. We require a single choice of $A,c$ such that for every $f$ with $\mathcal H(f)=1$,
+\[
+ \boxed{|\mathcal D(p'',q'')|=O(1/s)}.
+\]
+Section~\ref{sec:datachoice} proves this after we establish the one-step estimates below, which hold for every invertible $A$ and every $c$.
+
+\paragraph{Passing from the scalars to the whole function.}
+Once $|\mathbf v|$ and $|\mathcal D(p,q)|$ are $O(1/s)$, we need $\|y'\|=O(1)$. This in turn bounds the next lists by~\eqref{eq:lists} and~\eqref{eq:step}. We next bound $y'$ away from tag zero. Write $\|\cdot\|_*$ for the root mean square on $X^*\times I$. We claim that
 \begin{equation}\label{eq:lift}
  \|y'-hKZ\|_*=O(1),\qquad \|hKZ\|_*=O(s)|\mathbf v|.
 \end{equation}
@@ -635,35 +684,8 @@ At tag zero, $KZ=Z$ and $KW=W$. Since $W(0,1)=0$ and $sv_*E_{01}$ has bounded no
 \]
 Here the error has bounded root mean square. Together with~\eqref{eq:step}, \eqref{eq:lead} and~\eqref{eq:lists} this gives $\mathcal H(f')=O(1)$.
 
-\paragraph{Choice of the linear map and offset.}
-Since $\|p\|+\|q\|$ can be of order $s$, the preceding estimates give only $\mathcal D(p,q)=O(1)$. We show that one choice of $A,c$ gives $\mathcal D(p'',q'')=O(\delta)$ for every normalized $f$.
-
-For $j=0,t$ the function $(f')_{j,b}$ equals $y'(\pi z+eb,b)$ outside four points. Substituting the preceding expression for $y'$ gives, up to an error of bounded norm, a bounded linear combination of a fixed number of functions of norm $O(s)$. These are the coefficients of $\mathbf v$ in $h(KZ)(\pi z+eb,b)$ and $h$ times the four point indicators. Indeed, the substitution has fibers of size at most two, and all corrections at the four points are $O(h)$ since $\mathcal H(f')=O(1)$. The functions themselves are independent of $A,c,f$.
-
-By~\eqref{eq:step}, $p''$ samples these functions at $Aw$ on $X^*$ and $q''$ at $Aw+c$ on $X$. Center each function before substitution. For $q''$ the subtraction in~\eqref{eq:step} already does this. For $p''$ center on $X^*$ and extend by zero. This costs only $O(1)$ in the combination since $\EE_{w\ne0}p''(w,b)=y''(0,b)/(h-1)=O(1)$ by the one-step bound applied twice.
-
-To bound the average squared contribution of each list, it suffices to make the images of distinct nonzero words pairwise independent and uniform. We can achieve this with just three coefficients if we allow $A$ to be singular for now. Pick $b_0,b_1,b_2,c$ independently and uniformly in $X$ and set
-\[
- (Aw)^4=b_0 w+b_1w^2+b_2w^4.
-\]
-Taking fourth roots is an $\F_2$-linear permutation of $X$. For distinct nonzero $w,w'$ the images $Aw,Aw'$ are independent and uniform, since for fixed $b_2$ the two equations determine $b_0,b_1$ uniquely. Adding $c$ gives the same assertion for any distinct $w,w'$, including zero.
-
-Thus for a centered list $u$ and a row $\omega$ representing one of the functionals in $\mathcal D$, the cross terms vanish when we expand the square. With $\lambda(w)=Aw$ for $p$ and $\lambda(w)=Aw+c$ for $q$ we have
-\[
- \EE\left|\frac1h\sum_w \omega(w)u(\lambda(w))\right|^2
- \le\frac{\|\omega\|^2\|u\|^2}{h}=O(1/h),
-\]
-where the term at zero vanishes for $p$ since $u(0)=0$. Here we used $\|\omega\|=O(1/s)$ and $\|u\|=O(s)$.
-
-It remains to ensure that $A$ is invertible. Fix $b_2\ne0$. On average the polynomial has $(h-1)/h$ nonzero roots and $(h-1)(h-2)/h^2$ ordered pairs of distinct nonzero roots. If it has two such roots then their sum is a third, and there cannot be a fourth since zero is also a root. Thus the number of nonzero roots is $0,1$ or $3$. Subtracting one third of the number of ordered pairs from the number of roots gives exactly the indicator of a nontrivial kernel. Hence
-\[
- \Pr[A\text{ invertible}\mid b_2\ne0]
- =1-\frac{h-1}h+\frac{(h-1)(h-2)}{3h^2}\ge\frac13.
-\]
-In particular the probability of invertibility is bounded below by a constant. The expected sum of squares over our bounded number of tests and lists is still $O(1/h)$ when restricted to invertible $A$. Some choice therefore makes every pairing $O(\delta)$. The errors of norm $O(1)$ also cost only $O(\delta)$, proving the claim.
-
 \paragraph{Iteration.}
-Let $m=2$ for even $n$ and $m=5$ for odd $n$, so $\mathcal B^m=0$. Put $d=m+4$. For $i\le d$, the one-step bound gives $\mathcal H(f_i)=O(1)$ for $f_i=(hT)^if$ since $f$ is centered. Applying the claim to $f_{i-2}$ gives $\mathcal D(p_i,q_i)=O(\delta)$ for $2\le i\le d$. Iterating~\eqref{eq:lead} yields
+Choose $A,c$ as in Section~\ref{sec:datachoice}. For $i\le d$, the one-step bound gives $\mathcal H(f_i)=O(1)$ for $f_i=(hT)^if$ since $f$ is centered. Applying the two-step estimate to $f_{i-2}$ by homogeneity gives $\mathcal D(p_i,q_i)=O(\delta)$ for $2\le i\le d$. Iterating~\eqref{eq:lead} yields
 \[
  \mathbf v_i=\mathcal B^m\mathbf v_{i-m}+O(\delta)=O(\delta)
  \qquad(m+2\le i\le d).
@@ -697,11 +719,69 @@ For $Q$ as in the theorem, $2\varepsilon_{r+1}(Q)=\|T_Q^r\|_\infty\ge\rho(Q)^r\g
 For sufficiently large $n$ the right side decreases with $r$. At $r=1+(l+3)d$ it is $O(s^{-1/d})$, which is less than one for large $n$. This gives $r=25$ for $(l,d)=(1,6)$ and $r=46$ for $(l,d)=(2,9)$. For all $r\ge1+6d$ the ratio is at most $1/s$. \qed
 \end{proof}
 
-\subsection{Choosing the tag and the extra bit}\label{sec:signs}
+\subsection{Choosing the data maps}\label{sec:datachoice}
 
-We prove Lemma~\ref{lem:tag} by writing its entries as sums of signs.
+We now prove the two-step estimate used in Section~\ref{sec:contract}. We need $|\mathcal D(p'',q'')|=O(1/s)$ for every $f$ with $\mathcal H(f)=1$, using the same $A,c$ for all $f$. By~\eqref{eq:step}, $A,c$ determine where $p'',q''$ sample the functions $(f')_{j,b}$ for $j=0,t$. The first step reduces the number of functions we need to sample to a constant, up to a bounded error.
 
-Put $\psi(x)=(-1)^{\Tr(x)}$, $C(x)=\chi(\theta(x))$ and $\tau(x)=(-1)^{g(x)}$. For $i,j,i',j'\in\{0,1\}$ in odd dimension,
+\paragraph{The functions to be sampled.}
+For $j=0,t$ the function $(f')_{j,b}$ equals $y'(\pi z+eb,b)$ outside four points. Substituting the estimate for $y'$ following~\eqref{eq:lift} gives, up to an error of bounded norm, a bounded linear combination of a fixed number of functions of norm $O(s)$. These are the coefficients of $\mathbf v$ in $h(KZ)(\pi z+eb,b)$ and $h$ times the four point indicators. Indeed, the substitution has fibers of size at most two, and all corrections at the four points are $O(h)$ since $\mathcal H(f')=O(1)$. The functions themselves are independent of $A,c,f$.
+
+By~\eqref{eq:step}, $p''$ samples these functions at $Aw$ on $X^*$ and $q''$ at $Aw+c$ on $X$. Center each function before substitution. For $q''$ the subtraction in~\eqref{eq:step} already does this. For $p''$ center on $X^*$ and extend by zero. This costs only $O(1)$ in the combination since $\EE_{w\ne0}p''(w,b)=y''(0,b)/(h-1)=O(1)$ by the one-step bound applied twice.
+
+\paragraph{The sampling requirement.}
+Each functional in $\mathcal D$ has norm $O(1/s)$ and each of the fixed functions has norm $O(s)$. To gain a factor $1/s$ in their pairing we want only diagonal terms to survive in the expected square. We use two coefficients to make images of distinct nonzero words pairwise independent and a fourth-degree term to bound the kernel size. Pick $b_0,b_1,b_2,c$ independently and uniformly in $X$ and set
+\[
+ (Aw)^4=b_0 w+b_1w^2+b_2w^4.
+\]
+Taking fourth roots is an $\F_2$-linear permutation of $X$. For distinct nonzero $w,w'$ the images $Aw,Aw'$ are independent and uniform, since for fixed $b_2$ the two equations determine $b_0,b_1$ uniquely. Adding $c$ gives the same assertion for any distinct $w,w'$, including zero.
+
+Thus for a centered list $u$ and a row $\omega$ representing one of the functionals in $\mathcal D$, the cross terms vanish when we expand the square. With $\lambda(w)=Aw$ for $p$ and $\lambda(w)=Aw+c$ for $q$ we have
+\[
+ \EE\left|\frac1h\sum_w \omega(w)u(\lambda(w))\right|^2
+ \le\frac{\|\omega\|^2\|u\|^2}{h}=O(1/h),
+\]
+where the term at zero vanishes for $p$ since $u(0)=0$. Here we used $\|\omega\|=O(1/s)$ and $\|u\|=O(s)$.
+
+It remains to ensure that $A$ is invertible. Fix $b_2\ne0$. On average the polynomial has $(h-1)/h$ nonzero roots and $(h-1)(h-2)/h^2$ ordered pairs of distinct nonzero roots. If it has two such roots then their sum is a third, and there cannot be a fourth since zero is also a root. Thus the number of nonzero roots is $0,1$ or $3$. Subtracting one third of the number of ordered pairs from the number of roots gives exactly the indicator of a nontrivial kernel. Hence
+\[
+ \Pr[A\text{ invertible}\mid b_2\ne0]
+ =1-\frac{h-1}h+\frac{(h-1)(h-2)}{3h^2}\ge\frac13.
+\]
+In particular the probability of invertibility is bounded below by a constant. The expected sum of squares over our bounded number of tests and lists is still $O(1/h)$ when restricted to invertible $A$. Some choice therefore makes every pairing $O(\delta)$. The errors of norm $O(1)$ also cost only $O(\delta)$, proving the two-step estimate.
+
+\subsection{Choosing the tag permutation}\label{sec:signs}
+
+It remains to prove Lemma~\ref{lem:tag}. The same tag map must give a norm bound on all centered functions on $X^*\times I$ and much more precise estimates on just a few functions on $X\times I$. We first give a family for which the norm bound holds even if we change the map at $O(s)$ tags. We then use this freedom to meet the more precise requirements.
+
+\paragraph{A family with the required norm bound.}
+Choose $e\in X$ of absolute trace one and take $\ell(x)=\Tr(ex)$, so $\ell(e)=\Tr(e^2)=1$. Write $\psi(x)=(-1)^{\Tr(x)}$, so $\chi(x)=\psi(ex)$. To obtain a norm of order $1/s$ on a word of size $h=s^2$, we return to the inverse map of Lemma~\ref{lem:inv}. In units of $e$ we start with
+\[
+ \theta(ez)=ez^{-1},\qquad 0^{-1}=0.
+\]
+Put $\tau(x)=(-1)^{g(x)}$. In odd dimension we will choose this sign so that its contribution can be bounded by the same argument as for inversion.
+
+Any function on $X^*\times I$ has the form $u(i)+\xi(b)v(i)$, omitting $v$ in even dimension. The two parts are orthogonal. If the function is centered, so is $u$. The action of $K$ on the two parts is given by $D_0/h,D_1/h$, respectively, where
+\[
+ D_j(i,k)=\sum_{x:\,\theta(x+i)+\theta(x)=k}(\tau(x)\tau(x+i))^j \qquad(i,k\ne0).
+\]
+Consider the entry $D_j(ei,ek)$ and put $x=ez$. Away from $z=0,i$ we need $z(z+i)=i/k$. As in Lemma~\ref{lem:inv} there are $1+\psi(1/(ik))$ solutions in either word dimension. For $D_0$ the constant term disappears against $u$.
+
+For $D_1$ we want the weight $\tau(ez)\tau(e(z+i))$ to depend on $z$ only through this same product. This suggests a cubic, since
+\[
+ z^3+(z+i)^3=i^3+i z(z+i)=i^3+i^2/k.
+\]
+Take $\tau(ez)=\chi(ez)\psi(\gamma z^3)$ with $\gamma\ne0$. The factor $\chi$ contributes only a row sign and will enforce $(KE)(e,1)=0$ in Section~\ref{sec:oddchoice}. The full weight is $\psi(e^2i)\psi(\gamma(i^3+i^2/k))$. Up to row signs the remaining matrices have entries $\psi(\lambda_i/k)$ with $\lambda_i$ equal to $1/i$, $\gamma i^2$ or $\gamma i^2+1/i$. Each value occurs at most three times per list since $\gamma i^2+1/i=\lambda$ gives a cubic. Hence for any coefficients $a_k$, orthogonality gives
+\[
+ \sum_{i\ne0}\left|\sum_{k\ne0}a_k\psi(\lambda_i/k)\right|^2
+ \le3\sum_{\lambda\in X}\left|\sum_{k\ne0}a_k\psi(\lambda/k)\right|^2
+ =3h\sum_{k\ne0}|a_k|^2 .
+\]
+The cases $z=0,i$ contribute twice a signed permutation matrix. Thus $D_0$ on centered functions and $D_1$ when present have norm $O(s)$ before the changes.
+
+If we change $\theta$ or $g$ at $O(s)$ tags while keeping $\theta$ a permutation, the change in each row of $D_j$ has absolute sum $O(s)$. Indeed, for fixed $i$ only summands with $x$ or $x+i$ among these tags can change. The inverse also changes at only $O(s)$ tags, giving the same bound for each column. By Cauchy--Schwarz the change in operator norm is $O(s)$, so dividing by $h$ still gives the required $O(1/s)$ bound.
+
+\paragraph{The remaining requirements as sums of signs.}
+To obtain cancellation in Section~\ref{sec:contract}, we must control the projections onto the signs in $\phi$ and the values at $(e,1)$ in odd dimension. In even dimension only the projection onto $\chi$ remains. Write $C(x)=\chi(\theta(x))$. For $i,j,i',j'\in\{0,1\}$ in odd dimension,
 \[
  h\langle\chi^i\xi^j,K(\chi^{i'}\xi^{j'})\rangle
  =\frac{[j=j']}{h}\left(\sum_x\chi(x)^i C(x)^{i'}\tau(x)^j\right)^2 .
@@ -722,10 +802,11 @@ Consequently the following estimates, with bounded errors in each entry, suffice
 \end{align}
 To have $(KE)(e,1)=0$ we also need $\tau(x+e)=-\tau(x)$ whenever $\theta(x)+\theta(x+e)=e$. For even $n$ the same square identity with $j=j'=0$ shows that only the first sum $\sum_x\chi(x)C(x)=s+O(1)$ is needed.
 
-\paragraph{Choosing the tag.}
+\paragraph{Choosing the exchanged bit and the tag permutation.}
+We first meet the requirements independent of $g$. In both dimensions we need $\sum_x\chi(x)C(x)=s+O(1)$ and a nonzero $a$ with $\ell(a)=\ell(\theta(a))=0$. In odd dimension we must also make $\mathcal A(C)$ and $\mathcal A(\chi\circ\theta^{-1})$ equal to $s+O(1)$.
 We choose $e$ by averaging, which brings $\sum_x\chi(x)C(x)$ within $O(s)$ of $s$. Swapping a few pairs of words will reduce the error to at most four. We use pairs whose difference is $e$ so that the same argument also controls the two sums at shift $e$ involving $\theta$ alone.
 
-Start with $\theta(ez)=ez^{-1}$. In the coordinate $z$, the sum we want to control is
+For our initial choice $\theta(ez)=ez^{-1}$ the first sum is
 \[
  \sum_z\psi\bigl(e^2(z+z^{-1})\bigr)
    =\sum_x\psi(x+e^4x^{-1}),
@@ -737,7 +818,7 @@ by setting $x=e^2z$. Expanding a square gives
 \]
 since only $x=y$ contributes. The $h/2$ choices of $e$ of trace one give distinct $t=e^4$, so we can fix one for which the original sum has absolute value at most $2s$.
 
-We now exchange some disjoint pairs $z,z+1$, leaving $0,1$ fixed. Write $S$ for the resulting permutation, initially the identity. We use the same change of coordinates on the input and the output, defining $\theta$ by
+To keep the input and output shifts by $e$ easy to track, we change coordinates by exchanging disjoint pairs $z,z+1$, leaving $0,1$ fixed. Write $S$ for the resulting permutation, initially the identity. We use the same change of coordinates on the input and the output, defining $\theta$ by
 \[
  \theta(eS(z))=eS(z^{-1}).
 \]
@@ -753,7 +834,7 @@ The correction of four comes from $0,1$, where $U_JV_J=1$ and $VV_B=-1$. The las
 
 Before any swaps, put $p=UV$. Suppose $p(z)=p(z+1)=\alpha$ with $\alpha=\pm1$. Exclude the at most four words with $Bz=Jz$, namely $0$ and the solutions of $z^3=1$. Then $z,z+1$ and their inverses are all distinct. Exchanging $z,z+1$ negates $U$ at these two words, so exactly those four summands in $W_*$ change sign. The change in $W_*$ is $-8\alpha$.
 
-How many such pairs can we use? Since $p(z)p(z+1)=-V(z)V(z+1)$, the number of words with the required signs before the exclusions is
+We need only $O(s)$ pairs with this property. Since $p(z)p(z+1)=-V(z)V(z+1)$, the number of words with the required signs before the exclusions is
 \[
  \frac14\sum_z(1+\alpha p(z))(1+\alpha p(z+1))
  =\frac{h+2\alpha W_*+4-W_*}{4}=\frac h4+O(s).
@@ -762,55 +843,55 @@ To make the changes add, take at most one pair from each set of words reached by
 \[
  z,\quad z+1,\quad z^{-1},\quad z^{-1}+1,\quad (z+1)^{-1},\quad (z+1)^{-1}+1.
 \]
-Indeed the list is closed under both operations by the formula for $Jz$. Fix any ordering of $X$ and keep the first eligible word in each set. This leaves at least $h/30$ choices for either sign when $h$ is large. Choose the sign that moves $W_*$ towards $s$ and use the first $\lvert W_*-s\rvert/8$ pairs, rounding to the nearest integer. Only $O(s)$ words move, and the new correlation satisfies $|W_*-s|\le4$.
+Indeed the list is closed under both operations by the formula for $Jz$. Fix any ordering of $X$ and keep the first eligible word in each set. This leaves at least $h/30$ choices for either sign when $h$ is large. Choose the sign that moves $W_*$ towards $s$ and use the first $\lvert W_*-s\rvert/8$ pairs, rounding to the nearest integer. The new correlation satisfies $|W_*-s|\le4$. Only $O(s)$ words move, so $\theta$ changes only at $O(s)$ tags, those for which $S$ moves $z$ or $z^{-1}$.
 
-Since $U,V$ each sum to zero, there are $(h+W_*)/4$ words with $U=V=1$. Choose one such $z\ne0$ and put $a=eS(z)$. This gives $\ell(a)=\ell(\theta(a))=0$. In odd dimension the two sums $\mathcal A(C)$ and $\mathcal A(\chi\circ \theta^{-1})$ are both $W_*-4$, as shown above.
+Since $U,V$ each sum to zero, there are $(h+W_*)/4$ words with $U=V=1$. Choose one such $z\ne0$ and put $a=eS(z)$. This gives $\ell(a)=\ell(\theta(a))=0$. This completes the construction for even $n$. In odd dimension the two sums $\mathcal A(C)$ and $\mathcal A(\chi\circ \theta^{-1})$ are both $W_*-4$, as shown above.
 
-\paragraph{Choosing the extra bit.}
-For odd $n$ we still have to choose $g$. We will start with a sign $H(z)$ for $\tau(eS(z))$ and then flip $O(s)$ signs. To keep the effect of the flips independent, we will avoid flipping both ends of any pair $z,Bz$ or $z,Jz$. The product $UVV_B$ changes sign under $B$, which negates $U$ and interchanges $V,V_B$. It also changes sign under $J$, which negates $V$ and interchanges $U,-V_B$ off $0,1$. At $0,1$ the two partners agree. Each of $U,V,V_B$ sums to zero. The sums of their pairwise products are $W_*,-W_*,W_*-4$, and $\sum_z UVV_B=0$. Expanding $(1\pm U)(1\pm V)(1\pm V_B)/8$ therefore shows that each triple occurs $h/8+O(s)$ times.
+\subsection{Choosing the extra bit in odd dimension}\label{sec:oddchoice}
 
-Start with $H(z)=U(z)\psi(\gamma z^3)$. One nonzero $\gamma$ of trace zero makes every pattern of $U,V,V_B,H,H_B,H_J$ occur $h/64+O(s)$ times. To see this, any nonempty sum $f$ of $z^3,(z+1)^3,(Jz)^3$ takes each value a bounded number of times. The first two cubes add to a quadratic. For $z\ne0,1$, we have $Jz=z/(z+1)$. If the third cube occurs, clearing $(z+1)^3$ in $f(z)=a$ gives a polynomial of degree at most six that takes value one at $z=1$. For any fixed weights $|w_z|\le1$, orthogonality gives
+With $\theta,e,a$ fixed, we still need the eight sums in~\eqref{eq:targets} involving $\tau$ and the condition $(KE)(e,1)=0$. Write $H(z)=\tau(eS(z))$ for the sign to be chosen. Since $S$ moves only $O(s)$ words, we may start with
 \[
- \sum_\gamma\left|\sum_z w_z\psi(\gamma f(z))\right|^2
- \le h\#\{(z,z'):f(z)=f(z')\}=O(h^2).
+ H(z)=U(z)\psi(\gamma z^3)
 \]
-Expand the indicators of the last three signs on each triple class. Sum the bounds for the finitely many nonconstant terms, taking their fixed signs and class restrictions as weights. Averaging over the $h/2-1$ allowed coefficients gives the claim.
+and flip $O(s)$ signs without losing the norm bound of Section~\ref{sec:signs}.
 
-To see which sums to adjust, group the four sums involving a single $\tau$ by $U,V$. Within each group they differ only by fixed signs. Similarly, the two sums involving $HH_B$ differ by the sign $VV_B$, and the two involving $HH_J$ by $UU_J$. Thus it suffices to arrange, for $i,j=\pm1$,
+\paragraph{Preventing a return to $(e,1)$.}
+The condition $\theta(x)+\theta(x+e)=e$ at $x=eS(z)$ means exactly $Bz=Jz$. On these pairs we need opposite signs to make the output bit difference zero. At either end $z=0$ or $z^3=1$, so taking $\Tr(\gamma)=0$ gives $H=U$ there. Since $U_B=-U$, it suffices to leave these words unchanged.
+
+\paragraph{The eight sums.}
+Group the sums of $H$, $UH$, $VH$ and $UVH$ by the values of $U,V$. These are the four sums in~\eqref{eq:targets} involving a single $\tau$. The two sums at input shift $e$ involve $HH_B$ with weights $1,VV_B$, and the two at output shift $e$ involve $HH_J$ with weights $1,UU_J$. Thus it suffices to arrange, for $i,j=\pm1$,
 \begin{align*}
  D_{ij}=\sum_{U=i,V=j}H &=s[i=j=1]+O(1),\\
  P_i=\sum_{VV_B=i}HH_B &=s[i=1]+O(1),\\
  Q_j=\sum_{UU_J=-j}HH_J &=(s/2)[j=1]+O(1).
 \end{align*}
-All eight sums start at $O(s)$ by the pattern counts and $U_J=-V_B$ off $0,1$.
 
-Flip only where $UVV_B=1$ and $Bz\ne Jz$. Since $UVV_B$ changes sign under both $B$ and $J$, no pair has both ends flipped. At a word with $U=i,V=j$ we have $VV_B=i$ and $UU_J=-j$. Flipping $H(z)$ therefore subtracts
+\paragraph{The effect of a flip.}
+To make the changes add, we must avoid flipping both ends of a pair $z,Bz$ or $z,Jz$. The product $UVV_B$ changes sign under $B$, which negates $U$ and interchanges $V,V_B$. It also changes sign under $J$, which negates $V$ and interchanges $U,-V_B$ off $0,1$. At $0,1$ the two partners agree. We therefore flip only where $UVV_B=1$ and $Bz\ne Jz$. At a word with $U=i,V=j$ we then have $VV_B=i$ and $UU_J=-j$. Flipping $H(z)$ subtracts
 \[
  H(z)\bigl(2,4H_B(z),4H_J(z)\bigr)
  \qquad\text{from }(D_{ij},P_i,Q_j).
 \]
 The factors four arise because each pair is counted twice.
 
+We need to adjust $D_{ij}$ in each of four groups, and still have one free choice per group for the four sums $P_i,Q_j$. Use the groups with $i=j$ to adjust $P_i$ and those with $i\ne j$ to adjust $Q_j$.
 For $i=j$ fix $H_J=-1$ and allow $H_B=\pm1$. For $i\ne j$ fix $H_B=-1$ and allow $H_J=\pm1$. In each group $(i,j)$ let $m_+,m_-$ be the signed numbers of flips for the two values of the free sign, counting a flip with sign $H(z)$. Their sum determines the subtraction from $D_{ij}$, namely $2(m_++m_-)$. This also fixes the contribution to the sum whose partner sign is fixed. Thus for each $P_i$ we know the contribution from $(i,-i)$, and for each $Q_j$ we know the contribution from $(j,j)$. The remaining subtraction is $4(m_+-m_-)$ from $(i,i)$ for $P_i$ and from $(-j,j)$ for $Q_j$.
 
-Thus we know both $m_++m_-$ and $m_+-m_-$ in each group. Solving for $m_+,m_-$ and rounding to the nearest integers costs only $O(1)$ in each target. Each count is $O(s)$, so the pattern counts supply enough words of either sign. As before, take the first eligible words in the fixed ordering.
+We can now solve for $m_+,m_-$ and round to the nearest integers at a cost of $O(1)$ in each target. It remains to show that only $O(s)$ flips are needed and that the required signs are available.
 
-Set $\tau(eS(z))$ equal to the resulting sign. The condition $\theta(x)+\theta(x+e)=e$ at $x=eS(z)$ means exactly $Bz=Jz$. At both ends of such a pair we have $z=0$ or $z^3=1$, so $H=U$ since $\Tr(\gamma)=0$. Neither end was flipped. Thus the signs are opposite, as required for $(KE)(e,1)=0$.
+\paragraph{Enough words of each sign.}
+We will choose $\gamma$ so that each of the 64 patterns of the six signs $U,V,V_B,H,H_B,H_J$ occurs $h/64+O(s)$ times before the flips. Indeed, this makes all eight initial sums $O(s)$ since $U_J=-V_B$ off $0,1$. Thus the equations above give $m_+,m_-=O(s)$, while we have order $h$ choices for each sign of $H$ and either value of the free sign.
 
-\paragraph{The norm on nonzero tag differences.}
-Any function on $X^*\times I$ has the form $u(i)+\xi(b)v(i)$, omitting $v$ in even dimension. The two parts are orthogonal. If the function is centered, so is $u$. The action of $K$ on the two parts is given by $D_0/h,D_1/h$, respectively, where
+Each of $U,V,V_B$ sums to zero. The sums of their pairwise products are $W_*,-W_*,W_*-4$, and $\sum_z UVV_B=0$. Expanding $(1\pm U)(1\pm V)(1\pm V_B)/8$ therefore shows that each triple occurs $h/8+O(s)$ times.
+
+To split each triple into eight classes according to $H,H_B,H_J$, we average over nonzero $\gamma$ of trace zero. Any nonempty sum $f$ of $z^3,(z+1)^3,(Jz)^3$ takes each value a bounded number of times. The first two cubes add to a quadratic. For $z\ne0,1$, we have $Jz=z/(z+1)$. If the third cube occurs, clearing $(z+1)^3$ in $f(z)=a$ gives a polynomial of degree at most six that takes value one at $z=1$. For any fixed weights $|w_z|\le1$, orthogonality gives
 \[
- D_j(i,k)=\sum_{x:\,\theta(x+i)+\theta(x)=k}(\tau(x)\tau(x+i))^j \qquad(i,k\ne0).
+ \sum_\gamma\left|\sum_z w_z\psi(\gamma f(z))\right|^2
+ \le h\#\{(z,z'):f(z)=f(z')\}=O(h^2).
 \]
-First ignore the swaps and flips. In units of $e$ the tag is then $z\mapsto z^{-1}$ and, for odd $n$, the initial bit sign is $\psi(e^2z+\gamma z^3)$. The count in Lemma~\ref{lem:inv} applies in either word dimension. Away from $0,i$ the equation $z(z+i)=i/k$ has $1+\psi(1/(ik))$ solutions. The constant term disappears against $u$. For the second part, the weight is $\psi(e^2i)\psi(\gamma(i^3+i^2/k))$ since $z^3+(z+i)^3=i^3+i z(z+i)$. Up to row signs the remaining matrices have entries $\psi(\lambda_i/k)$ with $\lambda_i$ equal to $1/i$, $\gamma i^2$ or $\gamma i^2+1/i$. Each value occurs at most three times per list since $\gamma i^2+1/i=\lambda$ gives a cubic. Hence for any coefficients $a_k$, orthogonality gives
-\[
- \sum_{i\ne0}\left|\sum_{k\ne0}a_k\psi(\lambda_i/k)\right|^2
- \le3\sum_{\lambda\in X}\left|\sum_{k\ne0}a_k\psi(\lambda/k)\right|^2
- =3h\sum_{k\ne0}|a_k|^2 .
-\]
-The inputs $0,i$ contribute twice a signed permutation matrix. Thus $D_0$ on centered functions and $D_1$ when present have norm $O(s)$ before the changes.
+Expand the indicators of the last three signs on each triple class. Sum the bounds for the finitely many nonconstant terms, taking their fixed signs and class restrictions as weights. Averaging over the $h/2-1$ allowed coefficients gives the claim.
 
-Now restore the swaps and flips. The formula $\theta(eS(z))=eS(z^{-1})$ agrees with scaled inversion unless $S$ moves $z$ or $z^{-1}$. The bit sign agrees with its initial value unless $S$ moves $z$ or we flip its sign. In all, only $O(s)$ inputs change. For fixed $i$ a summand can change only if one of $x,x+i$ is among these inputs. Hence the sum of absolute changes in each row of $D_j$ is $O(s)$. The inverse permutation also changes at only $O(s)$ inputs, giving the same bound for each column. By Cauchy--Schwarz the change has operator norm $O(s)$. Dividing by $h$ proves Lemma~\ref{lem:tag} and hence Theorem~\ref{thm:fast}. \qed
+Take the first eligible words in the fixed ordering for each prescribed flip, and let $(-1)^{g(eS(z))}$ be the resulting sign. This gives~\eqref{eq:targets} and prevents a return to $(e,1)$. The changes of coordinates and the flips together affect only $O(s)$ tags, so the norm bound still holds. This proves Lemma~\ref{lem:tag} and completes the proof of Theorem~\ref{thm:fast}. \qed
 
 \bibliographystyle{splncs04}
 \bibliography{references}
