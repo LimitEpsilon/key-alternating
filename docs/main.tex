@@ -478,12 +478,20 @@ How much do we lose by using the triangle inequality in~\eqref{eq:evenupper}? Fo
 
 This proves the value $N\sigma=2^{n/2}+2$ conjectured for the inverse map by BLS \cite[Sec.~7]{BLS26}. The unrestricted minimum in even dimension remains open.
 
-\paperpart{Part II. Spectral Radius}
-\section{Spectral Uniformity and the Rate of Mixing}\label{sec:beyond}
+\paperpart{Part II. Inadequacy of Spectral Uniformity}
+\section{Separating Spectral Norm From Spectral Radius}\label{sec:beyond}
 
-Theorem~\ref{thm:reduction} bounds $\varepsilon_{r+1}(P)$ using $\sigma(P)=\|T\|_2$. The exact exponential rate is the spectral radius $\rho(P)$ of $T=M-\Pi$. Indeed, by~\eqref{eq:rowdistance} and Gelfand's formula, $\varepsilon_{r+1}(P)^{1/r}\to\rho(P)$ as $r\to\infty$ for fixed $n$.
+Theorem~\ref{thm:reduction} bounds $\varepsilon_{r+1}(P)$ using $\sigma(P)=\|T\|_2$.
+However, the exact exponential rate is the spectral radius $\rho(P)$ of $T$ by Gelfand's formula:
+\[
+  \lim_{r\to\infty}{(2\varepsilon_{r+1}(P))^{1/r}}=\lim_{r\to\infty}{\|T^r\|_\infty^{1/r}}=\max\{|\lambda|\mid\lambda\text{ an eigenvalue of }T\}=:\rho(P).
+\]
 
-Let $Q$ minimize spectral uniformity among all permutations in odd dimension or among power permutations in even dimension. Write $T_Q$ for its centered transition matrix. In both cases $\rho(Q)=\sigma(Q)\ge N^{-1/2}$. In odd dimension $\st$ makes $T_Q$ a scaled isometry on $\one^\perp$. For a minimizing power permutation in even dimension, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} gives $T_Qf=\sigma(Q)f$ for the centered subfield indicator $f$.
+Let $Q$ be the permutation that minimizes spectral uniformity among all permutations when $n$ is odd or among power permutations when $n$ is even.
+Write $T_Q$ for its centered transition matrix.
+In both cases $\rho(Q)=\sigma(Q)\ge N^{-1/2}$.
+In odd dimension $\st$ makes $T_Q$ a scaled isometry on $\one^\perp$.
+For a minimizing power permutation in even dimension, equality in Cauchy--Schwarz in Theorem~\ref{thm:even} gives $T_Qf=\sigma(Q)f$ for the centered subfield indicator $f$.
 
 \begin{theorem}\label{thm:fast}
 For every sufficiently large $n$ there is a permutation $P$ on $N=2^n$ blocks satisfying
