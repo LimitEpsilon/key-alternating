@@ -154,7 +154,7 @@ Our paper makes the following contributions:
 \end{itemize}
 
 \paragraph{Related work.}
-We group the prior work by the three ingredients of this paper.
+We organize the related work into four topics.
 
 \emph{Markov ciphers and the chain of differences.}
 Lai, Massey and Murphy introduced Markov ciphers and the Markov chain of differences \cite{LMM91}.
@@ -173,7 +173,7 @@ We work in the simplest setting of this line, a single permutation of the whole 
 Nyberg introduced differential uniformity and determined it for the inverse map and for the power maps $x^{2^k+1}$ of Gold~\cite{Nyb93,Gold68}.
 Bending and Fon-Der-Flaass described the geometry of the derivatives of crooked functions \cite{BF98}.
 Kyureghyan classified the crooked power maps \cite{Kyu07}, and Dillon and Dobbertin constructed the related cyclic difference sets \cite{DD04}.
-Spectral uniformity is a finer invariant than differential uniformity: by Theorem~\ref{thm:opt} attaining the lower bound $\sqrt N$ requires an APN permutation whose sets of output differences also meet uniformly.
+By Theorem~\ref{thm:opt}, a permutation attains the spectral uniformity bound $\sqrt N$ exactly when it is APN and the sets of output differences for any two distinct nonzero input differences intersect in $N/4$ points.
 H{\o}holdt and Janwa characterized equality in a trace bound for regular incidence matrices \cite{HJ12}.
 Our contribution is to show that equality for an \emph{arbitrary} permutation forces such an incidence structure.
 In even dimension our obstruction is a count modulo~3. Carlet gives a related obstruction through moments of the Walsh transform \cite[Cor.~3.4]{Car18}.
@@ -181,7 +181,7 @@ It does not come from the scarcity of APN permutations, which exist in dimension
 
 \emph{Mixing by a fixed permutation and random translations.}
 A round of the cipher applies a fixed permutation after a uniformly random translation.
-Random walks of this shape on cyclic groups, where the fixed map is multiplication by a constant, go back to Chung, Diaconis and Graham, and their mixing time was determined by Eberhard and Varj\'u \cite{EV21}.
+Chung, Diaconis and Graham studied a related walk on cyclic groups that doubles the current state and adds a uniform random element of $\{-1,0,1\}$. Eberhard and Varj\'u determined its asymptotic mixing time for almost all odd moduli~\cite{EV21}.
 Such chains need not be reversible, so their transition matrices need not be normal and singular values need not describe the long-run rate.
 Our construction in Part~II exploits this to the extreme: one step does not contract at all, yet the long-run rate beats every minimizer of the spectral norm in odd dimension and every minimizing power permutation in even dimension.
 
@@ -202,7 +202,7 @@ is nonzero.
 Recall that $D(a,b)=|\{z\in G\mid D_aP(z)=b\}|\:(a,b\neq 0)$.
 The sum of row $a$ of $D$ therefore does not miss any $z\in G$ and adds up to $N$.
 Each column $b$ also sums to $N$ since it counts each $z\in G$ once: for fixed $z$ and $b\ne0$, the equation $D_aP(z)=b$ has the unique solution $a=P^{-1}(P(z)+b)+z\ne0$.
-Thus the row and column sum of $M=D/N$ all adds up to 1: it is doubly stochastic.
+Thus every row and column of $M=D/N$ sums to one, so $M$ is doubly stochastic.
 
 The centered transition matrix $T=M-\Pi$ naturally falls out by decomposing $M$ into the projection onto $\langle\one\rangle$ and its orthogonal complement $\one^\perp$.
 The matrix $\Pi=J/(N-1)$ is the orthogonal projection onto $\langle\one\rangle$, where $J=\one\one^{\mathsf T}$.
